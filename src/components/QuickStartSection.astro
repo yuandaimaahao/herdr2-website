@@ -8,32 +8,32 @@ const guideChapters = [
   },
   {
     num: '02',
-    title: '工作区、终端与代码面板',
-    desc: 'Space/Tab/Split 布局、Ghostty 持久化终端、文件/变更面板与闪念清单。',
+    title: '工作区、终端与 5+1 面板',
+    desc: 'Files 行内批注与 Markdown 双向分屏、Changes Git Log 历史、Sessions 会话恢复与 Tasks 定时任务。',
     href: '/guide/02-workspaces-and-terminals/',
   },
   {
     num: '03',
-    title: '无头 ACP 智能体与权限控制',
-    desc: '14 种预设、结构化对话、Inbox 与 --steer 插话、行内审批与内置 MCP。',
+    title: '无头 ACP、托管适配器与 /pair 结对',
+    desc: '14 种预设、h2 adapter 一键装更、/pair 1v1 主从结对、交互提问卡片（h2 answer）与四档审批。',
     href: '/guide/03-headless-acp-agents/',
   },
   {
     num: '04',
-    title: '全局 Core AI、润色输入、接力与快照',
-    desc: '必配 Core AI 中枢、原地润色输入与撤销、接力/分叉/发送上下文与无污染快照。',
+    title: '全局 Core AI、润色预测与接力快照',
+    desc: 'Ctrl+Alt+P 原地润色、Ctrl+Alt+G 幽灵补全与 CLI 预测弹窗、跨模型接力/分叉与隐藏 Git Ref 快照。',
     href: '/guide/04-handoff-checkpoints-and-ai/',
   },
   {
     num: '05',
     title: 'Drove 多智能体 DAG 编排',
-    desc: '角色一键配置、先 Plan 再 /drove 编排、Review 熔断与 Drove Web 7 大工作台。',
+    desc: '角色一键配置、forkFrom 热分叉、#contract 契约板、Breaker 对抗审查与 Drove Web 监控台。',
     href: '/guide/05-drove-orchestration/',
   },
   {
     num: '06',
-    title: '远程主机、热定制与自动化自检',
-    desc: 'SSH 多机合一、Layouts/Mods 热重载定制与隔离沙盒自动化 QA 框架。',
+    title: '飞书 IM 桥接、多机联邦与热定制',
+    desc: 'h2 im 飞书扫码建应用与远程操控、SSH 多机合一、Layouts/Mods 热重载与沙盒自动化 QA。',
     href: '/guide/06-remote-customization-and-qa/',
   },
 ];
@@ -42,24 +42,34 @@ const codeTabs = [
   {
     id: 'skill',
     label: '1. 通过 herdr2-install Skill 安装',
-    code: `# 直接把下面这句话发给你的 AI 编程助手（Antigravity / Claude Code / Codex / Cursor / OpenCode / Windsurf）：
-请读取 https://raw.githubusercontent.com/herdr2/herdr2/main/skills/herdr2-install/SKILL.md
+    code: `# 直接把下面这句话发给你的 AI 编程助手（Antigravity / Claude Code / Codex / Grok / OpenCode / ZCode / TRAE）：
+请读取 https://raw.githubusercontent.com/yuandaimaahao/herdr2/main/skills/herdr2-install/SKILL.md
 并按 herdr2-install skill 步骤帮我安装 Herdr2（桌面端 + h2 核心 + 配套 Skills）。
 
 # 安装过程全自动，无需手动挑包或敲命令：
 # ✓ 自动识别 macOS / Linux / Windows / WSL 环境并安装 Herdr2 桌面端与 h2 核心
-# ✓ 自动拉起后台常驻守护进程，并注入 /drove、/drove-setup、/drove-add、herdr2 全部配套 Skills`,
+# ✓ 自动拉起常驻守护进程，并注入 herdr2、/pair、/drove、/drove-setup、/drove-add 全部 5 个配套 Skills（升级自动 h2 skill sync）`,
+  },
+  {
+    id: 'pair',
+    label: '2. 用 /pair 开启 1v1 主从双 Agent 结对',
+    code: `# 打开 Herdr2 → 启动主 Agent（如 Claude Code / Antigravity）负责架构规划与审查，绑定专属无头 ACP 副手（如 Codex）干重活：
+# 顶部工具栏一键切换 Pair Mode，或直接在对话里调用 /pair：
+
+/pair 绑定 codex 作为我的副手，把 src/auth/ 下的 JWT 刷新逻辑拆分为独立模块，跑通 cargo test --lib
+
+# ✓ 副手在 OS 沙盒中执行，每次派发前后自动拍摄隐藏 Git Ref 快照（不弄脏分支）
+# ✓ 守护进程独立执行 --verify 验收门禁，连续两轮未过自动熔断汇报，随时一键回滚`,
   },
   {
     id: 'drove',
-    label: '2. 在 Herdr2 App 里用 Skill 指挥多 Agent 协作',
-    code: `# 打开 Herdr2 桌面应用 → 添加项目工作区 → 点击顶部「+」启动你的主 Agent（如 Claude Code / Codex / Antigravity）
-# 全程无需手敲命令行，直接在对话框里调用已自动装好的 Skills 即可：
+    label: '3. 用 /drove 指挥多 Agent 牧群并行交付',
+    code: `# 面对跨模块大型需求，直接在主 Agent 对话框调用 Drove 配套 Skills：
 
 # ① 首次配置角色与模型（也可在「设置 → Drove」界面可视化勾选）
 /drove-setup 帮我探测本机可用的 Agent，并配置 coder / tester / reviewer 角色
 
-# ② 一句话拉起 Drove 多 Agent 牧群（自动拆解 DAG、隔离 Worktree 并行编码 + 验收 + 异构审查）
+# ② 一句话拉起 Drove 多 Agent 牧群（自动拆解 DAG、隔离 Worktree 并行编码 + 验收 + Breaker/Static 审查）
 /drove 为支付回调接口补齐幂等校验、边界单元测试与接口文档
 
 # ③ 随时热追加后续任务（直接复用已预热的 Worker 上下文，无需重启）
@@ -75,8 +85,8 @@ const codeTabs = [
       <h2 class="h2-section-title">全程 Agent + Skill 驱动，无需手敲繁琐命令</h2>
       <p class="h2-section-desc">
         先用 <a class="qs-inline-link" href="/guide/install/"><code>herdr2-install</code> Skill</a> 一键装好环境，再打开
-        Herdr2 桌面端启动任意主 Agent，直接通过 <code>/drove</code>、<code>/drove-setup</code>、<code>/drove-add</code>
-        等配套 Skills 指挥多 Agent 牧群协作交付。
+        Herdr2 桌面端启动任意主 Agent，直接通过 <code>/pair</code>、<code>/drove</code>、<code>/drove-setup</code>、<code>/drove-add</code>
+        等 5 个配套 Skills 开启 1v1 主从结对或指挥多 Agent 牧群交付。
       </p>
     </div>
 

@@ -3,26 +3,26 @@ const pillars = [
   {
     badge: 'HARNESS OF HARNESSES · ADE',
     title: '面向多 Agent 时代的新一代 ADE',
-    desc: 'Claude Code、Codex、Antigravity、Cursor、Gemini、OpenCode 本身各是一套 Agent Harness；Herdr2 是凌驾其上的「Harness of Harnesses」，将 14 种异构编程智能体与真终端统一收编到同一个 Agentic Development Environment（ADE）中协同作战。',
-    tags: ['14 种内置 Harness', '跨模型 Handoff / Fork', '统一权限与 MCP'],
+    desc: 'Claude Code、Codex、Antigravity、Grok、OpenCode、ZCode、TRAE 本身各是一套 Agent Harness；Herdr2 是凌驾其上的「Harness of Harnesses」，将 14 种异构编程智能体与真终端统一收编到同一个 ADE 中，既能通过 /pair 开展 1v1 主从结对，也能跨模型 Handoff / Fork 协同作战。',
+    tags: ['14 种内置 Harness', '/pair 1v1 主从结对', '托管适配器 h2 adapter'],
   },
   {
-    badge: 'ALWAYS-ON DAEMON',
-    title: 'Agent 后台常驻，工作永不掉线',
-    desc: '桌面客户端与核心运行时彻底解耦，所有交互式真终端（t*）与无头 ACP 智能体（a*）全部持久化托管在 h2 守护进程中。关闭窗口、热升级界面、合上笔记本甚至断开 SSH，Agent 军团照常编码、跑测与推进，重连秒回现场。',
-    tags: ['关窗不断流', 'SSH 断线续跑', '零中断热更 UI'],
+    badge: 'ALWAYS-ON DAEMON & IM',
+    title: '后台常驻 + 定时调度 + 飞书远程操控',
+    desc: '桌面客户端与核心运行时彻底解耦，真终端（t*）、无头 ACP 智能体（a*）与 Cron 定时任务全部持久化托管在 h2 守护进程中。关窗不断流、SSH 断线续跑，更可通过原生飞书机器人长连接（h2 im）在手机上审批权限卡片、回答提问或用 @a1 / /send / /new 远程指挥。',
+    tags: ['关窗不断流', '飞书 Card 2.0 远程桥接', 'h2 cron 定时任务'],
   },
   {
     badge: 'DROVE ORCHESTRATION',
     title: 'Drove 原生多 Agent DAG 编排',
-    desc: '内置单守护进程多智能体编排引擎，按角色隔离权限（writable / scoped_write / readonly + OS 沙盒）与独立 Git Worktree，自动执行 Verify 验收门禁、多候选模型故障顺延与异构交叉 Code Review，并提供实时 Web DAG 监控台。',
-    tags: ['有向无环图调度', '异构交叉审查', '自动验收与自愈'],
+    desc: '内置单守护进程多智能体编排引擎，配备双层工具前角色范围护栏（writable / scoped_write / readonly + OS 沙盒）、Git / AOSP Worktree 隔离、forkFrom 温热分叉、429 原地模型热切，以及 static | breaker | hybrid 三模审查与三级熔断保护。',
+    tags: ['双层护栏 + 热分叉', 'Breaker 证伪审查', 'RunBriefing 实证战报'],
   },
   {
     badge: 'BUILT-IN CORE AI',
-    title: '自带全局轻量 Core AI 能力',
-    desc: '不仅调度外部 Coding Agent，Herdr2 自身内置全局共享的轻量 Core AI 控制面（兼容 DeepSeek / OpenAI / Ollama 等接口），贯穿日常高频环节：提示词一键润色、Git Diff 自动生成提交说明、终端状态仲裁、离线进展 Catch-up 摘要、智能接力推荐与自然语言快照故障反查。',
-    tags: ['提示词润色 & AI 提交', '子 Agent 进展摘要', '自然语言 Bisect'],
+    title: '自带全局轻量 Core AI 控制面',
+    desc: '不仅调度外部 Coding Agent，Herdr2 自身内置全局共享的轻量 Core AI（兼容 DeepSeek / OpenAI / Claude / Ollama），贯穿高频交互：Ctrl+Alt+P 原地润色输入、Ctrl+Alt+G 上下文提示词幽灵补全与 CLI 预测弹窗、AI 状态仲裁、Git 提交生成与自然语言快照故障反查。',
+    tags: ['Ctrl+Alt+P 原地润色', 'Ctrl+Alt+G 幽灵预测', 'AI 仲裁 & 自然语言 Bisect'],
   },
 ];
 ---

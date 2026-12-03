@@ -7,7 +7,7 @@ On Linux with systemd, `h2` tries to enable lingering so remote agents survive l
 
 The API reports `keeps_running_after_logout` and `logout_linger_user` in `hello`, `server.status`, and machine results.
 
-[Back to the README](https://github.com/herdr2/herdr2) · [Command reference](/en/reference/commands/#h2-machine)
+[Back to the README](https://github.com/yuandaimaahao/herdr2) · [Command reference](/en/reference/commands/#h2-machine)
 
 ## Add a machine over SSH
 
@@ -28,7 +28,7 @@ Supported targets:
 
 Without `--name`, the first host label becomes the name (IPs stay whole), shortened to 32 characters; names matching an agent id (`a14`) get a `-2` suffix.
 
-The remote machine needs `herdr2` installed (`h2 machine add --install` copies it automatically when missing or outdated).
+The remote machine needs `herdr2` installed (`h2 machine add --install` copies it automatically when missing or outdated and syncs already-installed companion skills).
 To reach a named remote session:
 
 ```sh
@@ -45,7 +45,7 @@ h2 machine add --name sandbox --temp --via 'fly ssh console -a my-app --pty=fals
 ```
 
 On Windows, `--via` splits arguments without a shell (`h2 machine add --via 'wsl.exe -d Ubuntu -e sh -c' --name wsl`).
-For Vercel Sandbox, see [`via/vercel-sandbox.py`](via/vercel-sandbox.py) with `h2 machine add --name my-box --temp --install --via '/path/to/vercel-sandbox.py my-box'`.
+For Vercel Sandbox, see [`via/vercel-sandbox.py`](https://github.com/yuandaimaahao/herdr2/blob/main/herdr-core/docs/via/vercel-sandbox.py) with `h2 machine add --name my-box --temp --install --via '/path/to/vercel-sandbox.py my-box'`.
 
 ## What runs where
 
@@ -73,5 +73,6 @@ h2 put box/rev ./report.txt
 
 - Run `h2 machine ls` to inspect line states (`connected`, `needs_login`, `needs_update`, `unreachable`).
 - After SSH credentials expire, run `h2 machine login box`.
-- Copy your local `h2` binary to an outdated remote with `h2 machine update box`.
+- Copy your local `h2` binary to an outdated remote with `h2 machine update box` (which also runs `h2 skill sync --on box` to refresh installed companion skills).
+- Running `h2 update` locally upgrades configured SSH remote hosts in parallel and refreshes already-installed companion skills locally and remotely.
 - Remove a machine entry locally without stopping remote agents via `h2 machine rm box`.

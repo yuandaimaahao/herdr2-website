@@ -3,6 +3,10 @@ title: "Cross-Provider Context Handoff and Unified Session Lineage"
 description: "Architecture and implementation details for Context Handoff, Worktree Forking, and Unified Session Lineage."
 ---
 
+:::note
+**Historical Architecture Design Archive (shipped in `v2.0.x`)**: This document preserves the original architecture design plan for cross-provider context transfer (`Handoff` / `Fork` / `Side Chat` / `Send Context` / `Merge Back`) and unified session lineage. All capabilities described here have shipped in `v2.0.x` and continue to evolve (note: legacy early-draft CLI presets that were retired in `v2.0.24` are no longer part of the runtime). For up-to-date feature walkthroughs and CLI usage, see [User Guide Chapter 04](/en/guide/04-handoff-checkpoints-and-ai/).
+:::
+
 ## 1. Goals and Overall Architecture
 
 This design implements the highest-leverage 20% of T3 Code Orchestration V2 across `herdr2` (`herdr-core` + `herdr-app`):
@@ -18,7 +22,7 @@ This design implements the highest-leverage 20% of T3 Code Orchestration V2 acro
 ### Step 1: Data Model, Transcript Enhancements, and Deterministic Context Packager (`herdr-core`)
 
 1. **`api/types.rs` and `pty_transcript.rs`**
-   - Added `provider: Option<String>` and `session_id: Option<String>` to `ReadSessionMeta`, and updated the Claude / Codex / Gemini / Pi / Agy CLI transcript parsers to extract the actual provider and underlying `session_id`.
+   - Added `provider: Option<String>` and `session_id: Option<String>` to `ReadSessionMeta`, and updated the Claude / Codex / Pi / Agy CLI transcript parsers to extract the actual provider and underlying `session_id`.
    - Added `--from-turn` and `--to-turn` to `ReadParams` so receiving agents can slice and lazily re-read omitted earlier turns on demand.
 2. **`transcript.rs`**
    - Added `Entry::Handoff { kind, from_address, from_provider, from_session_id, from_turns, artifact_path, ts_ms }` along with `turn()`, `approx_bytes()`, and `render_line()` implementations.

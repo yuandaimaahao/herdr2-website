@@ -1,11 +1,11 @@
 ---
 title: "Usage Guide and Coexistence with Original Herdr"
-description: "Zero-conflict coexistence strategy with original Herdr, environment variable isolation, daily workflows, and configuration reference."
+description: "Zero-conflict coexistence strategy with original Herdr, environment variable isolation, daily workflows, Pair Mode, Cron, Feishu IM bots, and configuration reference."
 ---
 
-**Herdr2** is an AI coding workbench and multi-agent orchestration runtime built on a **hybrid dual-plane architecture ("real workspace terminals + headless background ACP sub-agents")**, consisting of:
-- **`h2` / `herdr2` (Core daemon & CLI)**: Manages both interactive human workspace terminals (`t1`, `t2`, ...) and background headless ACP sub-agents (`a1`, `a2`, ...).
-- **`Herdr2` (`herdr2` / `herdr2-app` desktop client)**: A native multi-Space, Tab, and Split-pane desktop client powered by GPUI and `libghostty-vt`.
+**Herdr2** is an AI coding workbench and multi-agent orchestration foundation built on a **hybrid dual-plane architecture ("real workspace terminals + headless background ACP agents")**, consisting of:
+- **`h2` / `herdr2` (Core daemon & CLI, 130 OpenRPC methods)**: Simultaneously manages interactive human workspace terminals (`t1`, `t2`, ...), background headless ACP agents (`a1`, `a2`, ...), `/pair` 1-to-1 Master/Sub-Agent pairing, scheduled tasks (`cron`), native Feishu/Lark and multi-platform IM bots (`im`), hidden Git Ref checkpoints, Global Core AI, and the Drove DAG orchestration engine;
+- **`Herdr2` (`herdr2` / `herdr2-app` desktop client, 108 window commands)**: A native multi-Space, Tab, and Split-pane desktop client powered by GPUI and `libghostty-vt`, shipping with 29 hot-reloading JS Mods, 3 Frame screens, and the right-hand 5+1 R&D panel suite.
 
 ---
 
@@ -13,21 +13,15 @@ description: "Zero-conflict coexistence strategy with original Herdr, environmen
 
 Original Herdr placed both human workspaces and spawned sub-agents inside PTY/ConPTY sessions: whenever a primary agent fanned out sub-agents, it either flooded the UI with extra terminal panes or had to scrape terminal screen characters heuristically to guess sub-agent progress, permission blocks, and completion.
 
-**Herdr2's solution splits responsibilities into two orthogonal planes**:
+**Herdr2's solution splits responsibilities into two orthogonal channels**:
 
-| Dimension | Human Workspace Terminal (`t1`, `t2`, ...) | Background Sub-Agent (`a1`, `a2`, ...) |
+| Dimension | Human Workspace Terminal (`t1`, `t2`, ...) | Background Headless Agent (`a1`, `a2`, ...) |
 |---|---|---|
-| Launch mechanism | `Herdr2` UI (`New space` / `New tab` / `Split` / `+` menu `Terminal` or CLI tools), `terminal.run` | `h2 run`, built-in MCP tool `h2_run`, RPC `agent.run` |
+| Launch mechanism | `Herdr2` UI (`New space` / `New tab` / `Split` / `+` menu `Terminal` or CLI tools), `terminal.run` | `h2 run`, `h2 pair bind`, built-in MCP tools `h2_run` / `h2_pair`, RPC `agent.run` |
 | Underlying transport | Local PTY / Windows ConPTY + `holder` daemon + `libghostty-vt` | **Pure headless ACP (stdio JSON-RPC 2.0 / NDJSON)** |
-| Child environment | Full terminal environment (`TERM=xterm-256color`, `COLORTERM=truecolor`, `TERM_PROGRAM=ghostty`, `H2_TERMINAL_ID`) | **Terminal-free environment** (`ClientCapabilities { fs: false, terminal: false }`, strips `TERM*` and `H2_TERMINAL_*`, injects `H2_AGENT_ID`) |
-| Desktop presentation | Displayed directly as Space / Tab / Split panes with full interactive input and shortcuts | **Never opens a terminal pane on desktop and never appears in `terminal.list`** |
-| Orchestration & collaboration | Humans work directly in shells or CLIs (such as `claude`, `codex`); CLIs use `$H2_TERMINAL_ID` to spawn/wait on sub-agents via `h2` | Serial inbox queue + `--steer` preemption + Core permission arbitration (`approve-reads`) + structured transcript (`h2 read`) |
-
-Core collaboration loop:
-1. You open a standard shell or interactive coding CLI in a `Herdr2` desktop window (running inside a real Ghostty/PTY pane `t1`).
-2. When the coding CLI needs parallel research or sub-task execution, it invokes `h2 run` or the built-in `h2_run` MCP tool to spawn sub-agents `a1`, `a2`, ...
-3. Sub-agents execute purely in headless ACP mode in the background; `h2` automatically binds `parent` to the originating terminal (`t1`), keeping your workspace free of unwanted popups, while status updates and permission blocks flow back to the parent via `h2 wait` / `notes`.
-4. Closing desktop pane `t1` automatically cleans up its spawned sub-agents under the default `die_with_parent` policy (use `--outlive-parent` to keep them alive).
+| Child environment | Full terminal environment (`TERM=xterm-256color`, `COLORTERM=truecolor`, `TERM_PROGRAM=ghostty`, `H2_TERMINAL_ID`) | **Terminal-free environment (`ClientCapabilities { fs: false, terminal: false }`, strips `TERM*` and `H2_TERMINAL_*`, injects `H2_AGENT_ID`)** |
+| Desktop presentation | Displayed directly as Space / Tab / Split panes, with in-place Prompt Polish (`Ctrl+Alt+P`) and Prediction popup (`Ctrl+Alt+G`) | **Runs silently under the left `Agents` tree by default; click to `Peek` structured chat or mount as a Tab/Split on demand** |
+| Orchestration & collaboration | Humans work directly inside terminals or their CLIs (such as `claude`, `codex`, `agy`, `zcode`); CLIs use `$H2_TERMINAL_ID` to invoke `h2` / `h2 pair` | Serial Inbox queue + `--steer` preemption + permission & interactive question arbitration (`approve` / `deny` / `answer`) + 11-kind structured Transcript (`h2 read`) |
 
 ---
 
@@ -37,10 +31,10 @@ Herdr2 and original Herdr (`herdr-app` + `hc`) use completely isolated executabl
 
 | Component | Platform | Original Herdr | Herdr2 (This Project) |
 |---|---|---|---|
-| Core runtime CLI | Linux / WSL2 | `~/.local/bin/hc` (`herdr-core`) | `~/.local/bin/h2` (`herdr2`) |
+| Core runtime CLI | Linux / macOS / WSL2 | `~/.local/bin/hc` (`herdr-core`) | `~/.local/bin/h2` (`herdr2`) |
 | Core runtime CLI | Windows | `%LOCALAPPDATA%\Programs\herdr-core\hc.exe` | `%LOCALAPPDATA%\Programs\h2\h2.exe` (with `herdr2-core.exe` & `conpty/`) |
 | Core state directory | Linux / Windows | `~/.local/state/herdr-core/` | `~/.local/state/herdr2/` / `%LOCALAPPDATA%\herdr2\` |
-| Core config & templates | Linux / Windows | `~/.config/herdr/` | `~/.config/herdr2/` |
+| Core config & templates | Linux / Windows | `~/.config/herdr/` | `~/.config/herdr2/` (Windows: `%APPDATA%\herdr2\`) |
 | Core env var prefix | All platforms | `HC_*` (`HC_AGENT_ID` / `HC_TERMINAL_ID`) | `H2_*` (`H2_AGENT_ID` / `H2_TERMINAL_ID` / `H2_SESSION` / `H2_SOCKET`) |
 | Desktop binary | Windows / Linux | `herdr-app.exe` / `herdr-app` | `herdr2.exe` (with `herdr2-app.exe`) / `herdr2` |
 | Desktop install directory | Windows | `%LOCALAPPDATA%\Programs\herdr-app\` | `%LOCALAPPDATA%\Programs\herdr2\` |
@@ -52,31 +46,32 @@ Herdr2 and original Herdr (`herdr-app` + `hc`) use completely isolated executabl
 
 ## 3. Desktop Workbench (`Herdr2` GUI & Control CLI)
 
-### 3.1 Opening Terminals and Interactive Agents
+### 3.1 Opening Terminals, Interactive Agents & Right-Hand 5+1 Panels
 
 Launch `herdr2` (or click **Herdr2** in the Windows Start Menu):
 
-- **New Space / New Tab / Split Pane**: Immediately starts your local shell in a real PTY/ConPTY (default interactive shell on Linux/macOS, `powershell.exe` on Windows), rendered by `libghostty-vt` and managed by `holder`. The top tab bar supports **horizontal drag reordering (with spring animations for neighboring tabs)** and scroll-wheel tab switching. Closing the desktop window leaves terminals running in the background; reopening reattaches seamlessly.
-- **`+` Menu (`new-menu`)**:
-  - **`Terminal`**: Opens a new real terminal tab in the current Space.
-  - **`Start an agent`**: Lists detected local coding tools (from `defaults/programs.json`, including Claude Code, Codex, OpenCode, Cursor, Copilot, Amp, Antigravity, Kimi, Kiro, Hermes, Qoder, Crush, Gemini, ZCode, etc.) and launches them inside a real terminal tab with full-permission flags (e.g., `claude --dangerously-skip-permissions`, `codex --no-daemon --dangerously-bypass-approvals-and-sandbox`, `agent --yolo --trust`, `opencode --auto`, `gemini --yolo`, `zcode --mode yolo`; on Windows, automatically wraps with `powershell.exe -ExecutionPolicy Bypass` so `.ps1`/`.cmd` shims launch reliably). Individual entries can be overridden in `~/.config/herdr2-app/programs.json`.
-  - **`New space` / `New worktree…` / `Open worktree…`**: Creates a workspace or manages Git worktree spaces.
-- **Bottom-Left `Agents` Status Panel (Dual-Channel Live Awareness & Quick Controls)**:
-  - **Interactive CLI Agents (`t*`)**: Even without Ghostty `OSC 7501`, supported coding CLIs running inside workspace terminals (including `node .../@anthropic-ai/claude-code/cli.js`, versioned binaries, PowerShell-wrapped launches, and returning to the shell on exit) are automatically detected and tracked across `working` / `Needs you` (`blocked`) / `done` / `idle`. When a program emits `OSC 7501`, `OSC 7501` still takes top priority.
-  - **ZCode CLI (`zcode`)**: Detected whether started from the menu or typed manually in a workspace terminal (process name `zcode-cli`). On first launch from Herdr2, checkpoint hooks are idempotently written to ZCode's runtime config `~/.zcode/cli/config.json` and `hooks.enabled` is turned on (a shared switch across ZCode sessions; outside Herdr2 terminals the hooks immediately return `{}` with no side effects). Each turn then records a checkpoint (`h2 checkpoint ls tN`). Rolling back to turn *k* restores workspace files, restarts the session with `zcode --resume <session>`, and injects a rollback note into the next prompt—because ZCode stores conversation history in its own database rather than truncatable files and does not persist a readable transcript, transcript-based content reading and handoff context are unavailable for ZCode.
-  - **Headless ACP Agents (`a*` / `wsl/a*`)**: Displays both sub-agents spawned by workspace panes (nested under their parent terminal with upward urgent-status aggregation) and standalone or cross-machine root ACP agents (tagged `ACP`).
-  - **Click and Remove**: Clicking a pane agent focuses its pane; clicking a headless ACP row opens the **T3 Code-style conversation overlay (ACP Peek)** showing unwrapped `<h2 ...>` user message bubbles (with source badges and timestamps), collapsible reasoning and tool-execution timelines (Thought / Tool Calls / Plan), rich Markdown rendering (tables, lists, code-block cards with language headers and one-click `Copy`, full-turn copy, and diagnostic `stderr` drawer), inline permission approval bars (`Approve` / `Deny`), and an auto-expanding multiline composer (`Enter` to send, `Shift+Enter` for newline, `Steer` preemption, and queue count). Hovering any parent or child row reveals an **`✕` remove button** (closing the pane or terminating the ACP session cleanly). Closing a Space (`space.close`) automatically terminates and cleans up headless ACP sessions belonging to that workspace directory.
-  - **Manual Status Override (`Idle` / `Working` / `Needs you` / `Done` / `Auto detect`)**: If terminal state inference misfires or you want to mark status explicitly, click the **status dot/badge on the left of any agent or sub-agent row**, **right-click any agent row**, open the Command Palette (`Ctrl+Shift+P` → `Set agent status`), or run `herdr2 do agent.status`. Overrides persist across clients via the `herdr.status` label and revert to automatic detection when a new turn begins or you select `Auto detect`.
-- Every terminal child process inside the window automatically receives `H2_TERMINAL_ID` (e.g., `t1`) and `H2_TERMINAL_SOCKET`, so running `h2` commands directly inside any terminal automatically knows its parent terminal address.
+- **New Space / New Tab / Split Pane**: Starts your local shell in a real PTY/ConPTY by default (interactive shell on Linux/macOS, `powershell.exe` on Windows), rendered by `libghostty-vt` and managed by `holder`. The top Tab Bar supports horizontal drag reordering and scroll-wheel switching; closing the desktop window leaves terminals alive in the background, and reopening reattaches seamlessly.
+- **`+` Menu (`new-menu`) & Agent Management (`Settings → Agents & ACP`)**:
+  - Click **`Terminal`**: Opens a new real terminal tab in the active Space;
+  - Click any installed tool under **`Start an agent`** (from `defaults/programs.json`, covering Claude Code, Codex, Antigravity (`agy`), Grok, OpenCode, Copilot, Kimi, Qwen, Pi, Hermes, DeepSeek Harness (`dsh`), GLM, ZCode, TRAE CLI, Amp, Kiro, Qoder, Crush, etc.): launches the interactive CLI directly inside a real terminal tab with full-permission flags (on Windows, automatically wraps with `powershell.exe -ExecutionPolicy Bypass` so `.ps1` / `.cmd` shims launch reliably); individual entries can be overridden in `~/.config/herdr2-app/programs.json`;
+  - Under **`Settings → Agents & ACP`**, filter by `All / Installed / Not Installed / Action Needed`, install CLIs in one click, complete `Sign In` authentication, install/upgrade managed ACP adapters under `~/.local/share/herdr2/adapters/`, or run **Fix with AI**.
+- **Right-Hand 5+1 R&D Panels & Bottom-Left Flash Notes**:
+  - Top-right toggles open **Files** (syntax-highlighted editing + inline expandable review cards, bidirectional scroll-synced Markdown split view, and interactive Mermaid diagrams `Ctrl+Shift+M`), **Changes** (live Diff + AI-generated Commit + resizable paginated full Git Log), **Checkpoints** (hidden Git Ref per-turn diffs & rollback), **Sessions** (cross-CLI historical session aggregation & one-click resume), and **Tasks** (manual & natural-language/Cron scheduled orchestration), plus the read-only **Side-chat** panel summoned from any pane header;
+  - Bottom-left **Flash Notes** supports **Flash Note Groups**, Trash recovery, AI Polish & dispatch, and one-click **Convert to Task**.
+- **Bottom-Left `Agents` Status Panel (AI-First Arbitration & Quick Controls)**:
+  - **Interactive CLI Agents (`t*`)**: Retains `OSC 7501` at top priority; when `7501` is absent, combines terminal activity with Core AI-first semantic arbitration to distinguish `blocked` (stabilized by `BlockedHold` against flicker) from `done`.
+  - **ZCode CLI (`zcode`)**: Idempotently injects checkpoint hooks into `~/.zcode/cli/config.json` on first launch from Herdr2 so every turn records a hidden Git Ref checkpoint and rollbacks resume cleanly via `zcode --resume`.
+  - **Headless ACP Agents (`a*` / `wsl/a*`) & Pair Sub-Agents**: Clicking a headless ACP row opens the structured conversation overlay (ACP Peek), rendering message bubbles, collapsible reasoning and tool cards, interactive Mermaid diagrams (`Ctrl+Shift+M`), red permission approval cards, blue interactive question cards (`Asking "..."`), and a bottom composer bar with inline ghost-text predictions (`Ctrl+Alt+G` / `Tab`) and live model switching.
+  - **Manual Status Calibration**: Click the status dot on the left of any Agent row (or use its context menu) to lock a manual status (`Idle` / `Working` / `Needs you` / `Done` / `Auto detect`); as soon as you perform the next substantive action in that session, it automatically unlocks back to `Auto detect`.
 
-### 3.2 `herdr2` Window Control CLI
+### 3.2 `herdr2` Window Control Commands (108 Total)
 
-Script or remotely control an open `Herdr2` desktop window using the `herdr2` CLI:
+Remotely script or orchestrate an open `Herdr2` desktop window via the `herdr2` CLI:
 
 ```sh
 herdr2 ls                     # List spaces, tabs, panes (t*), and headless_agents (a*) in the window
 herdr2 status                 # Show current focus, layout, zoom level, and mod load errors
-herdr2 commands               # List all window commands (works without a running window)
+herdr2 commands               # List all 108 window commands (works without a running window)
 herdr2 --skill                # Print the desktop control manual for AI agents
 
 # Drive window actions remotely
@@ -86,167 +81,182 @@ herdr2 do tab.new --name "Claude Code" --argv '["claude", "--dangerously-skip-pe
 herdr2 do pane.split --direction right
 herdr2 do terminal.peek --terminal wsl/a6   # Open the interactive ACP conversation & approval panel
 herdr2 do agent.status --terminal wsl/t13 --status idle   # Manually override agent status (--status auto restores auto-detect)
-herdr2 do app.language --language zh-CN                   # Switch UI language live ("en" / "zh-CN")
-herdr2 do terminal.scroll --lines -20
-herdr2 shot /tmp/herdr2.png   # Capture a screenshot of the current GPUI window frame
+herdr2 do app.language --language zh-CN                   # Switch desktop UI language live ("en" / "zh-CN")
+herdr2 shot /tmp/herdr2.png   # Capture the current GPUI rendered window frame
 ```
-
-### 3.3 Interface Language Settings (English / 简体中文)
-
-The desktop client supports live switching between English and Simplified Chinese:
-- **Settings Panel**: Open bottom-left **Settings** → **Look** → **Interface language** and choose `English` or `简体中文` (all sidebars, tabs, modals, and context menus update immediately with no restart).
-- **Command Palette / Context Menu / CLI**: Press `Ctrl+Shift+P` and search `Language: 简体中文` or `Language: English`, right-click empty desktop space, or run `herdr2 do app.language --language zh-CN`.
 
 ---
 
-## 4. Core `h2` CLI Workflows (Headless ACP Sub-Agents & Hybrid Terminal Control)
+## 4. Core `h2` CLI Workflows (Headless ACP, Pair Sub-Agents & Hybrid Terminal Control)
 
 ```mermaid
 flowchart LR
-    T["Workspace Terminal (t1)<br/>Holds H2_TERMINAL_ID=t1"] -->|"1. Spawn headless sub-agent<br/>h2 run --bg --name worker --agent claude"| A["ACP Agent (a1)<br/>No PTY / stdio NDJSON"]
-    A -->|"2. Wait for status or read output<br/>h2 wait a1 / h2 read a1"| T
-    A -->|"On write/exec permission request<br/>status == blocked"| B{"Permission Arbitration"}
-    B -->|"h2 approve a1 / h2 deny a1"| A
-    T -->|"3. Follow up / steer / terminate<br/>h2 send a1 --steer / h2 kill a1"| A
+    T["Workspace Terminal / Primary Session (t1 / a0)"] -->|"1. Spawn child agent or bind Pair sub-agent<br/>h2 run --bg / h2 pair dispatch"| A["ACP Agent (a1)<br/>No PTY / stdio NDJSON"]
+    A -->|"2. Wait on status or read output<br/>h2 wait a1 / h2 read a1"| T
+    A -->|"Suspended on permission or question<br/>status == blocked"| B{"Approve / Answer"}
+    B -->|"h2 approve / deny / answer a1"| A
+    T -->|"3. Follow up / steer / rollback<br/>h2 send --steer / h2 pair rollback"| A
 ```
 
-### 4.1 Checking the Daemon and Runtime State
+### 4.1 Checking the Daemon, Injecting Skills & Full-Machine Upgrades
 
 ```sh
 h2 --version
 h2 server status
-h2 server restart   # Preserves kept terminal holders and --keep ACP sessions across restarts
+h2 server restart        # Restart the daemon while preserving kept terminal holders and --keep ACP sessions
 
-h2 ls               # Hybrid tree view showing live ACP Agents (a*) and Terminals (t*)
-h2 ls --all --json  # JSON output including finished entries and remote machine states
-h2 events           # Follow lifecycle and structured transcript/status events in real time (NDJSON)
+# Inject all 5 built-in companion Skills (herdr2 / drove / drove-add / drove-setup / pair)
+h2 skill install --all
+h2 skill status
+
+# Upgrade the local h2 core (automatically runs h2 skill sync afterward to update installed Skills)
+h2 update
+
+h2 ls                    # Hybrid tree view showing live ACP Agents (a*) and Terminals (t*)
+h2 ls --all --json       # JSON output including finished entries and remote machine states
+h2 events                # Subscribe to real-time lifecycle and structured transcript/status events (NDJSON)
 ```
 
-### 4.2 Spawning Headless ACP Sub-Agents (`h2 run`)
+### 4.2 Spawning Headless ACP Agents (`h2 run`) & Managed Adapters (`h2 adapter`)
 
-Built-in `--agent` presets include 13 preset names covering 12 ACP adapters (both `cursor` and `cursor-agent` map to `cursor-agent acp`):
+Ships with **14 built-in `--agent` presets** (`BUILTIN_PRESETS`):
 
-- `claude` (`claude-agent-acp`)
-- `codex` (`codex-acp`)
-- `gemini` (`gemini --acp`)
-- `opencode` (`opencode acp`)
-- `copilot` (`copilot --acp --stdio`)
-- `cursor` / `cursor-agent` (`cursor-agent acp`)
-- `kimi` (`kimi acp`)
-- `qwen` (`qwen --acp`)
-- `pi` (`pi-acp`)
-- `hermes` (`hermes-acp`)
-- `glm` (`glm-acp-agent`)
-- `zcode` (`zcode-acp-server`)
+- `claude` (Claude Code)
+- `codex` (OpenAI Codex)
+- `agy` / `antigravity` (Antigravity, accelerated by background `WarmPool` cold-start pre-warming)
+- `grok` (Grok CLI)
+- `opencode` (OpenCode)
+- `copilot` (GitHub Copilot CLI)
+- `kimi` (Kimi CLI)
+- `qwen` (Qwen Code)
+- `pi` (Pi Agent)
+- `hermes` (Hermes)
+- `dsh` (DeepSeek Harness)
+- `glm` (GLM Agent)
+- `zcode` (ZCode)
+- `trae` (TRAE CLI)
 
 ```sh
-# 1) Run in foreground and wait for the first turn (opens no terminal pane)
-h2 run --agent claude --cwd /path/to/repo --prompt "Analyze Cargo.toml dependency issues without editing files"
+# Inspect and automatically install/update managed ACP adapters (stored under ~/.local/share/herdr2/adapters/)
+h2 adapter status
+h2 adapter install --detected
+h2 adapter update
 
-# 2) Start in the background (recommended for multi-agent orchestration)
+# 1) Run in the foreground and wait for the first turn (opens no terminal pane)
+h2 run --agent claude --cwd /path/to/repo --prompt "Analyze Cargo.toml dependency issues without modifying files"
+
+# 2) Launch in the background and start a task (recommended for multi-agent orchestration)
 h2 run --bg --name reviewer --cwd /path/to/repo --agent codex \
-  --prompt "Review error handling in src/main.rs and return a summary"
+  --prompt "Review error handling in src/main.rs and send back a summary"
 
-# 3) Run a custom terminal-free ACP adapter command
+# 3) Launch a custom terminal-free ACP adapter command or from ~/.config/herdr2/templates/*.md templates
 h2 run --bg --name custom -- python3 ./my_acp_agent.py
-
-# 4) Launch from ~/.config/herdr2/templates/*.md templates
 h2 templates
 h2 run --bg --name audit security-review "Focus on the auth module"
 ```
 
-Common run flags:
-
-- `--model <MODEL>`: Selects the model via `session/set_config_option` (falling back to `session/set_model`).
-- `--mode <MODE>`: Switches the ACP session mode (e.g., read-only, plan, execute).
-- `--system-prompt <TEXT>`: Appends a system-level prompt.
-- `--permissions <approve-all|approve-reads|deny-all|ask|dangerously-skip-permissions>`: Overrides the session permission policy (`dangerously-skip-permissions` / `bypassPermissions` is equivalent to `approve-all`).
-- `--dangerously-skip-permissions`: Sets the policy to `approve-all` and automatically switches to ACP `bypassPermissions` mode when supported (displayed in Claude ACP dialogs as **`dangerously-skip-permissions`**).
-- `--no-mcp`: Disables automatic injection of the built-in `herdr2` MCP server (`h2 mcp`).
-- `--keep`: Marks the agent as persistent so Core attempts ACP `session/load` recovery after daemon restarts or crashes.
-- `--outlive-parent`: Prevents automatic cleanup when the parent node exits.
-- `--rm`: Automatically removes the record once the agent finishes.
-- `--on <machine>`: Runs the agent on a paired remote machine.
-
-### 4.3 Queued Sending, Preemptive Steering (`--steer`), and Permission Approvals
+### 4.3 Queued Sending, Preemptive Steering (`--steer`), Permission Approvals & Interactive Answers (`answer`)
 
 ```sh
-# Queue a follow-up prompt at the tail of the serial inbox (runs after the active turn finishes)
+# Queue sending & preemptive steering (--steer)
 h2 send reviewer "Also check whether tests/ is missing assertions"
-
-# Preemptive steer (--steer): sends ACP session/cancel to stop the active turn and delivers next
-h2 send reviewer --steer "Stop! Requirements changed—keep backwards compatibility with the legacy API"
+h2 send reviewer --steer "Stop! Requirements changed—preserve backward compatibility with legacy interfaces"
 
 # Inspect transcript and detailed status
 h2 read reviewer                # Full structured conversation transcript
-h2 read reviewer --last         # Only the final assistant reply from the latest turn
-h2 read reviewer --lines 50     # Last 50 rendered lines
-h2 get reviewer                 # Status, turn count, queued_count, and pending_permission
+h2 read reviewer --last         # Only the final reply from the latest turn
+h2 get reviewer                 # Status, turn count, queued_count, pending_permission, and pending_question
 
-# Permission arbitration (when status == blocked)
+# Permission approvals & interactive question answers (when status == blocked)
 h2 approve reviewer
 h2 approve reviewer --option allow_once
 h2 deny reviewer
+h2 answer reviewer --answer "Keep legacy fields backward-compatible"
+h2 answer reviewer --cancel
 
-# Interrupt, persist, live-configure, and clean up
-h2 interrupt reviewer
-h2 config reviewer --id model --value gpt-5.4             # Switch model or custom model ID live
-h2 config reviewer --id reasoning_effort --value high      # Adjust reasoning effort (thought_level)
-h2 config reviewer --id fast-mode --bool true              # Toggle Fast mode
-h2 config reviewer --id mode --value dangerously-skip-permissions  # Switch Claude ACP to bypass mode and release pending request
-h2 keep reviewer
-h2 label reviewer role=backend
-h2 kill reviewer
-h2 rm reviewer
+# Hot-switch model, reasoning effort, Fast mode, and permission mode live
+h2 config reviewer --id model --value gpt-5.4
+h2 config reviewer --id reasoning_effort --value high
+h2 config reviewer --id fast-mode --bool true
+h2 config reviewer --id mode --value dangerously-skip-permissions
 ```
 
-The desktop UI (clicking a headless ACP agent in the `Agents` sidebar or driving it via `herdr2 do`) also supports two extended controls:
-- **Bottom Model Capability Strip**: Directly beneath the composer input, switch **Model** (with search filtering and custom model ID entry), **Reasoning** (effort level), **Fast** (toggle), **Mode** (permission/preset mode), and `Collaboration mode`, all dispatched live via `agent.config`.
-- **Mount as Workspace Tab / Split Left-Right or Top-Bottom / Detach to Background**:
-  - Click **`↗ Open as Tab`** in the top-right corner of the overlay (or run `herdr2 do terminal.keep --terminal wsl/a6 --place tab`) to mount the ACP agent as a standalone workspace tab. Click **`Split right`**, use the `Agents` row context menu, or run `herdr2 do terminal.keep --terminal wsl/a6 --place right` / `--place down` to split the ACP agent alongside panes in the current tab (mounted ACP panes can also split and rearrange alongside regular terminals).
-  - When mounted in a tab or split, only a single unified lightweight pane bar is shown at the top (icon, name, `ACP` badge, path, status, active **`Stop`**, and hover split/zoom/background buttons), avoiding duplicate title bars. Clicking **`x`** on a mounted ACP tab or pane **detaches it back to the background** by default without killing the process (to terminate explicitly, use the context menu's `Kill` or `h2 kill`).
-  - If a mounted ACP session terminates externally (for example, after a parent agent finishes and runs `h2 kill`), its tab stays open in a read-only **`Ended`** state preserving the full conversation for reading and copying until you close the tab manually with `×`.
+### 4.4 Pair Mode 1-to-1 Master/Sub-Agent Collaboration (`/pair` / `h2 pair`)
 
-### 4.4 Controlling Workspace PTY Terminals (`t*`) from the CLI
-
-In addition to the GUI, the `h2` CLI can read, send input to, attach to, or clean up real PTY terminals:
+Bind a dedicated ACP sub-agent to a primary CLI (`claude`, `codex`, `antigravity`, `zcode`, `dsh-tui`) or headless ACP session (or click **`+ Sub-Agent`** in the pane header to configure preset, model, and Fast mode while tracking cumulative Token/USD usage live):
 
 ```sh
-h2 read t1 --lines 40            # Read plaintext screen and scrollback history of t1
-h2 send t1 "cargo test --locked" # Paste text into t1 and press Enter after a quiet window (editor/shell safe)
-h2 keys t1 ctrl+c                # Send named key sequences (enter / esc / ctrl+c, etc.) to t1
-h2 attach t1                     # Attach live to t1 in your shell (Ctrl-\ then d to detach)
-h2 interrupt t1                  # Send terminal interrupt control
-h2 put t1 ./artifact.png         # Stage a local file next to the target and print the remote path
-h2 kill t1 && h2 rm t1           # Terminate and remove a finished terminal record
+# Bind a sub-agent (spawns immediately and assigns an a* address by default; pass --lazy to defer until first dispatch)
+h2 pair bind --agent codex --fast true
+h2 pair status
+
+# Delegate coding tasks (auto-captures pre/post hidden Git Ref snapshots, runs independent --verify, and trips a 2-round circuit breaker back to the lead session on repeated failure)
+h2 pair dispatch "Add concurrent rate-limiter unit tests and fix boundary overflow" \
+  --files src/rate_limit.rs,tests/rate_limit_test.rs \
+  --verify "cargo test rate_limit"
+
+# Review full diff, steer mid-turn, roll back surgically, or unbind (auto-hibernates after 1800s idle)
+h2 pair diff
+h2 pair steer "Use atomic counters instead of a mutex"
+h2 pair rollback
+h2 pair unbind
+```
+
+### 4.5 CLI Operations on Workspace PTY Terminals (`t*`), Historical Sessions & Scheduled Tasks
+
+```sh
+# PTY terminal interaction (press Ctrl-\ then d to detach after attaching)
+h2 read t1 --lines 40
+h2 send t1 "cargo test --locked"
+h2 keys t1 ctrl+c
+h2 attach t1
+h2 put t1 ./artifact.png
+
+# Browse historical workspace sessions across installed CLI Agents and generate full-permission resume commands
+h2 session ls --cwd /path/to/repo
+h2 session read <session_id> --cwd /path/to/repo --agent claude
+
+# Natural-language / Cron scheduled tasks and AI schedule optimization
+h2 cron optimize-schedule "every weekday at 9:30am"
+h2 cron create "weekdays 9:30" "Run regression checks and summarize anomalies" --name morning-check --agent claude --cwd /repo
+h2 cron ls
+h2 cron run "#1"
 ```
 
 ---
 
-## 5. Built-In MCP Self-Orchestration and Cross-Machine Federation
+## 5. Built-In MCP, Feishu IM Bots & Cross-Machine Federation
 
-### 5.1 Auto-Injected `h2 mcp` Toolset
+### 5.1 Auto-Injected `h2 mcp` Toolset (11 + 3 Tools)
 
-By default (`inject_mcp = true`), `h2` injects its stdio MCP server (`command: <herdr2>, args: ["mcp"]`, carrying `H2_AGENT_ID` and `H2_AGENT_SOCKET`) into every ACP session. When an interactive coding CLI running inside workspace terminal `t*` registers `h2 mcp` explicitly as an MCP server, `h2 mcp` automatically detects the parent terminal via `H2_TERMINAL_ID` (`client::agent_id().or_else(client::terminal_id)`).
-
-Exposed 7 MCP tools:
+By default (`inject_mcp = true`), `h2` automatically injects the standard **11-tool** `herdr2` MCP server into regular ACP sessions (while specialized Workers spawned by Drove automatically switch to the `drove-worker` profile, injecting only **3 tools**: `drove_finish`, `drove_ask`, and `drove_context`):
 
 | MCP Tool Name | Purpose | Equivalent CLI |
 |---|---|---|
-| `h2_run` | Spawn a headless ACP sub-agent (supports `agent` / `prompt` / `cwd` / `name` / `wait` / `permissions` / `model`, etc.) | `h2 run` |
-| `h2_send` | Send a message to a target agent or terminal (`agent` targets support `steer` preemption) | `h2 send` |
-| `h2_wait` | Wait for a target agent/terminal or children of the current node (`children: "any" \| "all"`) | `h2 wait` |
-| `h2_read` | Read structured agent output (`last: true`) or terminal screen text | `h2 read` |
-| `h2_ls` | List active/finished Agents and Terminals | `h2 ls` |
+| `h2_run` | Spawn a headless ACP sub-agent | `h2 run` |
+| `h2_send` | Send a message to a target agent or terminal (supports `steer` preemption) | `h2 send` |
+| `h2_wait` | Wait on a target agent/terminal or child state transitions (`children: "any" \| "all"`) | `h2 wait` |
+| `h2_read` | Read structured agent replies (with turn-range slicing) or terminal screen output | `h2 read` |
+| `h2_handoff` | Handoff, fork (with optional Worktree), open a side-chat, or forward context across sessions | `h2 handoff` |
+| `h2_ls` | List active and historical Agents and Terminals | `h2 ls` |
 | `h2_approve` | Approve a pending permission request on a `blocked` sub-agent | `h2 approve` |
 | `h2_deny` | Deny a pending permission request on a `blocked` sub-agent | `h2 deny` |
+| `h2_answer` | Answer or cancel an interactive question on a `blocked` sub-agent | `h2 answer` |
+| `h2_cron` | Create, query, trigger, or manage scheduled and manual Agent tasks | `h2 cron` |
+| `h2_pair` | Manage 1-to-1 Pair sub-agent binding, dispatch, diff review, and rollback | `h2 pair` |
 
-When `notes` is enabled:
-- Inter-agent messages are automatically wrapped in `<h2 from="...">...</h2>` envelopes to prevent identity confusion.
-- When a child transitions to `blocked`, `error`, or exits, Core asynchronously delivers a notification to the parent agent's inbox (or pastes it into the parent PTY terminal after the quiet period).
-- If the parent terminal has an active input draft or a pending approval block, `notes_quiet` / `draft_wait` backoff prevents interrupting user typing.
+### 5.2 Feishu / Lark & IM Bot Remote Bridging (`Settings → IM Bots` / `h2 im`)
 
-### 5.2 Non-Agent Utilities and Cross-Machine SSH Federation
+Desktop **Settings → IM Bots** offers **one-step Feishu / Lark QR-code app creation** (powered under the hood by Feishu's official WebSocket long connection—zero public IP or reverse tunnel required), supporting Card 2.0 permission approval and question cards, streaming replies, inline `data:` image decoding, automatic allowlisting of the first DM sender, and mobile commands `/sessions`, `/use <id>`, `@a1 <msg>`, `/send <id> <msg>`, `/new <prompt> [@workspace|/path] [#preset]`, `/diff`, and `/stop` (Core `h2 im` supports `feishu`, `wechat`, `qq`, and `telegram`):
+
+```sh
+h2 im add feishu --name work-bot
+h2 im login work-bot       # Scan with Feishu on your phone to create & connect the bot in one step
+h2 im status
+h2 im allowlist work-bot
+```
+
+### 5.3 Non-Agent Utilities & Cross-Machine SSH Federation
 
 ```sh
 # 1) Run a one-shot non-agent command directly (captures exact stdout/stderr and exit code)
@@ -257,10 +267,10 @@ h2 file read src/main.rs --offset 1 --limit 80
 echo "hello" | h2 file write /tmp/note.txt
 h2 file edit src/config.toml --old 'ask' --new 'approve-reads'
 
-# 3) Cross-machine SSH federation (e.g., Windows Herdr2 connecting to local WSL or remote Linux)
+# 3) Cross-machine SSH federation
 h2 machine add zzh@gpu-server --name gpu
 h2 run --on gpu --bg --name trainer --agent claude --prompt "Run a baseline evaluation"
-h2 ls                           # Unified view showing wsl/t1, gpu/trainer, etc.
+h2 ls
 h2 send gpu/trainer "Check GPU memory usage"
 ```
 
@@ -268,7 +278,7 @@ h2 send gpu/trainer "Check GPU memory usage"
 
 ## 6. Configuration File Reference
 
-### 6.1 Core Runtime Config `~/.config/herdr2/config.toml`
+### 6.1 Core Runtime Config `~/.config/herdr2/config.toml` (Windows: `%APPDATA%\herdr2\config.toml`)
 
 ```toml
 # Default permission policy for ACP sub-agents: approve-reads (default) | approve-all | deny-all | ask
@@ -287,12 +297,6 @@ draft_wait = 60.0
 # Default single check-in timeout for `h2 wait` in seconds (default: 180)
 wait_timeout = 180.0
 
-# Custom `h2` daemon socket path (defaults to $XDG_RUNTIME_DIR/herdr2/)
-# socket = "/custom/path/herdr2.sock"
-
-# Override the default shell for interactive workspace terminals
-# shell = ["/bin/zsh"]
-
 # Override or add custom ACP agent preset commands
 [agents]
 claude = ["claude-agent-acp"]
@@ -301,7 +305,7 @@ my-local-agent = ["python3", "/opt/agents/my_acp.py", "--stdio"]
 
 ### 6.2 Desktop Client Config `~/.config/herdr2-app/settings.json`
 
-`Herdr2` desktop settings are kept in sync between the UI and config file (changes hot-reload automatically):
+`Herdr2` desktop settings are maintained jointly by the UI and config file (modifications hot-reload automatically):
 
 ```json
 {

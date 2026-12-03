@@ -4,7 +4,7 @@ description: "Save reusable ACP presets, models, permission policies, and openin
 ---
 Save an ACP preset, command, model, permission policy, and opening instructions once, then start the role by name.
 
-[Back to the README](https://github.com/herdr2/herdr2) · [Command reference](/en/reference/commands/#h2-templates)
+[Back to the README](https://github.com/yuandaimaahao/herdr2) · [Command reference](/en/reference/commands/#h2-templates)
 
 ## Make a reviewer
 
@@ -43,7 +43,7 @@ Start and close frontmatter with `---` lines using simple `key: value` pairs (no
 
 | Field | Meaning |
 | --- | --- |
-| `agent` | ACP preset (`claude`, `codex`, `gemini`, `opencode`, `copilot`, `cursor`, `kimi`, `qwen`, `pi`) or custom command string (required unless `command` is set). |
+| `agent` | ACP preset (`agy`, `claude`, `codex`, `grok`, `dsh`, `opencode`, `copilot`, `kimi`, `qwen`, `pi`, `hermes`, `glm`, `zcode`, `trae`) or custom command string (required unless `command` is set). |
 | `command` | Alternative ACP command line if `agent` is omitted. |
 | `description` | Short description shown by `h2 templates`. |
 | `model` | Optional model passed to ACP `session/set_config_option` (`model`). |

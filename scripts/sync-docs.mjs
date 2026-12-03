@@ -120,11 +120,13 @@ function transformMarkdown(raw, { title, description, linkPrefix = '' }) {
     [/\]\(\.?\/?machines\.md(#[^)]*)?\)/g, `](${linkPrefix}/reference/machines/$1)`],
     [/\]\(\.?\/?templates\.md(#[^)]*)?\)/g, `](${linkPrefix}/reference/templates/$1)`],
     [/\]\(\.?\/?security\.md(#[^)]*)?\)/g, `](${linkPrefix}/reference/security/$1)`],
-    [/\]\(\.\.\/README\.md\)/g, '](https://github.com/herdr2/herdr2)'],
-    [/\]\(\.\.\/schema\/README\.md\)/g, '](https://github.com/herdr2/herdr2/tree/main/herdr-core/schema)'],
-    [/\]\(\.\.\/\.\.\/README\.md\)/g, '](https://github.com/herdr2/herdr2)'],
-    [/\]\(\.\.\/\.\.\/qa\/CATALOG\.md\)/g, '](https://github.com/herdr2/herdr2/blob/main/qa/CATALOG.md)'],
-    [/\]\(\.\.\/\.\.\/skills\/herdr2-install\/SKILL\.md\)/g, '](/guide/install/)'],
+    [/file:\/\/\/[^\s)]*?\/herdr2\/([^\s)]+)/g, 'https://github.com/yuandaimaahao/herdr2/blob/main/$1'],
+    [/\]\(via\/vercel-sandbox\.py\)/g, '](https://github.com/yuandaimaahao/herdr2/blob/main/herdr-core/docs/via/vercel-sandbox.py)'],
+    [/\]\(\.\.\/README\.md\)/g, '](https://github.com/yuandaimaahao/herdr2)'],
+    [/\]\(\.\.\/schema\/README\.md\)/g, '](https://github.com/yuandaimaahao/herdr2/tree/main/herdr-core/schema)'],
+    [/\]\(\.\.\/\.\.\/README\.md\)/g, '](https://github.com/yuandaimaahao/herdr2)'],
+    [/\]\(\.\.\/\.\.\/qa\/CATALOG\.md\)/g, '](https://github.com/yuandaimaahao/herdr2/blob/main/qa/CATALOG.md)'],
+    [/\]\(\.\.\/\.\.\/skills\/herdr2-install\/SKILL\.md\)/g, `](${linkPrefix}/guide/install/)`],
   ];
 
   for (const [pattern, replacement] of linkReplacements) {
@@ -162,19 +164,19 @@ const docEntries = [
     src: 'docs/user-guide/02-workspaces-and-terminals.md',
     dest: 'guide/02-workspaces-and-terminals.md',
     title: '02. 工作区、终端与代码面板',
-    description: '掌握 Space/Tab/Split 布局、Ghostty 真终端持久化托管，以及文件、变更与闪念清单面板。',
+    description: '掌握 Space/Tab/Split 布局、Ghostty 真终端持久化托管，以及右侧 5+1 面板（Files 行内批注与 Markdown 双向同步分屏、Changes 实时 Diff 与 Git Log 历史、Checkpoints、Sessions 历史会话聚合恢复、Tasks 定时任务与闪念转任务）。',
   },
   {
     src: 'docs/user-guide/03-headless-acp-agents.md',
     dest: 'guide/03-headless-acp-agents.md',
     title: '03. 无头 ACP 智能体与权限控制',
-    description: '14 种内置 ACP 预设、结构化对话、串行收件箱与实时插话、四档权限审批与内置 MCP 树。',
+    description: '14 种内置 ACP 预设、托管适配器一键安装更新（h2 adapter）、Pair Mode（/pair 1v1 主从双 Agent 结对协同）、交互式提问卡片（h2 answer）、串行收件箱与四档权限审批。',
   },
   {
     src: 'docs/user-guide/04-handoff-checkpoints-and-ai.md',
     dest: 'guide/04-handoff-checkpoints-and-ai.md',
     title: '04. 全局 Core AI、润色输入、接力与快照',
-    description: '全局 Core AI 必配中枢、AI 润色输入（Prompt Polish）原地改写与撤销、接力/分叉/旁路/发送上下文，以及隐藏 Git Ref 快照回滚。',
+    description: '全局 Core AI 必配中枢、原地润色输入（Ctrl+Alt+P）与上下文提示词预测（Ctrl+Alt+G 幽灵补全与 CLI 预测弹窗）、跨模型接力/分叉/旁路讨论，以及隐藏 Git Ref 快照回滚。',
   },
   {
     src: 'docs/user-guide/05-drove-orchestration.md',
@@ -186,7 +188,7 @@ const docEntries = [
     src: 'docs/user-guide/06-remote-customization-and-qa.md',
     dest: 'guide/06-remote-customization-and-qa.md',
     title: '06. 远程主机、深度定制与自动化自检',
-    description: 'SSH 多机联邦、三套布局与 Mods/Layouts 热重载定制，以及隔离沙盒自动化 QA 框架。',
+    description: '原生飞书 / IM 机器人桥接（h2 im 扫码建应用与远程操控）、SSH 多机联邦、三套布局与 Mods/Layouts 热重载定制，以及隔离沙盒自动化 QA 框架。',
   },
 
   // Architecture & Principles (Chinese upstream sources -> root zh-CN locale)
@@ -278,10 +280,10 @@ Herdr2 统一通过 **\`herdr2-install\`** Agent Skill 完成跨平台安装与�
 
 ## 一步完成安装
 
-将下面这句话直接发送给你的 AI 编程助手（**Antigravity、Claude Code、Codex、Cursor、OpenCode、Windsurf** 等均可）：
+将下面这句话直接发送给你的 AI 编程助手（**Antigravity、Claude Code、Codex、Grok、OpenCode、ZCode、TRAE** 等均可）：
 
 \`\`\`text
-请读取 https://raw.githubusercontent.com/herdr2/herdr2/main/skills/herdr2-install/SKILL.md 并按 herdr2-install skill 步骤帮我安装 Herdr2（桌面端 + h2 核心 + 配套 Skills）。
+请读取 https://raw.githubusercontent.com/yuandaimaahao/herdr2/main/skills/herdr2-install/SKILL.md 并按 herdr2-install skill 步骤帮我安装 Herdr2（桌面端 + h2 核心 + 配套 Skills）。
 \`\`\`
 
 > 若当前网络访问 GitHub Raw 较慢，可直接将本站同步镜像地址提供给 AI 助手：[\`/skills/herdr2-install/SKILL.md\`](/skills/herdr2-install/SKILL.md)。
@@ -293,7 +295,7 @@ Herdr2 统一通过 **\`herdr2-install\`** Agent Skill 完成跨平台安装与�
 1. **自动识别平台与架构**：检测本机属于 macOS（Apple Silicon）、Linux、Windows 还是 WSL 环境。
 2. **下载并安装最新版 Herdr2**：自动拉取对应平台的桌面端应用与 \`h2\` 核心守护进程，并处理好 \`PATH\`。
 3. **启动并自检守护进程**：校验 \`h2 --version\` 与 \`herdr2 --version\`，自动拉起常驻 \`h2 server\`。
-4. **注入全部配套 Skills**：执行 \`h2 skill install --all\`，将 \`herdr2\`、\`drove\`、\`drove-add\`、\`drove-setup\` 自动安装到本机已有的 Coding Agents 中。
+4. **注入全部 5 个配套 Skills**：执行 \`h2 skill install --all\`，将 \`herdr2\`、\`pair\`、\`drove\`、\`drove-add\`、\`drove-setup\` 自动安装到本机已有的 Coding Agents 中（后续升级时也会通过 \`h2 skill sync\` 自动同步更新）。
 5. **引导首次配置内置 Core AI**：启动 Herdr2 桌面端，在欢迎向导中接入全局轻量 Core AI（推荐 DeepSeek / OpenAI 兼容接口）即可开始使用；后续版本升级直接点击界面右上角 **更新** 按钮即可热部署。
 
 ---
@@ -303,8 +305,9 @@ Herdr2 统一通过 **\`herdr2-install\`** Agent Skill 完成跨平台安装与�
 你不需要在终端里手敲任何 \`h2\` 命令行——整个日常协作都在 **Herdr2 桌面端 + 配套 Skills** 中完成：
 
 1. **打开 Herdr2 桌面端并进入项目工作区**：完成欢迎向导（配置全局轻量 Core AI）后，点击左侧「工作区」旁的 \`+\` 打开你的代码仓库。
-2. **打开一个主 Agent**：点击顶部标签栏的 \`+\`，选择你常用的 Agent（如 Claude Code、Codex、Antigravity、Cursor、Gemini 等）。
-3. **直接用配套 Skills 指挥多 Agent 牧群**：
+2. **打开一个主 Agent**：点击顶部标签栏的 \`+\`，选择你常用的 Agent（如 Claude Code、Codex、Antigravity、Grok、OpenCode、ZCode、TRAE 等）。
+3. **直接用配套 Skills 开展 1v1 结对或指挥多 Agent 牧群**：
+   - **\`/pair <具体子任务>\`**：开启 1 对 1 主从双 Agent 结对协同（Pair Mode），让主 CLI / ACP Agent 绑定专属无头 ACP 副手，自动完成隐藏 Git Ref 快照、独立 \`--verify\` 门禁校验、两轮熔断与一键回滚。
    - **\`/drove-setup\`**：在「设置 → Drove」或对话中完成多角色（\`coder\` / \`tester\` / \`reviewer\` / \`writer\` / \`researcher\`）的模型与思考强度配置。
    - **\`/drove <你的研发需求>\`**：主 Agent 自动化身编排者，拆解任务 DAG 并派生多角色无头子 Agent 在隔离 Worktree 中并行开发、跑测验收与异构审查；你可以随时在左侧「智能体」树或 Drove Web 画布中查看实时进展与审批关键写入。
    - **\`/drove-add <追加需求>\`**：需求有新变化时动态追加任务，直接复用温热（\`idle\`）的已有子 Agent 上下文。
@@ -313,7 +316,7 @@ Herdr2 统一通过 **\`herdr2-install\`** Agent Skill 完成跨平台安装与�
 
 ## 查看原始 Skill 文件
 
-- GitHub 源文件：[\`skills/herdr2-install/SKILL.md\`](https://raw.githubusercontent.com/herdr2/herdr2/main/skills/herdr2-install/SKILL.md)
+- GitHub 源文件：[\`skills/herdr2-install/SKILL.md\`](https://raw.githubusercontent.com/yuandaimaahao/herdr2/main/skills/herdr2-install/SKILL.md)
 - 本站静态镜像：[\`/skills/herdr2-install/SKILL.md\`](/skills/herdr2-install/SKILL.md)
 - 下一步：阅读 **[01. 安装、快速上手与界面导览](/guide/01-getting-started/)**
 `;
@@ -332,10 +335,10 @@ Herdr2 is installed and upgraded across macOS, Linux, Windows, and WSL using the
 
 ## One-Step Installation
 
-Send the following message directly to your AI coding assistant (**Antigravity, Claude Code, Codex, Cursor, OpenCode, Windsurf**, etc.):
+Send the following message directly to your AI coding assistant (**Antigravity, Claude Code, Codex, Grok, OpenCode, ZCode, TRAE**, etc.):
 
 \`\`\`text
-Read https://raw.githubusercontent.com/herdr2/herdr2/main/skills/herdr2-install/SKILL.md and follow the herdr2-install skill steps to install Herdr2 (Desktop app + h2 core + companion skills) on this machine.
+Read https://raw.githubusercontent.com/yuandaimaahao/herdr2/main/skills/herdr2-install/SKILL.md and follow the herdr2-install skill steps to install Herdr2 (Desktop app + h2 core + companion skills) on this machine.
 \`\`\`
 
 > If GitHub Raw is slow on your network, you can point your AI assistant to the static mirror hosted on this site: [\`/skills/herdr2-install/SKILL.md\`](/skills/herdr2-install/SKILL.md).
@@ -347,7 +350,7 @@ Read https://raw.githubusercontent.com/herdr2/herdr2/main/skills/herdr2-install/
 1. **Detects Platform & Architecture**: Automatically identifies macOS (Apple Silicon), Linux, Windows, or WSL.
 2. **Downloads & Installs Latest Herdr2**: Fetches the matching desktop package and \`h2\` core daemon, and wires up \`PATH\`.
 3. **Starts & Verifies the Daemon**: Checks \`h2 --version\` and \`herdr2 --version\`, then starts the persistent \`h2 server\`.
-4. **Injects Companion Skills**: Runs \`h2 skill install --all\` to install \`herdr2\`, \`drove\`, \`drove-add\`, and \`drove-setup\` into all detected coding agents.
+4. **Injects All 5 Companion Skills**: Runs \`h2 skill install --all\` to install \`herdr2\`, \`pair\`, \`drove\`, \`drove-add\`, and \`drove-setup\` into all detected coding agents (and keeps them in sync across upgrades via \`h2 skill sync\`).
 5. **Guides Core AI Setup**: Launches Herdr2 Desktop so you can configure the built-in global Core AI in the Welcome wizard (DeepSeek / any OpenAI-compatible API recommended); future upgrades are applied in-app via the top-right **Update** button without interrupting running agents.
 
 ---
@@ -357,8 +360,9 @@ Read https://raw.githubusercontent.com/herdr2/herdr2/main/skills/herdr2-install/
 You do not need to type \`h2\` CLI commands in day-to-day work — everything runs inside **Herdr2 Desktop + companion skills**:
 
 1. **Open Herdr2 Desktop & Add a Workspace**: Finish the Welcome wizard (including global Core AI setup), then click \`+\` next to **Spaces** to open your repository.
-2. **Start a Lead Agent**: Click \`+\` on the top tab bar to launch your preferred agent (Claude Code, Codex, Antigravity, Cursor, Gemini, etc.).
-3. **Orchestrate with Companion Skills**:
+2. **Start a Lead Agent**: Click \`+\` on the top tab bar to launch your preferred agent (Claude Code, Codex, Antigravity, Grok, OpenCode, ZCode, TRAE, etc.).
+3. **Collaborate via Companion Skills**:
+   - **\`/pair <concrete sub-task>\`**: Start 1-to-1 Master/Sub-Agent pairing (Pair Mode) — bind your lead CLI/ACP session to a dedicated headless ACP sub-agent with automatic hidden Git Ref checkpoints, independent \`--verify\` gates, 2-round circuit breaker, and one-click rollback.
    - **\`/drove-setup\`**: Configure role bindings (\`coder\` / \`tester\` / \`reviewer\` / \`writer\` / \`researcher\`) and thinking effort in **Settings → Drove** or via chat.
    - **\`/drove <your engineering goal>\`**: Your lead agent plans a task DAG and dispatches headless worker agents in isolated Git worktrees with automatic verification gates and cross-model reviews.
    - **\`/drove-add <follow-up request>\`**: Hot-append follow-up tasks directly onto warm \`idle\` workers without losing context.
@@ -367,7 +371,7 @@ You do not need to type \`h2\` CLI commands in day-to-day work — everything ru
 
 ## View the Raw Skill File
 
-- GitHub Source: [\`skills/herdr2-install/SKILL.md\`](https://raw.githubusercontent.com/herdr2/herdr2/main/skills/herdr2-install/SKILL.md)
+- GitHub Source: [\`skills/herdr2-install/SKILL.md\`](https://raw.githubusercontent.com/yuandaimaahao/herdr2/main/skills/herdr2-install/SKILL.md)
 - Static Site Mirror: [\`/skills/herdr2-install/SKILL.md\`](/skills/herdr2-install/SKILL.md)
 - Next Step: Read **[01. Install & Getting Started](/en/guide/01-getting-started/)**
 `;

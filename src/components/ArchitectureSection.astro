@@ -1,24 +1,24 @@
 ---
 const pillars = [
   {
-    tag: '01 · 架构隔离',
-    title: '双注册表严格解耦',
-    desc: '人类工作区 PTY（t*）与无头 ACP 智能体（a*）拥有独立生命周期与进程环境，彻底杜绝 TERM* 变量污染和终端阻塞。',
+    tag: '01 · 架构隔离与结对',
+    title: '双注册表解耦与 Pair 主从绑定',
+    desc: '人类工作区 PTY（t*）与无头 ACP 智能体（a*）生命周期严格解耦，零 TERM* 污染，并原生支持 /pair 1v1 主从会话嵌套与无感 <h2-pair> 协议注入。',
   },
   {
-    tag: '02 · 高速通信',
-    title: '9 字节二进制多路复用协议',
-    desc: '单连接复用 JSON-RPC 控制面与多路终端/事件流，内置 256 KiB 滑动信用窗口流控与断线重同步保护。',
+    tag: '02 · 高速通信与远程桥接',
+    title: '9 字节多路复用与飞书 WS 长连接',
+    desc: '本地单连接复用 JSON-RPC 控制面与 256 KiB 信用流控事件流；外接飞书官方 WS 长连接（h2 im），零公网端口实现手机端 Card 2.0 审批与操控。',
   },
   {
     tag: '03 · 零污染版本',
-    title: '隐藏 Git Ref 轮次快照',
-    desc: '每个智能体回合自动生成工作区树快照存入隐藏 Git Ref，随时纯净 Diff、回滚或自然语言 bisect，不弄脏 Git 分支。',
+    title: '隐藏 Git Ref 轮次与 Pair 快照',
+    desc: '每个智能体回合及每次 Pair 副手派发均自动在隐藏 Git Ref 中记录树快照，随时纯净 Diff、一键回滚或自然语言 bisect，绝不弄脏 Git 分支。',
   },
   {
-    tag: '04 · 安全边界',
-    title: '角色权限护栏与 OS 沙盒',
-    desc: 'Drove 按角色限定 writable / scoped_write / readonly 权限边界并结合操作系统级沙盒与独立 Git Worktree。',
+    tag: '04 · 双层安全边界',
+    title: '工具前范围护栏与跨平台 OS 沙盒',
+    desc: 'Drove Worker 与 Pair 副手共用 Linux bwrap、macOS Seatbelt 与 Windows 受限令牌沙盒，配合工具调用前 <0.1ms 路径拦截与基线 Diff 双层护栏。',
   },
   {
     tag: '05 · 原生零冲突',
@@ -39,7 +39,7 @@ const pillars = [
       <span class="h2-section-kicker">Architecture</span>
       <h2 class="h2-section-title">桌面窗口与核心运行时彻底解耦</h2>
       <p class="h2-section-desc">
-        客户端只是轻量 GPU 渲染与交互壳层，真正的终端持有者、ACP 会话状态机、快照与 Drove 编排引擎全部由
+        客户端只是轻量 GPU 渲染与交互壳层，真正的终端持有者、ACP 会话与托管适配器、Pair 主从结对、Cron 定时任务、飞书 IM 桥接与 Drove 编排引擎全部由
         Rust 编写的 <code>h2</code> 守护进程持久化驱动。
       </p>
     </div>

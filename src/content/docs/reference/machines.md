@@ -1,14 +1,14 @@
 ---
 title: "远程主机联邦（Machines）"
-description: "通过 SSH 将远程 Linux / macOS / WSL 主机纳入本地 h2 会话统一调度与托管。"
+description: "通过 SSH 将远程 Linux / macOS / WSL 主机纳入本地 h2 会话统一调度、并行升级与技能同步。"
 ---
-从本机 `h2` 会话中，直接将远程 Linux / macOS / WSL 主机纳入统一调度，跨机运行无头 ACP 智能体、执行命令与编辑文件。
+从本机 `h2` 会话中，直接将远程 Linux / macOS / WSL 主机纳入统一调度，跨机运行无头 ACP 智能体、Pair 主从结对、Drove 编排、定时任务与文件编辑。
 
 在启用了 `systemd` 的 Linux 远程主机上，`h2` 会尝试自动开启用户级驻留（lingering），以确保 SSH 注销后远端智能体仍持续运行。若系统拒绝开启且存在有限停止超时，`h2 machine add` 会发出告警，`h2 machine ls` 也会标注 `! stops at logout`。
 
 协议 API 会在 `hello`、`server.status` 及主机查询结果中返回 `keeps_running_after_logout` 与 `logout_linger_user` 字段。
 
-[返回仓库首页](https://github.com/herdr2/herdr2) · [查看命令参考](/reference/commands/#h2-machine)
+[返回仓库首页](https://github.com/yuandaimaahao/herdr2) · [查看命令参考](/reference/commands/#h2-machine)
 
 ## 通过 SSH 添加远程主机
 
@@ -45,7 +45,7 @@ h2 machine add --name sandbox --temp --via 'fly ssh console -a my-app --pty=fals
 ```
 
 在 Windows 上，`--via` 会直接按参数拆分执行而不经过外层 Shell（例如 `h2 machine add --via 'wsl.exe -d Ubuntu -e sh -c' --name wsl`）。
-如需接入 Vercel Sandbox，可参考仓库中的 [`via/vercel-sandbox.py`](https://github.com/herdr2/herdr2/blob/main/herdr-core/docs/via/vercel-sandbox.py)，并运行 `h2 machine add --name my-box --temp --install --via '/path/to/vercel-sandbox.py my-box'`。
+如需接入 Vercel Sandbox，可参考仓库中的 [`via/vercel-sandbox.py`](https://github.com/yuandaimaahao/herdr2/blob/main/herdr-core/docs/via/vercel-sandbox.py)，并运行 `h2 machine add --name my-box --temp --install --via '/path/to/vercel-sandbox.py my-box'`。
 
 ## 远程运行与跨机操作
 
@@ -58,7 +58,7 @@ h2 read box/rev --last
 h2 approve box/rev
 ```
 
-在远端执行普通命令或直接读写/精确编辑文件：
+在远端执行普通命令、管理托管适配器与配套 Skills，或直接读写/精确编辑文件：
 
 ```sh
 h2 exec --on box --cwd /srv/app git diff
@@ -67,11 +67,14 @@ h2 file read --on box /srv/app/src/main.rs --offset 1 --limit 100
 h2 file edit --on box /srv/app/config.txt --old 'port=3000' --new 'port=4000'
 h2 file write --on box /srv/app/note.txt < note.txt
 h2 put box/rev ./report.txt
+h2 adapter status --on box
+h2 skill sync --on box
 ```
 
-## 常见排查
+## 并行升级与常见排查
 
+- **一键并行同步远端二进制与配套 Skills**：在本机执行 `h2 update`（或点击桌面端右上角 **更新**）时，`h2` 会自动对所有已配置的非临时 SSH 远程主机**并行推送更新**并平滑重启远端守护进程（单台离线或待认证主机不会阻塞其他主机），同时可通过 `h2 skill sync`（及 `h2 skill sync --on box`）将已安装的 5 个内置配套 Skills（`herdr2`、`pair`、`drove`、`drove-add`、`drove-setup`）同步至当前构建版本。
 - 运行 `h2 machine ls` 查看每台主机的连接状态（`connected`、`needs_login`、`needs_update`、`unreachable`）。
 - 若 SSH 凭据或堡垒机会话过期，运行 `h2 machine login box` 重新认证。
-- 远端 `h2` 版本过旧时，运行 `h2 machine update box` 直接将本机 `h2` 二进制同步至远端。
+- 单独升级某台远端主机的 `h2` 二进制时，运行 `h2 machine update box`。
 - 运行 `h2 machine rm box` 仅移除本机主机记录，不会中断远端正在运行的智能体。

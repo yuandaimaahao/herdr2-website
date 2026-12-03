@@ -2,7 +2,7 @@ import { defineConfig } from 'astro/config';
 import starlight from '@astrojs/starlight';
 import starlightThemeBlack from 'starlight-theme-black';
 
-const siteUrl = process.env.SITE_URL || 'https://herdr2.dev';
+const siteUrl = process.env.SITE_URL || 'https://herdr2.work';
 
 export default defineConfig({
   site: siteUrl,
@@ -10,7 +10,8 @@ export default defineConfig({
   integrations: [
     starlight({
       title: 'Herdr2',
-      description: 'Harness of Harnesses · 永不掉线的多 Agent 协作平台（ADE），内置 Drove DAG 编排与全局 Core AI 能力',
+      description:
+        'Harness of Harnesses · 永不掉线的双平面多 Agent 协作平台（ADE），内置 Pair 1v1 主从结对协同、Drove DAG 编排、全局 Core AI 与飞书 IM 桥接',
       logo: {
         src: './src/assets/logo.svg',
         alt: 'Herdr2 Logo',
@@ -31,7 +32,7 @@ export default defineConfig({
         {
           icon: 'github',
           label: 'GitHub',
-          href: 'https://github.com/herdr2/herdr2',
+          href: 'https://github.com/yuandaimaahao/herdr2',
         },
       ],
       components: {

@@ -27,7 +27,7 @@ export const BILINGUAL_NAV_LINKS: BilingualNavItem[] = [
   },
   {
     label: { 'zh-CN': 'GitHub', en: 'GitHub' },
-    link: 'https://github.com/herdr2/herdr2',
+    link: 'https://github.com/yuandaimaahao/herdr2',
     external: true,
   },
 ];
@@ -50,7 +50,7 @@ export function resolveNavLinks(locale: 'zh-CN' | 'en') {
 
 export function getFooterHtml(locale: 'zh-CN' | 'en'): string {
   if (locale === 'en') {
-    return 'Herdr2 is licensed under <a href="https://github.com/herdr2/herdr2/blob/main/herdr-core/LICENSE">Apache-2.0</a> · Inspired by <a href="https://github.com/herdrdev/herdr-app">Herdr</a> · Source on <a href="https://github.com/herdr2/herdr2">GitHub</a>.';
+    return 'Herdr2 is licensed under <a href="https://github.com/yuandaimaahao/herdr2/blob/main/herdr-core/LICENSE">Apache-2.0</a> · Inspired by <a href="https://github.com/herdrdev/herdr-app">Herdr</a> · Source on <a href="https://github.com/yuandaimaahao/herdr2">GitHub</a>.';
   }
-  return 'Herdr2 遵循 <a href="https://github.com/herdr2/herdr2/blob/main/herdr-core/LICENSE">Apache-2.0</a> 开源许可证 · 特别鸣谢原版 <a href="https://github.com/herdrdev/herdr-app">Herdr</a> · 源码托管于 <a href="https://github.com/herdr2/herdr2">GitHub</a>。';
+  return 'Herdr2 遵循 <a href="https://github.com/yuandaimaahao/herdr2/blob/main/herdr-core/LICENSE">Apache-2.0</a> 开源许可证 · 特别鸣谢原版 <a href="https://github.com/herdrdev/herdr-app">Herdr</a> · 源码托管于 <a href="https://github.com/yuandaimaahao/herdr2">GitHub</a>。';
 }

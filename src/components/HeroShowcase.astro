@@ -7,7 +7,7 @@ const { lang = 'zh' } = Astro.props;
 const isEn = lang === 'en';
 
 const skillUrl =
-  'https://raw.githubusercontent.com/herdr2/herdr2/main/skills/herdr2-install/SKILL.md';
+  'https://raw.githubusercontent.com/yuandaimaahao/herdr2/main/skills/herdr2-install/SKILL.md';
 const installPrompt = isEn
   ? `Read ${skillUrl} and follow the herdr2-install skill to install Herdr2, h2 core, and companion skills.`
   : `请读取 ${skillUrl} 并按 herdr2-install skill 步骤帮我安装 Herdr2（桌面端 + h2 核心 + 配套 Skills）`;
@@ -18,15 +18,15 @@ const installPrompt = isEn
     <div class="hero-copy">
       <a
         class="h2-eyebrow"
-        href="https://github.com/herdr2/herdr2/releases/latest"
+        href="https://github.com/yuandaimaahao/herdr2/releases/latest"
         target="_blank"
         rel="noopener noreferrer"
       >
         <span class="h2-eyebrow-dot"></span>
         {
           isEn
-            ? 'Harness of Harnesses · Multi-Agent ADE · Apache-2.0 · macOS / Linux / Windows'
-            : 'Harness of Harnesses · 多 Agent 协作平台（ADE）· Apache-2.0 开源'
+            ? 'v2.0.37 · Harness of Harnesses · Multi-Agent ADE · Apache-2.0 · macOS / Linux / Windows'
+            : 'v2.0.37 · Harness of Harnesses · 多 Agent 协作平台（ADE）· Apache-2.0 开源'
         }
       </a>
 
@@ -51,8 +51,8 @@ const installPrompt = isEn
       <p class="hero-subtitle">
         {
           isEn
-            ? 'Herdr2 is an Agentic Development Environment (ADE) that unites 14 coding agent harnesses and Ghostty terminals inside one persistent h2 daemon. Keep agents running nonstop, orchestrate multi-agent swarms with Drove, and accelerate daily workflows with built-in Core AI — like a Herdr guiding a Drove.'
-            : 'Herdr2 是面向 AI 工程时代的新一代 ADE（Agentic Development Environment）：把 14 种异构编程 Agent Harness 与 Ghostty 真终端统一收编到后台常驻守护进程（h2）中——Agent 工作永不掉线、内置 Drove 多智能体 DAG 编排、自带全局 Core AI 能力，让你像牧羊人（Herdr）驱赶牧群（Drove）一样从容指挥多 Agent 并行交付。'
+            ? 'Herdr2 is an Agentic Development Environment (ADE) that unites 14 coding agent harnesses and Ghostty terminals inside one persistent h2 daemon. Pair 1-on-1 with /pair, orchestrate multi-agent swarms with Drove, accelerate input with Core AI Polish & Prompt Prediction, and stay in control remotely via Feishu IM Bridge.'
+            : 'Herdr2 是面向 AI 工程时代的新一代 ADE（Agentic Development Environment）：把 14 种异构编程 Agent Harness 与 Ghostty 真终端统一收编到常驻守护进程（h2）中——支持 /pair 1v1 主从结对协同、Drove 多智能体 DAG 编排、全局 Core AI 润色与提示词预测，以及飞书 IM 远程审批操控，让你像牧羊人（Herdr）驱赶牧群（Drove）一样从容指挥交付。'
         }
       </p>
 
@@ -68,7 +68,7 @@ const installPrompt = isEn
         </a>
         <a
           class="h2-btn h2-btn--ghost"
-          href="https://github.com/herdr2/herdr2"
+          href="https://github.com/yuandaimaahao/herdr2"
           target="_blank"
           rel="noopener noreferrer"
         >
@@ -83,8 +83,8 @@ const installPrompt = isEn
             <span>
               {
                 isEn
-                  ? 'Paste to Antigravity / Claude Code / Codex / Cursor'
-                  : '发送给 Antigravity / Claude Code / Codex / Cursor 自动安装'
+                  ? 'Paste to Antigravity / Claude Code / Codex / Grok / TRAE'
+                  : '发送给 Antigravity / Claude Code / Codex / Grok / TRAE 自动安装'
               }
             </span>
           </div>

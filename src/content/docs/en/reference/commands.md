@@ -5,7 +5,7 @@ description: "Complete CLI command and flag reference generated from the h2 / he
 Generated from the built binary's help. Do not edit by hand.
 Run `just docs` to refresh it and `just docs-check` to check it.
 
-[Start here](https://github.com/herdr2/herdr2) for a short tour.
+[Start here](https://github.com/yuandaimaahao/herdr2) for a short tour.
 
 ## h2
 
@@ -35,6 +35,8 @@ Communicate & control
   inbox ls|edit|rm <a> ...    inspect, edit, or remove prompts queued in an ACP inbox
   approve <a> [--option ID]   approve a blocked ACP agent's pending permission request
   deny <a> [--option ID]      deny a blocked ACP agent's pending permission request
+  answer <a> [--answer T|--content J|--cancel]
+                              answer or cancel a blocked ACP agent's pending question prompt
   config <a> --id K (--value V|--bool B)
                               set live ACP model, reasoning effort, fast mode, or session mode
   interrupt <a|t>             send ACP `session/cancel` or PTY interrupt (Esc / Ctrl-C)
@@ -44,6 +46,8 @@ Communicate & control
                               hand off, fork, or merge session context across agents
   checkpoint ls|snap|diff|rollback <a|t>
                               hidden Git ref snapshots, pure turn diffs, and dual rollback
+  session ls|read [t]         browse workspace CLI agent sessions & full-access resume commands
+  cron ls|create|run|...      schedule recurring or one-shot ACP / CLI agent tasks
 
 Non-agent & files
   exec [--on m] <cmd>         run non-agent command directly; exact stdout/stderr & exit code
@@ -64,15 +68,105 @@ More
   drove status|web|probe|...  manage Drove DAG orchestration and Web UI
   skill status|install|ai-install
                               detect coding agents and install bundled Herdr2 skills
+  adapter status|install|update
+                              inspect, auto-install, or update managed ACP adapters
   ai status|settings-set|test manage shared Core AI assistant & cache stats
+  im status|add|login|...     manage native IM bots (Feishu/Lark, WeChat, QQ, Telegram)
   schema                      print OpenRPC 1.3.2 JSON Schema
 
 <a> / <t> is an agent (`a1`), terminal (`t1`), remote (`machine/a7`), or unique name.
-Built-in `--agent` presets: agy, claude, codex, cursor, dsh, gemini, opencode, copilot, kimi, qwen, pi, hermes, glm, zcode.
+Built-in `--agent` presets: agy, claude, codex, cursor, grok, dsh, opencode, copilot, kimi, qwen, pi, hermes, glm, zcode, trae.
 Options: --json (default when piped except read/file read/exec), -V --version, --licenses.
 Per command: h2 <command> --help
-Settings: ~/.config/herdr2/config.toml (default_permissions, inject_mcp, [agents]).
+Settings: ~/.config/herdr2/config.toml (Windows: %APPDATA%\herdr2\config.toml) (default_permissions, inject_mcp, [agents]).
 Agent manual: h2 --skill
+```
+
+## h2 adapter
+
+```text
+Inspect, install, or update managed ACP adapters (`status`, `install`, `update`)
+
+Usage: h2 adapter [OPTIONS] <COMMAND>
+
+Commands:
+  status   Inspect managed ACP adapters, companion CLIs, installation source, and versions
+  install  Download and install missing managed ACP adapters from the official ACP Registry
+  update   Refresh the official ACP Registry and update managed ACP adapters to the latest version
+  config   Update ACP detection & runtime configuration in config.toml
+  help     Print this message or the help of the given subcommand(s)
+
+Options:
+      --json  JSON output even in a terminal
+  -h, --help  Print help
+```
+
+## h2 adapter config
+
+```text
+Update ACP detection & runtime configuration in config.toml
+
+Usage: h2 adapter config [OPTIONS]
+
+Options:
+      --auto-install <BOOL>         Automatically install missing managed ACP adapters (`true` or `false`) [possible values: true, false]
+      --json                        JSON output even in a terminal
+      --registry-url <URL>          Custom ACP Registry index URL
+      --clear-registry-url          Reset `acp_registry_url` back to the official ACP Registry default
+      --default-permissions <MODE>  Default ACP permission policy (`approve-reads`, `approve-all`, `ask`, `deny-all`) [possible values: approve-all, approve-reads, deny-all, ask]
+      --inject-mcp <BOOL>           Auto-inject the built-in `herdr2` MCP server into ACP sessions (`true` or `false`) [possible values: true, false]
+      --on <MACHINE>                Target remote machine (`h2 machine ls`)
+  -h, --help                        Print help
+```
+
+## h2 adapter install
+
+```text
+Download and install missing managed ACP adapters from the official ACP Registry
+
+Usage: h2 adapter install [OPTIONS] [PRESETS]...
+
+Arguments:
+  [PRESETS]...  Specific preset(s) to install (`claude`, `codex`, `pi`, `glm`)
+
+Options:
+      --all           Install all managed ACP adapters
+      --json          JSON output even in a terminal
+      --detected      Only install adapters for companion CLIs detected on PATH
+      --force         Force re-install even if already installed
+      --on <MACHINE>  Target remote machine (`h2 machine ls`)
+  -h, --help          Print help
+```
+
+## h2 adapter status
+
+```text
+Inspect managed ACP adapters, companion CLIs, installation source, and versions
+
+Usage: h2 adapter status [OPTIONS]
+
+Options:
+      --json          JSON output even in a terminal
+      --refresh       Refresh the official ACP Registry index before reporting latest versions
+      --on <MACHINE>  Target remote machine (`h2 machine ls`)
+  -h, --help          Print help
+```
+
+## h2 adapter update
+
+```text
+Refresh the official ACP Registry and update managed ACP adapters to the latest version
+
+Usage: h2 adapter update [OPTIONS] [PRESETS]...
+
+Arguments:
+  [PRESETS]...  Specific preset(s) to update (`claude`, `codex`, `pi`, `glm`)
+
+Options:
+      --all           Update all managed ACP adapters
+      --json          JSON output even in a terminal
+      --on <MACHINE>  Target remote machine (`h2 machine ls`)
+  -h, --help          Print help
 ```
 
 ## h2 ai
@@ -85,7 +179,7 @@ Usage: h2 ai [OPTIONS] <COMMAND>
 Commands:
   status             Show shared Core AI assistant status, configuration, and KV-cache metrics
   settings-set       Update shared Core AI assistant settings from a JSON file
-  models             Fetch available models from an OpenAI-compatible AI endpoint (/models)
+  models             Fetch available models from an AI endpoint (/models, OpenAI or Claude protocol)
   test               Test the shared Core AI assistant URL and API key
   probe-prompt-mode  Clear prior prompt-cache detection records, set prompt mode to auto, and re-detect shared-prefix vs compact mode
   handoff-recommend  Recommend a complementary target provider, handoff mode, and note for an upstream session
@@ -93,6 +187,7 @@ Commands:
   summarize-agent    Generate or refresh a concise semantic title and progress micro-summary for an agent or terminal
   commit-message     Generate a concise Git commit message for uncommitted changes using Core AI
   polish-prompt      Polish a rough user prompt into a clearer, more structured prompt for an ACP or CLI agent
+  predict-prompt     Predict contextual follow-up prompts or inline draft completions for an ACP or CLI agent
   help               Print this message or the help of the given subcommand(s)
 
 Options:
@@ -152,7 +247,7 @@ Options:
 ## h2 ai models
 
 ```text
-Fetch available models from an OpenAI-compatible AI endpoint (/models)
+Fetch available models from an AI endpoint (/models, OpenAI or Claude protocol)
 
 Usage: h2 ai models [OPTIONS]
 
@@ -181,6 +276,28 @@ Options:
       --kind <KIND>        Target agent kind (`acp` or `cli`)
       --context <CONTEXT>  Optional extra context hint (workspace or task summary)
       --lang <LANG>        Preferred language (`zh-CN` / `en`)
+      --on <ON>            Target remote machine (`h2 machine ls`)
+  -h, --help               Print help
+```
+
+## h2 ai predict-prompt
+
+```text
+Predict contextual follow-up prompts or inline draft completions for an ACP or CLI agent
+
+Usage: h2 ai predict-prompt [OPTIONS] [DRAFT]
+
+Arguments:
+  [DRAFT]  Optional partial draft prompt to complete (omit for next-turn prediction)
+
+Options:
+      --json               JSON output even in a terminal
+      --target <TARGET>    Optional target agent or terminal (`a1`, `t1`, name, or `machine/a1`)
+      --kind <KIND>        Target agent kind (`acp` or `cli`)
+      --context <CONTEXT>  Optional extra context hint (workspace or task summary)
+      --lang <LANG>        Preferred language (`zh-CN` / `en`)
+      --max <MAX>          Maximum number of suggestions (1..=3)
+      --fresh              Bypass local cache and generate fresh alternatives
       --on <ON>            Target remote machine (`h2 machine ls`)
   -h, --help               Print help
 ```
@@ -258,6 +375,24 @@ Options:
       --on <MACHINE>   Target remote machine (`h2 machine ls`)
       --consume        Delete `--file` right after reading it
   -h, --help           Print help
+```
+
+## h2 answer
+
+```text
+Answer or cancel a blocked agent's pending ACP question prompt
+
+Usage: h2 answer [OPTIONS] [AGENT]
+
+Arguments:
+  [AGENT]  The agent: `a7`, a name, or `machine/a7`
+
+Options:
+  -a, --answer <TEXT>   Plain-text answer (option number, option label, or custom free-form reply)
+      --json            JSON output even in a terminal
+      --content <JSON>  Structured JSON object mapping question field IDs to selected/custom values
+      --cancel          Cancel / dismiss the pending question prompt without answering
+  -h, --help            Print help
 ```
 
 ## h2 approve
@@ -427,6 +562,534 @@ Options:
   -h, --help               Print help
 ```
 
+## h2 cron
+
+```text
+Schedule recurring or one-shot tasks for ACP or CLI agents (`ls`, `create`, `edit`, `pause`, `resume`, `run`, `cancel`, `rm`, `runs`, `output`, `status`)
+
+Usage: h2 cron [OPTIONS] <COMMAND>
+
+Commands:
+  ls                 List scheduled jobs (use `--all` to include paused and completed jobs) [alias: list]
+  get                Show one scheduled job's full definition and live status
+  create             Create a scheduled job targeting an ACP agent (`--kind acp`) or CLI agent (`--kind cli`) [alias: add]
+  edit               Edit an existing scheduled job
+  pause              Pause a scheduled job without deleting it
+  resume             Resume a paused or completed job
+  run                Trigger a task immediately (by task number `#1`/`1`, job ID, prefix, or exact name)
+  cancel             Cancel a job's live in-flight run without modifying its schedule
+  rm                 Remove a scheduled job and its archived outputs [aliases: remove, delete]
+  runs               Show durable execution history across all jobs or for one job (use `--trash` for recycle bin) [alias: history]
+  run-trash          Move one finished run, all finished runs of a job, or all finished runs into the recycle bin
+  run-restore        Restore one trashed run, all trashed runs of a job, or all trashed runs from the recycle bin
+  run-purge          Permanently delete a trashed run record and its archived Markdown output file
+  runs-empty-trash   Permanently delete all trashed runs (or one job's trashed runs) and their archived output files
+  output             Print the full archived Markdown output of a run (or a job's latest run)
+  status             Check scheduler status, active runs, and next due job
+  tick               Evaluate due jobs once right now (optionally waiting for dispatched runs to finish)
+  optimize-schedule  Parse and optimize a natural-language or cron schedule description via Core AI
+  help               Print this message or the help of the given subcommand(s)
+
+Options:
+      --json  JSON output even in a terminal
+  -h, --help  Print help
+```
+
+## h2 cron cancel
+
+```text
+Cancel a job's live in-flight run without modifying its schedule
+
+Usage: h2 cron cancel [OPTIONS] <JOB>
+
+Arguments:
+  <JOB>  Job ID, unique ID prefix, or exact name
+
+Options:
+      --json             JSON output even in a terminal
+      --reason <REASON>  Optional cancellation note
+      --on <MACHINE>     Target remote machine (`h2 machine ls`)
+  -h, --help             Print help
+```
+
+## h2 cron create
+
+```text
+Create a scheduled job targeting an ACP agent (`--kind acp`) or CLI agent (`--kind cli`)
+
+Usage: h2 cron create [OPTIONS] <SCHEDULE> [PROMPT] [-- <ARGV>...]
+
+Arguments:
+  <SCHEDULE>
+          Schedule: natural language (`'每天早上9点'`, `'工作日 9:30'`, `'每30分钟'`, `'10分钟后'`, `'every monday 9am'`), 5-field cron (`'0 9 * * *'`), or ISO-8601 timestamp
+
+  [PROMPT]
+          Optional prompt or task instruction delivered to the agent on each run
+
+  [ARGV]...
+          Explicit command argv after `--` overriding preset defaults
+
+Options:
+      --json
+          JSON output even in a terminal
+
+      --name <NAME>
+          Optional human-friendly job name
+
+      --kind <KIND>
+          Target execution plane: `acp` (headless ACP agent, default) or `cli` (PTY CLI agent)
+
+          Possible values:
+          - acp: Headless structured ACP agent (`a*`)
+          - cli: Interactive PTY CLI agent or shell command (`t*`)
+          
+          [default: acp]
+
+      --agent <AGENT>
+          Built-in agent preset (`claude`, `codex`, `agy`, `hermes`, `zcode`, ...) or template name
+
+      --line <LINE>
+          Shell command line for `--kind cli` jobs (e.g. `claude -p "check build"` or a script)
+
+      --cwd <CWD>
+          Working directory for the scheduled run
+
+      --model <MODEL>
+          Optional model override
+
+      --effort <EFFORT>
+          Optional reasoning effort override (`low`, `medium`, `high`, ...)
+
+      --mode <MODE>
+          Optional ACP session mode override
+
+      --permissions <PERMISSIONS>
+          ACP permission policy (`approve-all` by default for unattended cron runs)
+          
+          [possible values: approve-all, approve-reads, deny-all, ask]
+
+      --system-prompt <SYSTEM_PROMPT>
+          Optional ACP system prompt override
+
+      --no-mcp
+          Disable built-in `herdr2` MCP injection on ACP runs
+
+      --env <KEY=VAL>
+          Extra environment variables (`KEY=VAL`, repeatable)
+
+      --label <KEY=VALUE>
+          Extra labels on spawned agents/terminals (`key=value`, repeatable)
+
+      --target <TARGET>
+          Dispatch prompt into an existing live agent (`a*`) or terminal (`t*`) / name instead of spawning
+
+      --keep-session
+          Keep freshly spawned session alive after the run finishes for inspection
+
+      --reuse-session
+          Reuse a dedicated warm session across runs (auto-respawns if exited)
+
+      --continuity
+          Inject this job's previous run output into the next prompt
+
+      --context-from <JOB>
+          Inject the latest output from another job ID/name into this job's prompt (repeatable)
+
+      --repeat <REPEAT>
+          Optional repeat limit (omit for unlimited recurring runs)
+
+      --timezone <TIMEZONE>
+          Timezone (`local`, `UTC`, `+08:00`, or IANA name like `Asia/Shanghai`)
+
+      --grace-minutes <GRACE_MINUTES>
+          Catch-up grace window override in minutes (`0` = never catch up, max 1440)
+
+      --catch-up <CATCH_UP>
+          Whether overdue recurring runs past grace catch up once (`on`) or skip (`off`)
+          
+          [possible values: on, off]
+
+      --timeout <TIMEOUT>
+          Per-run execution timeout in seconds (`0` = unlimited, default 600)
+
+      --paused
+          Create paused without scheduling `next_run_at`
+
+      --paused-reason <PAUSED_REASON>
+          Audit reason recorded when creating with `--paused`
+
+      --on <MACHINE>
+          Target remote machine (`h2 machine ls`)
+
+  -h, --help
+          Print help (see a summary with '-h')
+```
+
+## h2 cron edit
+
+```text
+Edit an existing scheduled job
+
+Usage: h2 cron edit [OPTIONS] <JOB> [-- <ARGV>...]
+
+Arguments:
+  <JOB>
+          Job ID, unique ID prefix, or exact name
+
+  [ARGV]...
+          Replace command argv after `--`
+
+Options:
+      --json
+          JSON output even in a terminal
+
+      --schedule <SCHEDULE>
+          
+
+      --prompt <PROMPT>
+          
+
+      --name <NAME>
+          
+
+      --kind <KIND>
+          Possible values:
+          - acp: Headless structured ACP agent (`a*`)
+          - cli: Interactive PTY CLI agent or shell command (`t*`)
+
+      --agent <AGENT>
+          
+
+      --line <LINE>
+          
+
+      --cwd <CWD>
+          
+
+      --model <MODEL>
+          
+
+      --effort <EFFORT>
+          
+
+      --mode <MODE>
+          
+
+      --permissions <PERMISSIONS>
+          [possible values: approve-all, approve-reads, deny-all, ask]
+
+      --system-prompt <SYSTEM_PROMPT>
+          
+
+      --no-mcp <NO_MCP>
+          [possible values: true, false]
+
+      --target <TARGET>
+          
+
+      --keep-session <KEEP_SESSION>
+          [possible values: true, false]
+
+      --reuse-session <REUSE_SESSION>
+          [possible values: true, false]
+
+      --continuity <CONTINUITY>
+          [possible values: true, false]
+
+      --context-from <JOB>
+          
+
+      --repeat <REPEAT>
+          Repeat count (`0` clears limit back to unlimited)
+
+      --timezone <TIMEZONE>
+          
+
+      --grace-minutes <GRACE_MINUTES>
+          
+
+      --catch-up <CATCH_UP>
+          [possible values: on, off]
+
+      --timeout <TIMEOUT>
+          
+
+      --on <MACHINE>
+          Target remote machine (`h2 machine ls`)
+
+  -h, --help
+          Print help (see a summary with '-h')
+```
+
+## h2 cron get
+
+```text
+Show one scheduled job's full definition and live status
+
+Usage: h2 cron get [OPTIONS] <JOB>
+
+Arguments:
+  <JOB>  Job ID, unique ID prefix, or exact name
+
+Options:
+      --json          JSON output even in a terminal
+      --on <MACHINE>  Target remote machine (`h2 machine ls`)
+  -h, --help          Print help
+```
+
+## h2 cron ls
+
+```text
+List scheduled jobs (use `--all` to include paused and completed jobs)
+
+Usage: h2 cron ls [OPTIONS]
+
+Options:
+      --all           Include paused, completed, and errored jobs
+      --json          JSON output even in a terminal
+      --on <MACHINE>  Target remote machine (`h2 machine ls`)
+  -h, --help          Print help
+```
+
+## h2 cron optimize-schedule
+
+```text
+Parse and optimize a natural-language or cron schedule description via Core AI
+
+Usage: h2 cron optimize-schedule [OPTIONS] <SCHEDULE>
+
+Arguments:
+  <SCHEDULE>  Schedule description (natural language or cron expression) to parse and optimize
+
+Options:
+      --json                 JSON output even in a terminal
+      --timezone <TIMEZONE>  Optional timezone (`local`, `UTC`, `+08:00`, or IANA name like `Asia/Shanghai`)
+      --lang <LANG>          Preferred language (`zh-CN` / `en`)
+      --on <MACHINE>         Target remote machine (`h2 machine ls`)
+  -h, --help                 Print help
+```
+
+## h2 cron output
+
+```text
+Print the full archived Markdown output of a run (or a job's latest run)
+
+Usage: h2 cron output [OPTIONS] <ID>
+
+Arguments:
+  <ID>  Run ID (`r...`) or job ID/name (when `--job` is set or target doesn't start with `r`)
+
+Options:
+      --job           Treat `id` explicitly as a job reference and read its latest output
+      --json          JSON output even in a terminal
+      --on <MACHINE>  Target remote machine (`h2 machine ls`)
+  -h, --help          Print help
+```
+
+## h2 cron pause
+
+```text
+Pause a scheduled job without deleting it
+
+Usage: h2 cron pause [OPTIONS] <JOB>
+
+Arguments:
+  <JOB>  Job ID, unique ID prefix, or exact name
+
+Options:
+      --json             JSON output even in a terminal
+      --reason <REASON>  Optional audit reason
+      --on <MACHINE>     Target remote machine (`h2 machine ls`)
+  -h, --help             Print help
+```
+
+## h2 cron resume
+
+```text
+Resume a paused or completed job
+
+Usage: h2 cron resume [OPTIONS] <JOB>
+
+Arguments:
+  <JOB>  Job ID, unique ID prefix, or exact name
+
+Options:
+      --at <AT>       Re-arm next run at an explicit ISO-8601 timestamp
+      --json          JSON output even in a terminal
+      --run-now       Re-arm to fire immediately on the next tick
+      --on <MACHINE>  Target remote machine (`h2 machine ls`)
+  -h, --help          Print help
+```
+
+## h2 cron rm
+
+```text
+Remove a scheduled job and its archived outputs
+
+Usage: h2 cron rm [OPTIONS] <JOB>
+
+Arguments:
+  <JOB>  Job ID, unique ID prefix, or exact name
+
+Options:
+      --json          JSON output even in a terminal
+      --on <MACHINE>  Target remote machine (`h2 machine ls`)
+  -h, --help          Print help
+```
+
+## h2 cron run
+
+```text
+Trigger a task immediately (by task number `#1`/`1`, job ID, prefix, or exact name)
+
+Usage: h2 cron run [OPTIONS] <JOB>
+
+Arguments:
+  <JOB>
+          Task number (e.g. `#1` or `1`), job ID, unique ID prefix, or exact name
+
+Options:
+      --json
+          JSON output even in a terminal
+
+      --prompt <PROMPT>
+          Optional one-off extra prompt appended for this run
+
+      --mode <MODE>
+          Execution mode: `current` (run in current Agent, default inside an Agent) or `new` (spawn a fresh Agent)
+
+          Possible values:
+          - current: Execute inside the current Agent session/context (default when invoked from an Agent)
+          - new:     Spawn a fresh Agent session according to the task's own configuration
+
+      --new
+          Shorthand for `--mode new`: spawn a brand-new Agent session for this task
+
+      --target <TARGET>
+          Explicit live Agent (`a*`) or Terminal (`t*`) target when executing in `current` mode
+
+      --wait
+          Wait synchronously for this run to complete and print its output
+
+      --on <MACHINE>
+          Target remote machine (`h2 machine ls`)
+
+  -h, --help
+          Print help (see a summary with '-h')
+```
+
+## h2 cron run-purge
+
+```text
+Permanently delete a trashed run record and its archived Markdown output file
+
+Usage: h2 cron run-purge [OPTIONS] <RUN_ID>
+
+Arguments:
+  <RUN_ID>  Run ID (or unique prefix) to delete permanently
+
+Options:
+      --force         Allow deleting an active (non-trashed) finished run directly without moving it to the recycle bin first
+      --json          JSON output even in a terminal
+      --on <MACHINE>  Target remote machine (`h2 machine ls`)
+  -h, --help          Print help
+```
+
+## h2 cron run-restore
+
+```text
+Restore one trashed run, all trashed runs of a job, or all trashed runs from the recycle bin
+
+Usage: h2 cron run-restore [OPTIONS] [RUN_ID]
+
+Arguments:
+  [RUN_ID]  Trashed run ID (or unique prefix) to restore
+
+Options:
+      --job <JOB>     Restore all trashed runs belonging to this job ID, prefix, or name
+      --json          JSON output even in a terminal
+      --all           Restore all trashed runs across all jobs
+      --on <MACHINE>  Target remote machine (`h2 machine ls`)
+  -h, --help          Print help
+```
+
+## h2 cron run-trash
+
+```text
+Move one finished run, all finished runs of a job, or all finished runs into the recycle bin
+
+Usage: h2 cron run-trash [OPTIONS] [RUN_ID]
+
+Arguments:
+  [RUN_ID]  Run ID (or unique prefix) to move to the recycle bin
+
+Options:
+      --job <JOB>     Move all finished runs of this job ID, prefix, or name to the recycle bin
+      --json          JSON output even in a terminal
+      --all           Move all finished runs across all jobs to the recycle bin
+      --on <MACHINE>  Target remote machine (`h2 machine ls`)
+  -h, --help          Print help
+```
+
+## h2 cron runs
+
+```text
+Show durable execution history across all jobs or for one job (use `--trash` for recycle bin)
+
+Usage: h2 cron runs [OPTIONS] [JOB]
+
+Arguments:
+  [JOB]  Optional job ID, prefix, or name filter
+
+Options:
+      --json           JSON output even in a terminal
+      --limit <LIMIT>  Maximum rows to display (1..=500, default 20) [default: 20]
+      --trash          Show trashed runs in the recycle bin instead of active history
+      --on <MACHINE>   Target remote machine (`h2 machine ls`)
+  -h, --help           Print help
+```
+
+## h2 cron runs-empty-trash
+
+```text
+Permanently delete all trashed runs (or one job's trashed runs) and their archived output files
+
+Usage: h2 cron runs-empty-trash [OPTIONS]
+
+Options:
+      --job <JOB>     Optional job ID, prefix, or name filter (omit to empty the entire recycle bin)
+      --json          JSON output even in a terminal
+      --on <MACHINE>  Target remote machine (`h2 machine ls`)
+  -h, --help          Print help
+```
+
+## h2 cron status
+
+```text
+Check scheduler status, active runs, and next due job
+
+Usage: h2 cron status [OPTIONS]
+
+Options:
+      --json          JSON output even in a terminal
+      --on <MACHINE>  Target remote machine (`h2 machine ls`)
+  -h, --help          Print help
+```
+
+## h2 cron tick
+
+```text
+Evaluate due jobs once right now (optionally waiting for dispatched runs to finish)
+
+Usage: h2 cron tick [OPTIONS]
+
+Options:
+      --json          JSON output even in a terminal
+      --wait          Wait for all jobs dispatched by this tick to finish
+      --on <MACHINE>  Target remote machine (`h2 machine ls`)
+  -h, --help          Print help
+```
+
 ## h2 deny
 
 ```text
@@ -473,7 +1136,8 @@ Commands:
   send             Send guidance to a running task worker (or interrupt current turn)
   inspect          Inspect structured diagnostics and recent items for a task or attempt
   retry            Retry a task with optional hint or new role/agent/model
-  route            Override role/agent/model/effort assignment on a pending or ready task
+  route            Override role/agent/model/effort assignment on a pending/ready task (or switch a running worker's model in place with `--in-place`)
+  edit             Edit an unstarted (`pending`/`ready`/`skipped`/`failed`) task's spec, dependencies, isolation, or timeouts in place
   cancel           Cancel a specific task (by ID/key) or an entire Run
   complete         Finalize a Run (runs Run-level verify gate if configured)
   pause            Pause scheduling new tasks in a Run
@@ -511,19 +1175,21 @@ Append one or more tasks to an existing Run
 Usage: h2 drove add [OPTIONS]
 
 Options:
-      --json             JSON output even in a terminal
-      --run <RUN>        Run ID (defaults to `drove use` or latest active run)
-      --file <FILE>      
-      --stdin            
-      --key <KEY>        
-      --title <TITLE>    
-      --change <CHANGE>  
-      --role <ROLE>      
-      --deps <DEPS>      
-      --verify <VERIFY>  
-      --worktree         
-      --on <MACHINE>     
-  -h, --help             Print help
+      --json                 JSON output even in a terminal
+      --run <RUN>            Run ID (defaults to `drove use` or latest active run)
+      --file <FILE>          
+      --stdin                
+      --key <KEY>            
+      --title <TITLE>        
+      --change <CHANGE>      
+      --role <ROLE>          
+      --deps <DEPS>          
+      --verify <VERIFY>      
+      --worktree             
+      --fork-from <SOURCE>   Warm-fork initial context from `coordinator` or an upstream `<task_key>`
+      --channels <CHANNELS>  Subscribe this task to shared contract channels (comma-separated)
+      --on <MACHINE>         
+  -h, --help                 Print help
 ```
 
 ## h2 drove ai-test
@@ -555,6 +1221,7 @@ Arguments:
 
 Options:
       --json          JSON output even in a terminal
+      --skip-ok       Detach this cancelled task from downstream pending tasks so downstream tasks are not cascade-skipped
       --run <RUN>     
       --on <MACHINE>  
   -h, --help          Print help
@@ -577,6 +1244,39 @@ Options:
       --force              
       --on <MACHINE>       
   -h, --help               Print help
+```
+
+## h2 drove edit
+
+```text
+Edit an unstarted (`pending`/`ready`/`skipped`/`failed`) task's spec, dependencies, isolation, or timeouts in place
+
+Usage: h2 drove edit [OPTIONS] <TASK>
+
+Arguments:
+  <TASK>  
+
+Options:
+      --file <FILE>                
+      --json                       JSON output even in a terminal
+      --stdin                      
+      --title <TITLE>              
+      --target <TARGET>            
+      --change <CHANGE>            
+      --acceptance <ACCEPTANCE>    
+      --constraints <CONSTRAINTS>  
+      --ownership <OWNERSHIP>      
+      --verify <VERIFY>            
+      --deps <DEPS>                
+      --clear-deps                 
+      --role <ROLE>                
+      --worktree                   
+      --no-worktree                
+      --timeout <TIMEOUT>          
+      --no-review                  
+      --run <RUN>                  
+      --on <MACHINE>               
+  -h, --help                       Print help
 ```
 
 ## h2 drove inbox
@@ -713,14 +1413,15 @@ Arguments:
   <PROMPT>  
 
 Options:
-      --json             JSON output even in a terminal
-      --role <ROLE>      [default: coder]
-      --cwd <CWD>        
-      --verify <VERIFY>  
-      --worktree         
-      --wait             
-      --on <MACHINE>     
-  -h, --help             Print help
+      --json                JSON output even in a terminal
+      --role <ROLE>         [default: coder]
+      --cwd <CWD>           
+      --verify <VERIFY>     
+      --worktree            
+      --fork-from <SOURCE>  Warm-fork initial context from `coordinator`
+      --wait                
+      --on <MACHINE>        
+  -h, --help                Print help
 ```
 
 ## h2 drove reply
@@ -836,7 +1537,7 @@ Options:
 ## h2 drove route
 
 ```text
-Override role/agent/model/effort assignment on a pending or ready task
+Override role/agent/model/effort assignment on a pending/ready task (or switch a running worker's model in place with `--in-place`)
 
 Usage: h2 drove route [OPTIONS] <TASK>
 
@@ -850,6 +1551,7 @@ Options:
       --model <MODEL>    
       --effort <EFFORT>  
       --worker <WORKER>  
+      --in-place         Switch the live worker's model/effort in place without restarting a running attempt
       --run <RUN>        
       --on <MACHINE>     
   -h, --help             Print help
@@ -1008,13 +1710,16 @@ Worker protocol subcommands invoked by spawned worker ACP sessions
 Usage: h2 drove worker [OPTIONS] <COMMAND>
 
 Commands:
-  context  Print current worker & active attempt context from the daemon
-  inbox    Drain unread notes sent to this worker attempt
-  ask      Ask the coordinator a blocking question and print the reply
-  note     Post a non-blocking progress note to the coordinator
-  read     Read a dependency task result, verify log, or review patch slice
-  done     Submit task attempt completion or explicit failure to the Drove daemon gates
-  help     Print this message or the help of the given subcommand(s)
+  context     Print current worker & active attempt context from the daemon
+  inbox       Drain unread notes sent to this worker attempt
+  ask         Ask the coordinator a blocking question and print the reply
+  note        Post a non-blocking progress note to the coordinator
+  read        Read a dependency task result, `#contract:<seq>`, verify log, or review patch slice
+  contract    Publish or list shared interface contracts on a Run channel
+  check-path  Fast zero-RPC check whether target file paths satisfy the worker role's `allowedPaths`
+  guard-hook  Fast zero-RPC PreToolUse hook reading tool JSON from stdin and exiting 2 on out-of-scope edits
+  done        Submit task attempt completion or explicit failure to the Drove daemon gates
+  help        Print this message or the help of the given subcommand(s)
 
 Options:
       --json  JSON output even in a terminal
@@ -1041,6 +1746,21 @@ Options:
   -h, --help                   Print help
 ```
 
+## h2 drove worker check-path
+
+```text
+Fast zero-RPC check whether target file paths satisfy the worker role's `allowedPaths`
+
+Usage: h2 drove worker check-path [OPTIONS] <PATHS>...
+
+Arguments:
+  <PATHS>...  
+
+Options:
+      --json  JSON output even in a terminal
+  -h, --help  Print help
+```
+
 ## h2 drove worker context
 
 ```text
@@ -1051,6 +1771,24 @@ Usage: h2 drove worker context [OPTIONS]
 Options:
       --json  JSON output even in a terminal
   -h, --help  Print help
+```
+
+## h2 drove worker contract
+
+```text
+Publish or list shared interface contracts on a Run channel
+
+Usage: h2 drove worker contract [OPTIONS]
+
+Options:
+      --json               JSON output even in a terminal
+      --publish            Publish a contract entry (omit to list contracts)
+      --channel <CHANNEL>  [default: main]
+      --key <KEY>          
+      --summary <SUMMARY>  
+      --data <DATA>        
+      --attempt <ATTEMPT>  
+  -h, --help               Print help
 ```
 
 ## h2 drove worker done
@@ -1070,6 +1808,18 @@ Options:
       --no-retry           
       --attempt <ATTEMPT>  Optional explicit attempt ID (defaults to worker's live active attempt)
   -h, --help               Print help
+```
+
+## h2 drove worker guard-hook
+
+```text
+Fast zero-RPC PreToolUse hook reading tool JSON from stdin and exiting 2 on out-of-scope edits
+
+Usage: h2 drove worker guard-hook [OPTIONS]
+
+Options:
+      --json  JSON output even in a terminal
+  -h, --help  Print help
 ```
 
 ## h2 drove worker inbox
@@ -1105,7 +1855,7 @@ Options:
 ## h2 drove worker read
 
 ```text
-Read a dependency task result, verify log, or review patch slice
+Read a dependency task result, `#contract:<seq>`, verify log, or review patch slice
 
 Usage: h2 drove worker read [OPTIONS] <TARGET>
 
@@ -1117,6 +1867,7 @@ Options:
       --offset <OFFSET>    [default: 0]
       --limit <LIMIT>      [default: 65536]
       --grep <GREP>        
+      --path <JSON_PATH>   Optional JSON dot-path selector (e.g. `items.0.path`) when reading structured task/contract data
       --attempt <ATTEMPT>  Optional explicit attempt ID (defaults to worker's live active attempt)
   -h, --help               Print help
 ```
@@ -1276,7 +2027,7 @@ Options:
           [default: handoff]
 
       --preset <AGENT>
-          Target preset/program (`claude`, `codex`, `gemini`, `agy`, ...)
+          Target preset/program (`claude`, `codex`, `agy`, ...)
 
       --pty
           Launch an interactive PTY terminal (`t*`) target instead of headless ACP (`a*`)
@@ -1340,6 +2091,294 @@ Options:
 
   -h, --help
           Print help (see a summary with '-h')
+```
+
+## h2 im
+
+```text
+Manage native IM Bots (Feishu/Lark, WeChat ClawBot, QQ Bot, Telegram) (`status`, `add`, `update`, `rm`, `start`, `stop`, `login`, `allowlist`, `test`, `logs`)
+
+Usage: h2 im [OPTIONS] <COMMAND>
+
+Commands:
+  status        Show IM bot accounts, connection status, and bound sessions
+  add           Add a new IM bot account (currently: feishu)
+  update        Update an existing IM bot account's configuration or secrets
+  rm            Remove an IM bot account and its stored credentials
+  start         Start / connect an IM bot account
+  stop          Stop / disconnect an IM bot account
+  login         Start one-click QR app registration (Feishu)
+  login-status  Poll current QR login state for an IM bot account
+  login-cancel  Cancel an in-progress QR login flow
+  allowlist     Manage sender allowlist (`add <sender>`, `rm <sender>`, `clear`)
+  test          Send a test message to the last active peer of an online IM bot
+  logs          Show recent IM diagnostics log lines
+  help          Print this message or the help of the given subcommand(s)
+
+Options:
+      --json  JSON output even in a terminal
+  -h, --help  Print help
+```
+
+## h2 im add
+
+```text
+Add a new IM bot account (currently: feishu)
+
+Usage: h2 im add [OPTIONS] [PLATFORM]
+
+Arguments:
+  [PLATFORM]  Platform (currently: feishu)
+
+Options:
+      --file <FILE>
+          JSON payload file (safe for passing secrets; combine with --consume)
+      --json
+          JSON output even in a terminal
+      --consume
+          Delete --file immediately after reading
+      --name <NAME>
+          
+      --app-id <APP_ID>
+          
+      --app-secret <APP_SECRET>
+          
+      --bot-token <BOT_TOKEN>
+          
+      --domain <DOMAIN>
+          
+      --proxy <PROXY>
+          
+      --mode <acp|cli>
+          Execution mode: `acp` (headless structured agent) or `cli` (interactive PTY agent)
+      --cli-output-mode <auto|transcript|clean|raw>
+          Output rendering mode for CLI (PTY) sessions: `auto`, `transcript`, `clean`, or `raw`
+      --preset <PRESET>
+          
+      --machine <MACHINE>
+          
+      --model <MODEL>
+          
+      --effort <EFFORT>
+          
+      --cwd <CWD>
+          
+      --no-start
+          
+      --on <MACHINE>
+          
+  -h, --help
+          Print help
+```
+
+## h2 im allowlist
+
+```text
+Manage sender allowlist (`add <sender>`, `rm <sender>`, `clear`)
+
+Usage: h2 im allowlist [OPTIONS] <ID> <ACTION> [SENDER_ID]
+
+Arguments:
+  <ID>         
+  <ACTION>     
+  [SENDER_ID]  
+
+Options:
+      --json          JSON output even in a terminal
+      --on <MACHINE>  
+  -h, --help          Print help
+```
+
+## h2 im login
+
+```text
+Start one-click QR app registration (Feishu)
+
+Usage: h2 im login [OPTIONS] <ID>
+
+Arguments:
+  <ID>  
+
+Options:
+      --json          JSON output even in a terminal
+      --no-wait       Start in background and return immediately without blocking for scan completion
+      --on <MACHINE>  
+  -h, --help          Print help
+```
+
+## h2 im login-cancel
+
+```text
+Cancel an in-progress QR login flow
+
+Usage: h2 im login-cancel [OPTIONS] <ID>
+
+Arguments:
+  <ID>  
+
+Options:
+      --json          JSON output even in a terminal
+      --on <MACHINE>  
+  -h, --help          Print help
+```
+
+## h2 im login-status
+
+```text
+Poll current QR login state for an IM bot account
+
+Usage: h2 im login-status [OPTIONS] <ID>
+
+Arguments:
+  <ID>  
+
+Options:
+      --json          JSON output even in a terminal
+      --on <MACHINE>  
+  -h, --help          Print help
+```
+
+## h2 im logs
+
+```text
+Show recent IM diagnostics log lines
+
+Usage: h2 im logs [OPTIONS]
+
+Options:
+      --json           JSON output even in a terminal
+      --lines <LINES>  [default: 50]
+      --on <MACHINE>   
+  -h, --help           Print help
+```
+
+## h2 im rm
+
+```text
+Remove an IM bot account and its stored credentials
+
+Usage: h2 im rm [OPTIONS] <ID>
+
+Arguments:
+  <ID>  
+
+Options:
+      --json          JSON output even in a terminal
+      --on <MACHINE>  
+  -h, --help          Print help
+```
+
+## h2 im start
+
+```text
+Start / connect an IM bot account
+
+Usage: h2 im start [OPTIONS] <ID>
+
+Arguments:
+  <ID>  
+
+Options:
+      --json          JSON output even in a terminal
+      --on <MACHINE>  
+  -h, --help          Print help
+```
+
+## h2 im status
+
+```text
+Show IM bot accounts, connection status, and bound sessions
+
+Usage: h2 im status [OPTIONS]
+
+Options:
+      --json          JSON output even in a terminal
+      --on <MACHINE>  
+  -h, --help          Print help
+```
+
+## h2 im stop
+
+```text
+Stop / disconnect an IM bot account
+
+Usage: h2 im stop [OPTIONS] <ID>
+
+Arguments:
+  <ID>  
+
+Options:
+      --json          JSON output even in a terminal
+      --on <MACHINE>  
+  -h, --help          Print help
+```
+
+## h2 im test
+
+```text
+Send a test message to the last active peer of an online IM bot
+
+Usage: h2 im test [OPTIONS] <ID>
+
+Arguments:
+  <ID>  
+
+Options:
+      --json          JSON output even in a terminal
+      --text <TEXT>   
+      --on <MACHINE>  
+  -h, --help          Print help
+```
+
+## h2 im update
+
+```text
+Update an existing IM bot account's configuration or secrets
+
+Usage: h2 im update [OPTIONS] <ID>
+
+Arguments:
+  <ID>  Account ID (e.g. feishu)
+
+Options:
+      --file <FILE>
+          
+      --json
+          JSON output even in a terminal
+      --consume
+          
+      --name <NAME>
+          
+      --app-id <APP_ID>
+          
+      --app-secret <APP_SECRET>
+          
+      --bot-token <BOT_TOKEN>
+          
+      --domain <DOMAIN>
+          
+      --proxy <PROXY>
+          
+      --mode <acp|cli>
+          Execution mode: `acp` (headless structured agent) or `cli` (interactive PTY agent)
+      --cli-output-mode <auto|transcript|clean|raw>
+          Output rendering mode for CLI (PTY) sessions: `auto`, `transcript`, `clean`, or `raw`
+      --preset <PRESET>
+          
+      --machine <MACHINE>
+          
+      --model <MODEL>
+          
+      --effort <EFFORT>
+          
+      --cwd <CWD>
+          
+      --reconnect
+          
+      --on <MACHINE>
+          
+  -h, --help
+          Print help
 ```
 
 ## h2 inbox
@@ -1672,8 +2711,268 @@ Run the built-in stdio MCP server (`h2 mcp`)
 Usage: h2 mcp [OPTIONS]
 
 Options:
+      --json               JSON output even in a terminal
+      --profile <PROFILE>  Tool surface profile (`default` or `drove-worker`)
+  -h, --help               Print help
+```
+
+## h2 pair
+
+```text
+1-to-1 Master/Sub-Agent pairing (`bind`, `unbind`, `status`, `ls`, `dispatch`, `steer`, `diff`, `rollback`, `reset`, `config`, `config-set`)
+
+Usage: h2 pair [OPTIONS] <COMMAND>
+
+Commands:
+  config      Read global and per-workspace default Pair Mode configuration
+  config-set  Update global Pair Mode default sub-agent configuration (`pair.json`)
+  bind        Bind a headless ACP sub-agent to a main CLI (`t*`) or ACP (`a*`) session (spawns and allocates an `a*` ID immediately unless `--lazy`)
+  unbind      Unbind the paired sub-agent from a main session (optionally keeping its process alive)
+  status      Show the paired sub-agent status, config, and recent dispatch history for a main session [alias: get]
+  ls          List all active 1-to-1 pair bindings and default Pair Mode configuration [alias: list]
+  dispatch    Delegate a concrete task to the paired ACP sub-agent and return its reply, diff stat, and verify result
+  steer       Send mid-turn steering guidance to the paired sub-agent
+  diff        Read the checkpoint unified diff produced by the latest (or specified) paired dispatch
+  rollback    Roll back workspace files to the hidden Git Ref checkpoint captured before a dispatch
+  reset       Terminate the live paired sub-agent and clear its context while keeping the binding
+  help        Print this message or the help of the given subcommand(s)
+
+Options:
       --json  JSON output even in a terminal
   -h, --help  Print help
+```
+
+## h2 pair bind
+
+```text
+Bind a headless ACP sub-agent to a main CLI (`t*`) or ACP (`a*`) session (spawns and allocates an `a*` ID immediately unless `--lazy`)
+
+Usage: h2 pair bind [OPTIONS]
+
+Options:
+      --json
+          JSON output even in a terminal
+      --main <MAIN>
+          Main agent or terminal (`t*`, `a*`, or name). Defaults to current `$H2_AGENT_ID` / `$H2_TERMINAL_ID`
+      --agent <AGENT>
+          ACP sub-agent preset (`codex`, `claude`, `agy`, `qwen`, ...) or custom command spec. Omit to use default
+      --model <MODEL>
+          Optional model override
+      --effort <EFFORT>
+          Optional reasoning effort (`low`, `medium`, `high`, `xhigh`)
+      --fast <FAST>
+          Enable or disable fast execution mode for adapters supporting it (e.g. Codex) [possible values: true, false]
+      --permissions <PERMISSIONS>
+          ACP permission policy (`approve-all` by default) [possible values: approve-all, approve-reads, deny-all, ask]
+      --sandbox <SANDBOX>
+          Run the sub-agent under Herdr2's OS sandbox (default true) [possible values: true, false]
+      --auto-checkpoint <AUTO_CHECKPOINT>
+          Capture hidden Git Ref checkpoints before/after each dispatch (default true) [possible values: true, false]
+      --auto-sync-context <AUTO_SYNC_CONTEXT>
+          Sync recent main-session context to the sub-agent on first dispatch (default true) [possible values: true, false]
+      --timeout <TIMEOUT>
+          Default wait timeout in seconds per dispatch
+      --idle-ttl <IDLE_TTL>
+          Idle TTL in seconds before an unused paired sub-agent process hibernates (`0` disables hibernation)
+      --system-prompt <SYSTEM_PROMPT>
+          Optional system prompt appended to the sub-agent
+      --cwd <CWD>
+          Optional working directory override
+      --lazy
+          Defer spawning the ACP sub-agent until first dispatch instead of allocating its `a*` session immediately
+      --on <MACHINE>
+          Target remote machine (`h2 machine ls`)
+  -h, --help
+          Print help
+```
+
+## h2 pair config
+
+```text
+Read global and per-workspace default Pair Mode configuration
+
+Usage: h2 pair config [OPTIONS]
+
+Options:
+      --json          JSON output even in a terminal
+      --on <MACHINE>  Target remote machine (`h2 machine ls`)
+  -h, --help          Print help
+```
+
+## h2 pair config-set
+
+```text
+Update global Pair Mode default sub-agent configuration (`pair.json`)
+
+Usage: h2 pair config-set [OPTIONS]
+
+Options:
+      --agent <AGENT>
+          Default ACP sub-agent preset (`codex`, `claude`, `agy`, `qwen`, ...)
+      --json
+          JSON output even in a terminal
+      --model <MODEL>
+          Default model override
+      --effort <EFFORT>
+          Default reasoning effort (`low`, `medium`, `high`, `xhigh`)
+      --fast <FAST>
+          Enable or disable fast execution mode for adapters supporting it (e.g. Codex) [possible values: true, false]
+      --permissions <PERMISSIONS>
+          Default ACP permission policy (`approve-all`, `approve-reads`, `ask`, `deny-all`) [possible values: approve-all, approve-reads, deny-all, ask]
+      --sandbox <SANDBOX>
+          Enable or disable OS process sandboxing for paired sub-agents [possible values: true, false]
+      --auto-checkpoint <AUTO_CHECKPOINT>
+          Enable or disable automatic hidden Git Ref checkpoints around dispatches [possible values: true, false]
+      --auto-sync-context <AUTO_SYNC_CONTEXT>
+          Enable or disable first-turn distilled context sync from main -> sub [possible values: true, false]
+      --timeout <TIMEOUT>
+          Default wait timeout in seconds per dispatch
+      --idle-ttl <IDLE_TTL>
+          Idle TTL in seconds before an unused paired sub-agent process hibernates (`0` disables hibernation)
+      --auto-bind <AUTO_BIND>
+          Auto-bind newly opened main sessions with the default sub-agent [possible values: true, false]
+      --workspace <DIR>
+          Save the sub-agent spec as a per-workspace override for `<DIR>` instead of global default
+      --clear-workspace <DIR>
+          Remove the per-workspace default override for `<DIR>`
+      --clear-default
+          Clear the configured default sub-agent
+      --on <MACHINE>
+          Target remote machine (`h2 machine ls`)
+  -h, --help
+          Print help
+```
+
+## h2 pair diff
+
+```text
+Read the checkpoint unified diff produced by the latest (or specified) paired dispatch
+
+Usage: h2 pair diff [OPTIONS]
+
+Options:
+      --json                       JSON output even in a terminal
+      --main <MAIN>                Main agent or terminal (`t*`, `a*`, or name). Defaults to current session
+      --dispatch-id <DISPATCH_ID>  Specific dispatch ID (`dp_...`). Defaults to latest dispatch with checkpoints
+      --path <PATH>                Filter unified diff to a specific relative file path
+      --on <MACHINE>               Target remote machine (`h2 machine ls`)
+  -h, --help                       Print help
+```
+
+## h2 pair dispatch
+
+```text
+Delegate a concrete task to the paired ACP sub-agent and return its reply, diff stat, and verify result
+
+Usage: h2 pair dispatch [OPTIONS] [TASK]
+
+Arguments:
+  [TASK]  Concrete task specification for the sub-agent (omit or pass `-` with `--stdin` to read from stdin)
+
+Options:
+      --json                         JSON output even in a terminal
+      --stdin                        Read the task specification from standard input (ideal for multi-line heredocs `<<'EOF'`)
+      --main <MAIN>                  Main agent or terminal (`t*`, `a*`, or name). Defaults to current session
+      --title <TITLE>                Optional concise title for history/UI display
+      --files <FILES>                Focus file paths (comma-separated or repeatable)
+      --acceptance <ACCEPTANCE>      Acceptance criteria for the delegated task
+      --constraints <CONSTRAINTS>    Guardrails or out-of-scope constraints
+      --verify <VERIFY>              Optional shell verification command run independently after the sub-agent completes
+      --sync-context <SYNC_CONTEXT>  Force or skip first-turn main->sub context sync [possible values: true, false]
+      --no-wait                      Return immediately without waiting for the sub-agent turn to settle
+      --timeout <TIMEOUT>            Timeout in seconds for waiting on this dispatch
+      --on <MACHINE>                 Target remote machine (`h2 machine ls`)
+  -h, --help                         Print help
+```
+
+## h2 pair ls
+
+```text
+List all active 1-to-1 pair bindings and default Pair Mode configuration
+
+Usage: h2 pair ls [OPTIONS]
+
+Options:
+      --json          JSON output even in a terminal
+      --on <MACHINE>  Target remote machine (`h2 machine ls`)
+  -h, --help          Print help
+```
+
+## h2 pair reset
+
+```text
+Terminate the live paired sub-agent and clear its context while keeping the binding
+
+Usage: h2 pair reset [OPTIONS]
+
+Options:
+      --json          JSON output even in a terminal
+      --main <MAIN>   Main agent or terminal (`t*`, `a*`, or name). Defaults to current session
+      --on <MACHINE>  Target remote machine (`h2 machine ls`)
+  -h, --help          Print help
+```
+
+## h2 pair rollback
+
+```text
+Roll back workspace files to the hidden Git Ref checkpoint captured before a dispatch
+
+Usage: h2 pair rollback [OPTIONS]
+
+Options:
+      --json                       JSON output even in a terminal
+      --main <MAIN>                Main agent or terminal (`t*`, `a*`, or name). Defaults to current session
+      --dispatch-id <DISPATCH_ID>  Specific dispatch ID (`dp_...`). Defaults to latest dispatch
+      --force                      Overwrite post-dispatch workspace changes if a surgical reverse diff conflicts
+      --on <MACHINE>               Target remote machine (`h2 machine ls`)
+  -h, --help                       Print help
+```
+
+## h2 pair status
+
+```text
+Show the paired sub-agent status, config, and recent dispatch history for a main session
+
+Usage: h2 pair status [OPTIONS]
+
+Options:
+      --json          JSON output even in a terminal
+      --main <MAIN>   Main agent or terminal (`t*`, `a*`, or name). Defaults to current session
+      --on <MACHINE>  Target remote machine (`h2 machine ls`)
+  -h, --help          Print help
+```
+
+## h2 pair steer
+
+```text
+Send mid-turn steering guidance to the paired sub-agent
+
+Usage: h2 pair steer [OPTIONS] <TEXT>
+
+Arguments:
+  <TEXT>  Steering guidance text
+
+Options:
+      --json          JSON output even in a terminal
+      --main <MAIN>   Main agent or terminal (`t*`, `a*`, or name). Defaults to current session
+      --no-interrupt  Queue behind the current turn instead of interrupting immediately
+      --on <MACHINE>  Target remote machine (`h2 machine ls`)
+  -h, --help          Print help
+```
+
+## h2 pair unbind
+
+```text
+Unbind the paired sub-agent from a main session (optionally keeping its process alive)
+
+Usage: h2 pair unbind [OPTIONS]
+
+Options:
+      --json          JSON output even in a terminal
+      --main <MAIN>   Main agent or terminal (`t*`, `a*`, or name). Defaults to current session
+      --keep-sub      Keep any live sub-agent process running instead of terminating it
+      --on <MACHINE>  Target remote machine (`h2 machine ls`)
+  -h, --help          Print help
 ```
 
 ## h2 put
@@ -1739,7 +3038,7 @@ Arguments:
   [ARGV]...  Preset/command and arguments, or a template name and its task
 
 Options:
-      --agent <AGENT>                 ACP preset name (`claude`, `codex`, `gemini`, ...) or explicit command line
+      --agent <AGENT>                 ACP preset name (`claude`, `codex`, `agy`, ...) or explicit command line
       --json                          JSON output even in a terminal
       --prompt <TEXT>                 Initial prompt queued right after ACP session setup
       --system-prompt <TEXT>          System prompt appended via `_meta.systemPrompt` on session creation
@@ -1862,16 +3161,73 @@ Options:
   -h, --help  Print help
 ```
 
+## h2 session
+
+```text
+Inspect historical CLI agent sessions for a workspace and generate full-access resume commands (`ls`, `read`)
+
+Usage: h2 session [OPTIONS] <COMMAND>
+
+Commands:
+  ls    List historical CLI agent sessions for a workspace and CLI agent, with full-access resume commands
+  read  Read structured conversation entries of a historical CLI agent session
+  help  Print this message or the help of the given subcommand(s)
+
+Options:
+      --json  JSON output even in a terminal
+  -h, --help  Print help
+```
+
+## h2 session ls
+
+```text
+List historical CLI agent sessions for a workspace and CLI agent, with full-access resume commands
+
+Usage: h2 session ls [OPTIONS] [TARGET]
+
+Arguments:
+  [TARGET]  Optional live terminal (`t1` or `machine/t1`) to infer workspace and CLI agent
+
+Options:
+      --cwd <CWD>      Workspace directory path (overrides `target`'s cwd when given)
+      --json           JSON output even in a terminal
+      --agent <AGENT>  CLI agent kind (`claude`, `codex`, `agy`, `cursor`, `grok`, `zcode`, `opencode`, `qwen`, `gemini`, `pi`, `hermes`, ...)
+      --on <MACHINE>   Target remote machine (`h2 machine ls`)
+      --limit <LIMIT>  Maximum number of sessions to return (default 60)
+  -h, --help           Print help
+```
+
+## h2 session read
+
+```text
+Read structured conversation entries of a historical CLI agent session
+
+Usage: h2 session read [OPTIONS] <SESSION_ID>
+
+Arguments:
+  <SESSION_ID>  Session ID to inspect
+
+Options:
+      --agent <AGENT>    CLI agent kind (`claude`, `codex`, `agy`, `cursor`, `grok`, `zcode`, `opencode`, ...)
+      --json             JSON output even in a terminal
+      --target <TARGET>  Optional terminal (`t1` or `machine/t1`) to infer agent, workspace, or remote machine
+      --cwd <CWD>        Workspace directory hint
+      --on <MACHINE>     Target remote machine (`h2 machine ls`)
+      --limit <LIMIT>    Maximum entries to return (default 500)
+  -h, --help             Print help
+```
+
 ## h2 skill
 
 ```text
-Detect coding agents and install/update bundled Herdr2 companion skills (`status`, `install`, `ai-install`)
+Detect coding agents and install/update bundled Herdr2 companion skills (`status`, `install`, `sync`, `ai-install`)
 
 Usage: h2 skill [OPTIONS] <COMMAND>
 
 Commands:
   status      Inspect detected coding agent skill directories and installed Herdr2 skill versions
   install     Install or update bundled Herdr2 companion skills (`herdr2`, `drove`, `drove-add`, `drove-setup`)
+  sync        Update all already-installed bundled Herdr2 skills to this h2 build's version
   ai-install  Use built-in Core AI to inspect local or remote coding agents and install Herdr2 skills automatically
   help        Print this message or the help of the given subcommand(s)
 
@@ -1907,7 +3263,7 @@ Options:
       --all              Install into all detected agent skill directories
       --json             JSON output even in a terminal
       --detected-only    Only install into agents actually detected on disk/PATH (do not create fallback dirs)
-      --agent <AGENT>    Target a specific known agent ID (antigravity, claude, codex, cursor, opencode, windsurf)
+      --agent <AGENT>    Target a specific known agent ID (e.g. claude, codex, agy, cursor, grok, opencode, hermes, zcode, trae, qoder, ...)
       --target <DIR>     Target a custom skills root directory
       --skills <SKILLS>  Comma-separated subset of skills to install (default: all bundled skills)
       --on <MACHINE>     Target remote machine (`h2 machine ls`)
@@ -1920,6 +3276,19 @@ Options:
 Inspect detected coding agent skill directories and installed Herdr2 skill versions
 
 Usage: h2 skill status [OPTIONS]
+
+Options:
+      --json          JSON output even in a terminal
+      --on <MACHINE>  Target remote machine (`h2 machine ls`)
+  -h, --help          Print help
+```
+
+## h2 skill sync
+
+```text
+Update all already-installed bundled Herdr2 skills to this h2 build's version
+
+Usage: h2 skill sync [OPTIONS]
 
 Options:
       --json          JSON output even in a terminal

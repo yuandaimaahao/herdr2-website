@@ -3,17 +3,17 @@ const presets = [
   { name: 'claude', label: 'Claude Code' },
   { name: 'codex', label: 'OpenAI Codex' },
   { name: 'agy', label: 'Antigravity' },
-  { name: 'gemini', label: 'Gemini CLI' },
-  { name: 'cursor', label: 'Cursor Agent' },
+  { name: 'grok', label: 'Grok CLI' },
   { name: 'opencode', label: 'OpenCode' },
   { name: 'copilot', label: 'GitHub Copilot' },
   { name: 'kimi', label: 'Kimi CLI' },
   { name: 'qwen', label: 'Qwen Code' },
   { name: 'pi', label: 'Pi Agent' },
   { name: 'hermes', label: 'Hermes' },
-  { name: 'dsh', label: 'DSH' },
+  { name: 'dsh', label: 'DeepSeek Harness' },
   { name: 'glm', label: 'GLM Agent' },
   { name: 'zcode', label: 'ZCode' },
+  { name: 'trae', label: 'TRAE CLI' },
 ];
 ---
 
@@ -25,7 +25,7 @@ const presets = [
           <span class="h2-section-kicker">Open ACP v1 Protocol</span>
           <h2 class="preset-title">统一收编 14 种主流编程 Agent Harness</h2>
           <p class="preset-sub">
-            不被单一模型或工具绑架。Herdr2 作为上层 ADE 协作平台，支持通过 <code>h2 run -p &lt;preset&gt;</code> 或桌面端 <code>+</code> 菜单并行调度任意 Agent Harness，并支持运行时热切模型、思考强度与跨 Agent 上下文接力。
+            不被单一模型或工具绑架。Herdr2 作为上层 ADE 协作平台，支持通过 <code>h2 run --agent &lt;preset&gt;</code> 或桌面端 <code>+</code> 菜单并行调度任意 Agent Harness，内置官方 ACP Registry 托管适配器一键安装更新（<code>h2 adapter</code>），并支持运行时热切模型、<code>/pair</code> 主从结对与跨 Agent 上下文接力。
           </p>
         </div>
         <a class="h2-btn h2-btn--secondary" href="/guide/03-headless-acp-agents/">

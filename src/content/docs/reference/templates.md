@@ -4,7 +4,7 @@ description: "复用 ACP 预设、模型、权限策略与开场指令，按角�
 ---
 将常用的 ACP 预设、自定义命令、模型、权限策略与开场角色指令保存为模板文件，后续只需按模板名称即可一键派生对应角色智能体。
 
-[返回仓库首页](https://github.com/herdr2/herdr2) · [查看命令参考](/reference/commands/#h2-templates)
+[返回仓库首页](https://github.com/yuandaimaahao/herdr2) · [查看命令参考](/reference/commands/#h2-templates)
 
 ## 创建一个代码审查模板
 
@@ -43,7 +43,7 @@ h2 send review "请复核错误处理分支。"
 
 | 字段 | 说明 |
 | --- | --- |
-| `agent` | 内置 ACP 预设（`claude`、`codex`、`gemini`、`opencode`、`copilot`、`cursor`、`kimi`、`qwen`、`pi` 等）或自定义命令字符串（未设置 `command` 时必填）。 |
+| `agent` | 内置 14 种 ACP 预设（`claude`、`codex`、`agy`、`grok`、`opencode`、`copilot`、`kimi`、`qwen`、`pi`、`hermes`、`dsh`、`glm`、`zcode`、`trae`）或自定义命令字符串（未设置 `command` 时必填）。 |
 | `command` | 省略 `agent` 时使用的替代 ACP 启动命令行。 |
 | `description` | 执行 `h2 templates` 时展示的简短说明。 |
 | `model` | 可选，创建会话后通过 ACP `session/set_config_option`（`model`）设置的模型。 |
