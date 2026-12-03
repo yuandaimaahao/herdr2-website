@@ -2,11 +2,47 @@ import { defineConfig } from 'astro/config';
 import starlight from '@astrojs/starlight';
 import starlightThemeBlack from 'starlight-theme-black';
 
-const siteUrl = process.env.SITE_URL || 'https://herdr2.work';
+const rawSiteUrl = process.env.SITE_URL || 'https://herdr2.work';
+const parsedSite = new URL(rawSiteUrl);
+const siteOrigin = parsedSite.origin;
+const rawBase = process.env.BASE_PATH || parsedSite.pathname;
+const basePath = rawBase && rawBase !== '/' ? rawBase.replace(/\/$/, '') : undefined;
+
+function rehypePrefixBase(base) {
+  return () => (tree) => {
+    if (!base) return;
+    const prefixAttr = (val) => {
+      if (typeof val !== 'string') return val;
+      if (!val.startsWith('/') || val.startsWith('//') || val === base || val.startsWith(`${base}/`)) {
+        return val;
+      }
+      return `${base}${val}`;
+    };
+    const walk = (node) => {
+      if (!node || typeof node !== 'object') return;
+      if (node.type === 'element' && node.properties) {
+        if (node.tagName === 'a' && node.properties.href) {
+          node.properties.href = prefixAttr(node.properties.href);
+        }
+        if (node.tagName === 'img' && node.properties.src) {
+          node.properties.src = prefixAttr(node.properties.src);
+        }
+      }
+      if (Array.isArray(node.children)) {
+        for (const child of node.children) walk(child);
+      }
+    };
+    walk(tree);
+  };
+}
 
 export default defineConfig({
-  site: siteUrl,
+  site: siteOrigin,
+  ...(basePath ? { base: basePath } : {}),
   trailingSlash: 'always',
+  markdown: {
+    rehypePlugins: [rehypePrefixBase(basePath)],
+  },
   integrations: [
     starlight({
       title: 'Herdr2',

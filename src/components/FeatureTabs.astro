@@ -1,4 +1,6 @@
 ---
+import { withBase } from '../lib/i18nNav';
+
 const features = [
   {
     id: 'dual-plane',
@@ -136,7 +138,7 @@ const features = [
                     <li>{b}</li>
                   ))}
                 </ul>
-                <a class="h2-btn h2-btn--secondary ft-link" href={f.docLink}>
+                <a class="h2-btn h2-btn--secondary ft-link" href={withBase(f.docLink)}>
                   {f.docLabel}
                 </a>
               </div>
@@ -151,7 +153,7 @@ const features = [
                     <span>点击放大</span>
                   </div>
                   <img
-                    src={f.primaryImg}
+                    src={withBase(f.primaryImg)}
                     alt={f.primaryCaption}
                     class="h2-zoomable"
                     loading="lazy"
@@ -166,7 +168,7 @@ const features = [
                       <span>实拍截图</span>
                     </div>
                     <img
-                      src={f.secondaryImg}
+                      src={withBase(f.secondaryImg)}
                       alt={f.secondaryCaption}
                       class="h2-zoomable"
                       loading="lazy"

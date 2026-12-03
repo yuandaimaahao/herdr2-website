@@ -1,4 +1,6 @@
 ---
+import { withBase } from '../lib/i18nNav';
+
 const guideChapters = [
   {
     num: '01',
@@ -84,7 +86,7 @@ const codeTabs = [
       <span class="h2-section-kicker">Quick Start · Skill Driven</span>
       <h2 class="h2-section-title">全程 Agent + Skill 驱动，无需手敲繁琐命令</h2>
       <p class="h2-section-desc">
-        先用 <a class="qs-inline-link" href="/guide/install/"><code>herdr2-install</code> Skill</a> 一键装好环境，再打开
+        先用 <a class="qs-inline-link" href={withBase('/guide/install/')}><code>herdr2-install</code> Skill</a> 一键装好环境，再打开
         Herdr2 桌面端启动任意主 Agent，直接通过 <code>/pair</code>、<code>/drove</code>、<code>/drove-setup</code>、<code>/drove-add</code>
         等 5 个配套 Skills 开启 1v1 主从结对或指挥多 Agent 牧群交付。
       </p>
@@ -120,7 +122,7 @@ const codeTabs = [
     <div class="h2-grid-3 guide-grid">
       {
         guideChapters.map((c) => (
-          <a class="h2-card guide-card" href={c.href}>
+          <a class="h2-card guide-card" href={withBase(c.href)}>
             <span class="guide-num">CHAPTER {c.num}</span>
             <h3 class="guide-title">{c.title}</h3>
             <p class="guide-desc">{c.desc}</p>
@@ -146,8 +148,8 @@ const codeTabs = [
         </p>
       </div>
       <div class="ack-actions">
-        <a class="h2-btn h2-btn--primary" href="/guide/install/">查看安装指南</a>
-        <a class="h2-btn h2-btn--secondary" href="/guide/">进入文档中心</a>
+        <a class="h2-btn h2-btn--primary" href={withBase('/guide/install/')}>查看安装指南</a>
+        <a class="h2-btn h2-btn--secondary" href={withBase('/guide/')}>进入文档中心</a>
       </div>
     </div>
   </div>

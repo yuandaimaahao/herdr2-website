@@ -1,4 +1,6 @@
 ---
+import { withBase } from '../lib/i18nNav';
+
 interface Props {
   lang?: 'zh' | 'en';
 }
@@ -57,12 +59,12 @@ const installPrompt = isEn
       </p>
 
       <div class="h2-btn-row">
-        <a class="h2-btn h2-btn--primary" href={isEn ? '/en/guide/install/' : '/guide/install/'}>
+        <a class="h2-btn h2-btn--primary" href={withBase(isEn ? '/en/guide/install/' : '/guide/install/')}>
           {isEn ? 'Install via herdr2-install Skill →' : '通过 herdr2-install Skill 安装 →'}
         </a>
         <a
           class="h2-btn h2-btn--secondary"
-          href={isEn ? '/en/guide/01-getting-started/' : '/guide/01-getting-started/'}
+          href={withBase(isEn ? '/en/guide/01-getting-started/' : '/guide/01-getting-started/')}
         >
           {isEn ? 'Read User Guide' : '5 分钟快速上手'}
         </a>
@@ -89,7 +91,7 @@ const installPrompt = isEn
             </span>
           </div>
           <div class="hero-install-actions">
-            <a class="hero-skill-link" href="/skills/herdr2-install/SKILL.md" target="_blank">
+            <a class="hero-skill-link" href={withBase('/skills/herdr2-install/SKILL.md')} target="_blank">
               {isEn ? 'SKILL.md ↗' : '查看 SKILL.md ↗'}
             </a>
             <button
@@ -119,7 +121,7 @@ const installPrompt = isEn
             <span>GPUI Native</span>
           </div>
           <img
-            src="/images/docs/02-workspace-overview.png"
+            src={withBase('/images/docs/02-workspace-overview.png')}
             alt={isEn ? 'Herdr2 Desktop Workspace Overview' : 'Herdr2 主工作台全景真实截图'}
             class="hero-screenshot h2-zoomable"
             loading="eager"

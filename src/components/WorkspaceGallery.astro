@@ -1,4 +1,6 @@
 ---
+import { withBase } from '../lib/i18nNav';
+
 const shots = [
   {
     tag: '右侧 5+1 工作区面板',
@@ -74,7 +76,7 @@ const shots = [
                 <span class="wg-zoom-hint">点击放大</span>
               </div>
               <img
-                src={s.img}
+                src={withBase(s.img)}
                 alt={s.alt}
                 class="wg-img h2-zoomable"
                 loading="eager"
@@ -84,7 +86,7 @@ const shots = [
             <figcaption class="wg-caption">
               <div class="wg-caption-head">
                 <h3>{s.title}</h3>
-                <a href={s.docHref}>查看手册 →</a>
+                <a href={withBase(s.docHref)}>查看手册 →</a>
               </div>
               <p>{s.desc}</p>
             </figcaption>

@@ -1,4 +1,6 @@
 ---
+import { withBase } from '../lib/i18nNav';
+
 const pillars = [
   {
     tag: '01 · 架构隔离与结对',
@@ -47,11 +49,11 @@ const pillars = [
     <div class="arch-diagram-card">
       <div class="arch-diagram-bar">
         <span>Herdr2 双平面解耦架构（herdr-app ↔ h2 / herdr-core ↔ PTY Holder &amp; ACP v1）</span>
-        <a href="/architecture/principles/">深入阅读架构原理 →</a>
+        <a href={withBase('/architecture/principles/')}>深入阅读架构原理 →</a>
       </div>
       <div class="arch-diagram-body">
         <img
-          src="/images/docs/diagram-dual-plane-architecture.svg"
+          src={withBase('/images/docs/diagram-dual-plane-architecture.svg')}
           alt="Herdr2 双平面解耦架构图"
           class="h2-zoomable"
           loading="lazy"

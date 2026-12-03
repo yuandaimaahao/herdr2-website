@@ -5,7 +5,7 @@ import Search from 'starlight-theme-black/overrides/Search.astro';
 import SocialIcons from 'starlight-theme-black/overrides/SocialIcons.astro';
 import ThemeSelect from 'starlight-theme-black/overrides/ThemeSelect.astro';
 import SiteTitle from 'starlight-theme-black/overrides/SiteTitle.astro';
-import { resolveLocale, resolveNavLinks } from '../lib/i18nNav';
+import { resolveLocale, resolveNavLinks, withBase } from '../lib/i18nNav';
 
 const shouldRenderSearch =
   config.pagefind || config.components.Search !== '@astrojs/starlight/components/Search.astro';
@@ -13,7 +13,7 @@ const shouldRenderSearch =
 const currentPath = Astro.url.pathname;
 const locale = resolveLocale(Astro.locals.starlightRoute?.locale, currentPath);
 const navItems = resolveNavLinks(locale);
-const homeHref = locale === 'en' ? '/en/' : '/';
+const homeHref = withBase(locale === 'en' ? '/en/' : '/');
 ---
 
 <div class="header-left">
@@ -25,7 +25,7 @@ const homeHref = locale === 'en' ? '/en/' : '/';
   </button>
 
   <a class="mobile-brand" href={homeHref} aria-label="Herdr2">
-    <img src="/favicon.svg" alt="" width="22" height="22" />
+    <img src={withBase('/favicon.svg')} alt="" width="22" height="22" />
     <span>Herdr2</span>
   </a>
 

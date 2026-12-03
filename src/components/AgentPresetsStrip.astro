@@ -1,4 +1,6 @@
 ---
+import { withBase } from '../lib/i18nNav';
+
 const presets = [
   { name: 'claude', label: 'Claude Code' },
   { name: 'codex', label: 'OpenAI Codex' },
@@ -28,7 +30,7 @@ const presets = [
             不被单一模型或工具绑架。Herdr2 作为上层 ADE 协作平台，支持通过 <code>h2 run --agent &lt;preset&gt;</code> 或桌面端 <code>+</code> 菜单并行调度任意 Agent Harness，内置官方 ACP Registry 托管适配器一键安装更新（<code>h2 adapter</code>），并支持运行时热切模型、<code>/pair</code> 主从结对与跨 Agent 上下文接力。
           </p>
         </div>
-        <a class="h2-btn h2-btn--secondary" href="/guide/03-headless-acp-agents/">
+        <a class="h2-btn h2-btn--secondary" href={withBase('/guide/03-headless-acp-agents/')}>
           查看全部预设与配置 →
         </a>
       </div>

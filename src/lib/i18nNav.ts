@@ -32,8 +32,24 @@ export const BILINGUAL_NAV_LINKS: BilingualNavItem[] = [
   },
 ];
 
+export function withBase(path: string): string {
+  const base = (import.meta.env.BASE_URL || '/').replace(/\/$/, '');
+  if (
+    !base ||
+    !path.startsWith('/') ||
+    path.startsWith('//') ||
+    path === base ||
+    path.startsWith(`${base}/`)
+  ) {
+    return path;
+  }
+  return `${base}${path}`;
+}
+
 export function resolveLocale(locale: string | undefined, pathname: string): 'zh-CN' | 'en' {
-  if (locale === 'en' || pathname === '/en' || pathname.startsWith('/en/')) {
+  const base = (import.meta.env.BASE_URL || '/').replace(/\/$/, '');
+  const stripped = base && pathname.startsWith(base) ? pathname.slice(base.length) || '/' : pathname;
+  if (locale === 'en' || stripped === '/en' || stripped.startsWith('/en/')) {
     return 'en';
   }
   return 'zh-CN';
@@ -43,7 +59,7 @@ export function resolveNavLinks(locale: 'zh-CN' | 'en') {
   const prefix = locale === 'en' ? '/en' : '';
   return BILINGUAL_NAV_LINKS.map((item) => ({
     label: item.label[locale],
-    href: item.external ? item.link : `${prefix}${item.link}`,
+    href: item.external ? item.link : withBase(`${prefix}${item.link}`),
     attrs: item.external ? { target: '_blank', rel: 'noopener noreferrer' } : {},
   }));
 }

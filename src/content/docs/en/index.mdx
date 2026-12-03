@@ -7,6 +7,7 @@ lastUpdated: false
 ---
 
 import HeroShowcase from '../../../components/HeroShowcase.astro';
+import { withBase } from '../../../lib/i18nNav';
 
 <div class="h2-landing not-content">
   <HeroShowcase lang="en" />
@@ -23,7 +24,7 @@ import HeroShowcase from '../../../components/HeroShowcase.astro';
       </div>
 
       <div class="h2-grid-3">
-        <a class="h2-card en-doc-card" href="/en/guide/">
+        <a class="h2-card en-doc-card" href={withBase('/en/guide/')}>
           <h3>6-Chapter User Guide</h3>
           <p>
             From installation, 5+1 workspace panels, and Core AI Polish &amp; Prompt Prediction to
@@ -31,7 +32,7 @@ import HeroShowcase from '../../../components/HeroShowcase.astro';
           </p>
           <span>Read User Guide →</span>
         </a>
-        <a class="h2-card en-doc-card" href="/en/architecture/drove/">
+        <a class="h2-card en-doc-card" href={withBase('/en/architecture/drove/')}>
           <h3>Architecture &amp; Drove DAG</h3>
           <p>
             Dual-plane hybrid runtime, single-daemon Rust Drove orchestrator, two-layer role
@@ -39,7 +40,7 @@ import HeroShowcase from '../../../components/HeroShowcase.astro';
           </p>
           <span>Read Architecture →</span>
         </a>
-        <a class="h2-card en-doc-card" href="/en/reference/commands/">
+        <a class="h2-card en-doc-card" href={withBase('/en/reference/commands/')}>
           <h3>h2 CLI &amp; Operations Reference</h3>
           <p>
             Complete v2.0.37 CLI reference (<code>pair</code>, <code>cron</code>, <code>im</code>,
@@ -51,10 +52,10 @@ import HeroShowcase from '../../../components/HeroShowcase.astro';
       </div>
 
       <div class="h2-btn-row en-cta-row">
-        <a class="h2-btn h2-btn--primary" href="/en/guide/install/">
+        <a class="h2-btn h2-btn--primary" href={withBase('/en/guide/install/')}>
           Install Herdr2 (herdr2-install Skill) →
         </a>
-        <a class="h2-btn h2-btn--secondary" href="/en/guide/01-getting-started/">
+        <a class="h2-btn h2-btn--secondary" href={withBase('/en/guide/01-getting-started/')}>
           01. Install &amp; Getting Started
         </a>
       </div>
