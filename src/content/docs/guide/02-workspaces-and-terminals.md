@@ -12,7 +12,7 @@ Herdr2 将日常研发上下文划分为清晰的三层结构：
 
 | 层级 | 职责 | 命名规则 | 典型用法 |
 | --- | --- | --- | --- |
-| **工作区（Space）** | 对应一个项目仓库或服务目录（归属于某台主机） | 未手动命名时自动跟随首个终端所在仓库/目录名；按 `Shift+F2` 重命名后固定 | `order-service`、`docs-lab`、`prod-server/api` |
+| **工作区（Space）** | 对应一个项目仓库或服务目录（归属于本机、WSL2 或 SSH 主机） | 未手动命名时自动同步首个终端所在仓库/目录名；当工作区内最后一个活跃 Agent 关闭或移入回收站时自动收起空工作区；按 `Shift+F2` 重命名后固定 | `order-service`、`ubuntu-wsl/core`、`prod-server/api` |
 | **标签页（Tab）** | 工作区内的一个子任务上下文 | 默认按序号 `1, 2, ...`；按 `F2` 重命名 | `dev-shell`、`tests`、`refactor-agent` |
 | **分栏（Pane）** | 标签页内的并排/上下视图卡片 | 支持同时混排真终端、ACP 对话与 Mod 面板 | 左边写代码/跑服务，右边跑单测或看日志 |
 
@@ -87,7 +87,7 @@ h2 attach t1
 h2 kill t1
 ```
 
-如果把终端标记为 `keep`（桌面端打开的终端窗格默认已开启 `keep: true`），即使遇到守护进程重启，Herdr2 也会在原目录为你保留相同的地址与工作区结构。
+如果把终端或智能体标记为 `keep`（桌面端打开的窗格默认已开启 `keep: true`），即使遇到守护进程重启，Herdr2 也会在原目录保留相同的地址与工作区归属。同时，后台内置了**内存感知渐进式 LRU 空闲休眠机制（`kept/idle.rs`）**：当宿主机可用物理内存充裕时，空闲的 CLI 终端与 ACP 会话保持热驻留，切换回来零重载延迟；仅当系统可用内存低于安全水位时，才按严格 LRU 顺序（优先未挂载后台会话）渐进休眠释放内存，并支持从桌面回收站或飞书 `/agents` 一键秒级恢复到原工作区。
 
 ---
 
@@ -100,7 +100,7 @@ h2 kill t1
 ![右侧文件面板与语法高亮预览](/images/docs/05-files-panel.png)
 
 核心能力：
-- **目录树懒加载 + 完整文件管理**：修改过的文件直接标注 `M` / `A` 等 Git 状态；右键或命令支持直接在树内**新建文件（`files.new_file`）**、**新建文件夹（`files.new_folder`）**、**重命名（`files.rename`）**、**删除（`files.delete`）**、**用外部默认程序打开（`files.open_external`）** 以及 **在系统文件管理器中定位（`files.reveal`）**。
+- **原生 Channel-FS 全通道实时目录树 + 完整文件管理**：底层基于执行核原生 `fs.stat`、`fs.list`、`fs.read_bytes`、`fs.write_bytes` 与 `fs.watch_next` 管道协议，**无论是本机、WSL2 还是远程 SSH Linux 工作区，均无需跨系统路径转换即可享受毫秒级文件树新增/修改自动刷新与流式图片/大文件预览**。修改过的文件直接标注 `M` / `A` 等 Git 状态；右键或命令支持直接在树内**新建文件（`files.new_file`）**、**新建文件夹（`files.new_folder`）**、**重命名（`files.rename`）**、**删除（`files.delete`）**、**用外部默认程序打开（`files.open_external`）** 以及 **在系统文件管理器中定位（`files.reveal`）**。
 - **`gpui-kit` 语法高亮编辑与行内展开批注卡**：点击终端或对话里的文件路径链接（如 `src/pricing.py:22`），或执行 `herdr2 do files.open '{"path":"...","line":22}'`，会自动定位并高亮目标行。审阅代码时可在任意行添加批注——编辑器支持**行号侧栏标记（Gutter Markers）与行内展开式批注卡片**，攒好多处修改意见后一键批量发送给当前活跃的 Agent（`agent.send_review`）精准修复。
 - **Markdown 左右分屏（双向垂直滚动同步）与交互式 Mermaid 图表**：打开 `.md` 文档时支持**源码与渲染预览左右分屏并双向同步垂直滚动**，内置数学公式排版与**交互式 Mermaid 图表渲染器**——图表支持放大/缩小、预览/源码一键切换、底部横向滚动条与鼠标按住拖拽平移。
   > **小技巧**：同样的交互式 Mermaid 图表能力也内置在 **ACP 对话与结构化 CLI `Peek` 视图**中，遇到含流程图/时序图的回复按 **`Ctrl+Shift+M`** 即可原地切换交互式图表预览！
@@ -152,12 +152,13 @@ h2 session read <session_id> --cwd /path/to/repo --agent claude
 - **`#1` 唯一短编号与 ACP / CLI 双平面执行**：
   - 每个任务自动分配简洁的唯一编号（如 `#1`、`#2`），支持派发给无头 ACP 智能体（`--kind acp`，默认无人值守自动放行或按策略控制）或交互式 CLI（`--kind cli`），也支持复用固定热会话（`--reuse-session`）、携带上次运行输出（`--continuity`）或串联上游任务结果（`--context-from`）；
   - 未勾选保留会话时，任务每次临时派生的空闲目标会话会在归档清理时**自动关闭回收**，不会在侧栏堆积僵尸进程。
-- **完整 Markdown 报告归档与运行历史回收站**：每次触发的执行记录与完整输出自动归档保存；历史记录支持移入**回收站**、随时还原或彻底清空。
+- **完整 Markdown 报告归档、IM 自动通知与运行历史回收站**：支持配置 `--notify-im <account>`（配合 `--notify-im-peer` 与 `--notify-im-on <always|failure|off>`），在任务跑完或失败时自动通过飞书等 IM 机器人推送结果（WSL2 与远程 SSH 上的定时任务也会经 `CoreMux` `$/im_uplink` 直通宿主飞书网关）；每次触发的执行记录与完整输出自动归档保存，历史记录支持移入**回收站**、随时还原或彻底清空。
 
 ```bash
-# 创建一个工作日早上 9:30 自动跑无头 ACP 巡检的定时任务
+# 创建一个工作日早上 9:30 自动跑无头 ACP 巡检并推送到飞书的定时任务
 h2 cron create "工作日 9:30" "检查昨天的提交是否有潜在并发退化并输出简报" \
-  --name daily-audit --kind acp --agent claude --cwd /path/to/repo
+  --name daily-audit --kind acp --agent claude --cwd /path/to/repo \
+  --notify-im feishu --notify-im-on always
 
 # 查看任务列表与调度器状态，或按 #1 编号立即手动触发一次
 h2 cron ls

@@ -1,6 +1,6 @@
 ---
 title: "h2 CLI 命令完整参考"
-description: "Herdr2（h2 v2.0.37）命令行工具的完整中文参考手册，涵盖智能体与终端管理、Pair 1v1 主从结对、Cron 定时任务、飞书 IM 机器人桥接、托管 ACP 适配器、历史会话恢复、上下文交接、检查点回滚、Drove 多智能体编排、跨机联邦与 Core AI 助手的全部命令与选项。"
+description: "Herdr2（h2 v2.0.38）命令行工具的完整中文参考手册，涵盖智能体与终端管理、Pair 1v1 双模主从结对、Cron 定时任务与 IM 通知、独立飞书 IM 守护网关、托管 ACP 适配器、历史会话恢复、上下文交接、检查点回滚、Drove 多智能体编排、多端点联邦与 Core AI 助手的全部命令与选项。"
 ---
 
 `h2` 是 **Herdr2** 混合运行时（工作区 PTY 终端 + 后台无头 ACP 多智能体）的命令行入口，可直接在本地终端、脚本或跨机 SSH 联邦中编排智能体与工作区。
@@ -10,7 +10,7 @@ description: "Herdr2（h2 v2.0.37）命令行工具的完整中文参考手册�
 ### 基本约定与全局说明
 
 - **目标地址 `<a|t>`**：支持无头 ACP 智能体地址（如 `a1`）、交互式 PTY 终端地址（如 `t1`）、远端机器地址（如 `machine/a7`）或当前存活节点中的唯一 `--name` 名称。
-- **内置 14 种 `--agent` 预设**：`agy`、`claude`、`codex`、`grok`、`dsh`、`opencode`、`copilot`、`kimi`、`qwen`、`pi`、`hermes`、`glm`、`zcode`、`trae`。
+- **内置 15 种 `--agent` 预设**：`agy`、`claude`、`codex`、`cursor`、`grok`、`dsh`、`opencode`、`copilot`、`kimi`、`qwen`、`pi`、`hermes`、`glm`、`zcode`、`trae`。
 - **通用全局选项**：
   - `--json`：即使在交互式终端中也强制输出 JSON（管道重定向时除 `read`、`file read`、`exec` 外默认输出 JSON）。
   - `-V` / `--version`：查看 `h2` 版本号。
@@ -29,8 +29,8 @@ description: "Herdr2（h2 v2.0.37）命令行工具的完整中文参考手册�
 |---|---|---|
 | [`h2`](#h2) | 不带子命令时列出当前存活的智能体与终端 | `--json`, `-V`, `--skill` |
 | [`h2 run`](#h2-run) | 启动无头 ACP 子智能体（预设、自定义命令或模板） | `--agent`, `--prompt`, `--bg`, `--name`, `--cwd`, `--model`, `--effort`, `--permissions`, `--on`, `--keep` |
-| [`h2 ls`](#h2-ls) | 列出当前存活的终端与 ACP 智能体 | `--all`（含已结束）, `--label <K=V>`, `--json` |
-| [`h2 get`](#h2-get) | 查看单个智能体或终端的完整状态记录 | `<a\|t>`, `--json` |
+| [`h2 ls`](#h2-ls) | 列出当前存活的终端与 ACP 智能体 | `--all`（含已结束）, `--label <K=V>`, `--here-only`, `--json` |
+| [`h2 get`](#h2-get) | 查看单个智能体或终端的完整状态记录 | `<a\|t>`, `--compact`, `--json` |
 | [`h2 read`](#h2-read) | 输出 ACP 结构化会话记录或 PTY 屏幕/滚动历史 | `--last`, `--lines <N>`, `--wait`, `--from-turn`, `--to-turn` |
 | [`h2 attach`](#h2-attach) | 在当前 Shell 中实时接管/观察交互式 PTY 终端（`Ctrl-\` 后按 `d` 脱离） | `<t>`, `--observe`, `--history <N>` |
 | [`h2 keys`](#h2-keys) | 向存活的 PTY 终端发送命名按键序列 | `<t> <KEYS>...`（如 `enter`, `esc`, `ctrl+c`） |
@@ -54,7 +54,7 @@ description: "Herdr2（h2 v2.0.37）命令行工具的完整中文参考手册�
 | [`h2 put`](#h2-put) | 将本地文件暂存到目标智能体/终端所在机器并打印远端路径 | `<a\|t> <FILE>` |
 | [`h2 handoff`](#h2-handoff) | 跨 ACP/PTY 智能体执行上下文接力、分支分叉、旁路讨论或合入回传 | `--kind`, `--preset`, `--pty`, `--into`, `--worktree`, `--merge-worktree`, `--prompt` |
 | [`h2 checkpoint`](#h2-checkpoint) | 隐藏 Git ref 检查点快照、纯轮次 Diff、双向回滚与回归二分定位 | `ls`, `snap`, `diff`, `rollback`, `bisect` |
-| [`h2 pair`](#h2-pair) | 1v1 主从双 Agent 结对协同（绑定无头 ACP 副手、自动快照、验收与回滚） | [`bind`](#h2-pair-bind), [`unbind`](#h2-pair-unbind), [`status`](#h2-pair-status), [`ls`](#h2-pair-ls), [`dispatch`](#h2-pair-dispatch), [`steer`](#h2-pair-steer), [`diff`](#h2-pair-diff), [`rollback`](#h2-pair-rollback), [`reset`](#h2-pair-reset), [`config`](#h2-pair-config), [`config-set`](#h2-pair-config-set) |
+| [`h2 pair`](#h2-pair) | 1v1 主从双 Agent 结对协同（绑定无头 ACP 或后台 CLI 副手、自动快照、验收与回滚） | [`bind`](#h2-pair-bind), [`unbind`](#h2-pair-unbind), [`status`](#h2-pair-status), [`ls`](#h2-pair-ls), [`dispatch`](#h2-pair-dispatch), [`steer`](#h2-pair-steer), [`diff`](#h2-pair-diff), [`rollback`](#h2-pair-rollback), [`reset`](#h2-pair-reset), [`config`](#h2-pair-config), [`config-set`](#h2-pair-config-set) |
 | [`h2 session`](#h2-session) | 浏览工作区历史 CLI 会话并生成全权限恢复命令与对话读取 | [`ls`](#h2-session-ls), [`read`](#h2-session-read) |
 | [`h2 cron`](#h2-cron) | 创建并管理周期性、一次性或手动触发的 ACP / CLI 任务 | [`status`](#h2-cron-status), [`ls`](#h2-cron-ls), [`get`](#h2-cron-get), [`create`](#h2-cron-create), [`edit`](#h2-cron-edit), [`pause`](#h2-cron-pause), [`resume`](#h2-cron-resume), [`run`](#h2-cron-run), [`cancel`](#h2-cron-cancel), [`rm`](#h2-cron-rm), [`runs`](#h2-cron-runs), [`output`](#h2-cron-output), [`run-trash`](#h2-cron-run-trash), [`run-restore`](#h2-cron-run-restore), [`run-purge`](#h2-cron-run-purge), [`runs-empty-trash`](#h2-cron-runs-empty-trash), [`optimize-schedule`](#h2-cron-optimize-schedule), [`tick`](#h2-cron-tick) |
 
@@ -84,14 +84,14 @@ description: "Herdr2（h2 v2.0.37）命令行工具的完整中文参考手册�
 
 | 命令 | 用途说明 | 关键子命令 / 选项 |
 |---|---|---|
-| [`h2 im`](#h2-im) | 管理原生 IM 机器人桥接（飞书扫码建应用、长连接、白名单与远程操控） | [`status`](#h2-im-status), [`add`](#h2-im-add), [`update`](#h2-im-update), [`rm`](#h2-im-rm), [`start`](#h2-im-start), [`stop`](#h2-im-stop), [`login`](#h2-im-login), [`login-status`](#h2-im-login-status), [`login-cancel`](#h2-im-login-cancel), [`allowlist`](#h2-im-allowlist), [`test`](#h2-im-test), [`logs`](#h2-im-logs) |
+| [`h2 im`](#h2-im) | 管理独立常驻原生 IM 机器人网关（飞书扫码建应用、长连接、主动推送与远程操控） | [`status`](#h2-im-status), [`add`](#h2-im-add), [`update`](#h2-im-update), [`rm`](#h2-im-rm), [`start`](#h2-im-start), [`stop`](#h2-im-stop), [`login`](#h2-im-login), [`login-status`](#h2-im-login-status), [`login-cancel`](#h2-im-login-cancel), [`allowlist`](#h2-im-allowlist), [`test`](#h2-im-test), [`send`](#h2-im-send), [`logs`](#h2-im-logs), [`daemon`](#h2-im-daemon), [`restart`](#h2-im-restart) |
 | [`h2 adapter`](#h2-adapter) | 查看、从官方 ACP Registry 自动安装或升级托管 ACP 适配器 | [`status`](#h2-adapter-status), [`install`](#h2-adapter-install), [`update`](#h2-adapter-update), [`config`](#h2-adapter-config) |
 | [`h2 machine`](#h2-machine) | 管理通过 SSH 或 `--via` 接入的远端机器 | [`add`](#h2-machine-add), [`ls`](#h2-machine-ls), [`login`](#h2-machine-login), [`update`](#h2-machine-update), [`rename`](#h2-machine-rename), [`rm`](#h2-machine-rm) |
 | [`h2 skill`](#h2-skill) | 检测已安装的编码智能体并安装/同步 5 个内置 Herdr2 配套技能 | [`status`](#h2-skill-status), [`install`](#h2-skill-install), [`sync`](#h2-skill-sync), [`ai-install`](#h2-skill-ai-install) |
 | [`h2 server`](#h2-server) | 启动、停止、查询或平滑重启后台 Core 守护进程 | [`start`](#h2-server-start), [`stop`](#h2-server-stop), [`status`](#h2-server-status), [`restart`](#h2-server-restart) |
 | [`h2 templates`](#h2-templates) | 列出 `~/.config/herdr2/templates` 中可按名称运行的任务模板 | `--json` |
 | [`h2 mcp`](#h2-mcp) | 启动内置 stdio MCP 服务器（支持 `default` 与 `drove-worker` 工具集） | `--profile`, `--json` |
-| [`h2 events`](#h2-events) | 实时订阅有序生命周期与状态变更事件流（NDJSON） | `--agent`, `--terminal`, `--children-of`, `--label`, `--doc` |
+| [`h2 events`](#h2-events) | 实时订阅有序生命周期与状态变更事件流（NDJSON） | `--agent`, `--terminal`, `--children-of`, `--label`, `--doc`, `--here-only` |
 | [`h2 connect`](#h2-connect) | 通过 stdin/stdout 直接承载底层 JSON-RPC 协议（如 `ssh box herdr2 connect`） | `--session <SESSION>` |
 | [`h2 update`](#h2-update) | 更新 `h2` 二进制、平滑重启守护进程并并行同步远端机器与技能 | `--version <X.Y.Z>`, `--from <FILE>`, `--force` |
 | [`h2 schema`](#h2-schema) | 打印完整 OpenRPC 1.3.2 JSON Schema（供客户端与集成开发者使用） | `--json` |
@@ -677,6 +677,9 @@ Usage: h2 cron create [OPTIONS] <SCHEDULE> [PROMPT] [-- <ARGV>...]
 - `--grace-minutes <GRACE_MINUTES>`：错峰补跑宽限窗口分钟数（`0` 表示绝不补跑，上限 `1440`）
 - `--catch-up <CATCH_UP>`：超过宽限期后的过期周期任务是否补跑一次（`on` 或 `off`）
 - `--timeout <TIMEOUT>`：单次运行超时秒数（`0` 表示不限时，默认 `600`）
+- `--notify-im <ACCOUNT>`：运行结束后自动发送通知的 Herdr2 IM 机器人账号 ID（如 `feishu` 或 `auto`）
+- `--notify-im-peer <PEER_ID>`：运行后接收通知的 IM 会话/用户 ID（如飞书 `oc_...` 或 `ou_...`；默认发往最近活跃对端）
+- `--notify-im-on <always|failure|off>`：IM 自动通知触发策略：`always`（设置 IM 目标时默认）、`failure`（仅失败时）或 `off`
 - `--paused`：以暂停状态创建任务，暂不排入 `next_run_at`
 - `--paused-reason <PAUSED_REASON>`：配合 `--paused` 创建时记录的审计原因
 - `--on <MACHINE>`：指定目标远端机器（参见 `h2 machine ls`）
@@ -719,6 +722,9 @@ Usage: h2 cron edit [OPTIONS] <JOB> [-- <ARGV>...]
 - `--grace-minutes <GRACE_MINUTES>`：更新补跑宽限分钟数
 - `--catch-up <CATCH_UP>`：更新过期补跑开关（`on` 或 `off`）
 - `--timeout <TIMEOUT>`：更新单次运行超时秒数
+- `--notify-im <ACCOUNT>`：设置运行后通知的 IM 机器人账号 ID（传 `""` 清空）
+- `--notify-im-peer <PEER_ID>`：设置运行后通知的 IM 对端 ID（传 `""` 清空）
+- `--notify-im-on <always|failure|off>`：设置 IM 通知触发策略：`always`、`failure` 或 `off`（传 `""` 清空）
 - `--on <MACHINE>`：指定目标远端机器（参见 `h2 machine ls`）
 - `-h, --help`：显示帮助信息
 
@@ -1726,6 +1732,7 @@ Usage: h2 events [OPTIONS]
 - `--children-of <CHILDREN_OF>`：仅监听指定智能体或终端的子代事件
 - `--label <K=V>`：仅监听同时包含这些标签的记录（可重复指定）
 - `--doc <NAME>`：按名称订阅文档变更（可重复指定，以 `*` 结尾表示前缀匹配；若仅指定 `--doc` 则只接收文档事件，需同时指定智能体或终端才能兼收两者）
+- `--here-only`：跳过远端机器，仅监听当前本机 Core 自身的事件
 - `-h, --help`：显示帮助信息
 
 ## h2 exec
@@ -1832,6 +1839,7 @@ Usage: h2 get [OPTIONS] [AGENT]
 - `[AGENT]`：目标智能体或终端（`a7`、`t7`、名称或 `machine/a7`）
 
 **选项**：
+- `--compact`：从 JSON 输出中省略体积较大的 `available_commands` 与 `config_options` 完整目录
 - `--json`：强制以 JSON 格式输出
 - `-h, --help`：显示帮助信息
 
@@ -1897,7 +1905,10 @@ Usage: h2 im [OPTIONS] <COMMAND>
 - `login-cancel`：取消正在进行中的扫码注册流程
 - `allowlist`：管理发送方安全白名单（`add <sender>`、`rm <sender>`、`clear`）
 - `test`：向在线 IM 机器人最近一次活跃的对端会话发送测试消息
+- `send`：通过已在线的 Herdr2 IM 机器人（如飞书）向指定聊天/用户或最近活跃对端主动发送消息
 - `logs`：查看最近的 IM 桥接诊断日志
+- `daemon`：在当前进程中运行独立常驻的 IM 机器人网关守护进程（跨越 Core 重启保持在线）
+- `restart`：平滑重启独立常驻的 IM 机器人网关守护进程
 
 **选项**：
 - `--json`：强制以 JSON 格式输出
@@ -1951,6 +1962,18 @@ Usage: h2 im allowlist [OPTIONS] <ID> <ACTION> [SENDER_ID]
 **选项**：
 - `--json`：强制以 JSON 格式输出
 - `--on <MACHINE>`：指定目标远端机器
+- `-h, --help`：显示帮助信息
+
+## h2 im daemon
+
+在当前进程中运行独立常驻的 IM 机器人网关守护进程（监听独立 `im-daemon.sock`，通过 `CoreMux` 直连各执行核，跨越 `h2` Core 重启保持 WebSocket 长连接与在途会话不断连）。
+
+```text
+Usage: h2 im daemon [OPTIONS]
+```
+
+**选项**：
+- `--json`：强制以 JSON 格式输出
 - `-h, --help`：显示帮助信息
 
 ## h2 im login
@@ -2016,6 +2039,18 @@ Usage: h2 im logs [OPTIONS]
 - `--on <MACHINE>`：指定目标远端机器
 - `-h, --help`：显示帮助信息
 
+## h2 im restart
+
+平滑重启独立常驻的 IM 机器人网关守护进程（自动根据 `im.inflight.json` 恢复在途流式卡片）。
+
+```text
+Usage: h2 im restart [OPTIONS]
+```
+
+**选项**：
+- `--json`：强制以 JSON 格式输出
+- `-h, --help`：显示帮助信息
+
 ## h2 im rm
 
 删除指定的 IM 机器人账号配置及其加密存储的密钥凭据。
@@ -2029,6 +2064,25 @@ Usage: h2 im rm [OPTIONS] <ID>
 
 **选项**：
 - `--json`：强制以 JSON 格式输出
+- `--on <MACHINE>`：指定目标远端机器
+- `-h, --help`：显示帮助信息
+
+## h2 im send
+
+通过已在线的 Herdr2 IM 机器人（如飞书）向指定聊天/用户或最近活跃对端发送消息（在无本地 IM 账号的 WSL2 / 远程 SSH 执行核上会自动经 `CoreMux` `$/im_uplink` 直通宿主 IM 守护进程发送）。
+
+```text
+Usage: h2 im send [OPTIONS] [TEXT]
+```
+
+**参数**：
+- `[TEXT]`：消息文本（传 `-` 或通过管道传入 stdin，或使用 `--text-file`）
+
+**选项**：
+- `-a, --account <ACCOUNT>`：IM 机器人账号 ID（如 `feishu`；默认自动选用在线机器人，优先飞书）
+- `--json`：强制以 JSON 格式输出
+- `--to <TO>`：目标会话/对端 ID（如飞书 `oc_...` `chat_id` 或 `ou_...` `open_id`；默认发往最近活跃对端）
+- `--text-file <FILE>`：从 UTF-8 文件读取消息正文而非命令行内联参数
 - `--on <MACHINE>`：指定目标远端机器
 - `-h, --help`：显示帮助信息
 
@@ -2331,6 +2385,7 @@ Usage: h2 ls [OPTIONS]
 - `--all`：同时包含已结束的智能体与终端记录
 - `--json`：强制以 JSON 格式输出
 - `--label <K=V>`：仅显示同时包含这些标签的记录（可重复指定）
+- `--here-only`：跳过远端机器，仅列出当前本机 Core 自身的智能体与终端
 - `-h, --help`：显示帮助信息
 
 ## h2 machine
@@ -2461,7 +2516,7 @@ Usage: h2 mcp [OPTIONS]
 
 ## h2 pair
 
-管理 1 对 1 主从双 Agent 结对协同（Pair Mode）：为交互式 CLI 主会话（`t*`）或 ACP 主会话（`a*`）绑定专属无头 ACP 副手（`a*`），支持无感 `<h2-pair>` 注入、首轮上下文蒸馏同步、派发前后隐藏 Git Ref 自动快照、独立 `--verify` 验收门禁、增量 Diff 审查与一键回滚。
+管理 1 对 1 主从双 Agent 结对协同（Pair Mode）：为交互式 CLI 主会话（`t*`）或 ACP 主会话（`a*`）绑定专属无头 ACP 副手（`a*`，默认）或后台 PTY CLI 副手（`t*`，`--kind cli` / `--cli`），活跃执行期间无硬性墙钟超时，支持无感 `<h2-pair>` 注入、首轮上下文蒸馏同步、派发前后隐藏 Git Ref 自动快照、`--check` / `--verify` 门禁（含 1 轮自动修复重试）、增量 Diff 审查与一键回滚。
 
 ```text
 Usage: h2 pair [OPTIONS] <COMMAND>
@@ -2470,11 +2525,11 @@ Usage: h2 pair [OPTIONS] <COMMAND>
 **子命令**：
 - `config`：读取全局与各工作区默认的 Pair Mode 配置
 - `config-set`：更新全局或指定工作区的默认 Pair 副手配置（`pair.json`）
-- `bind`：为指定主 CLI（`t*`）或 ACP（`a*`）会话绑定无头 ACP 副手（默认立即派生并分配 `a*` ID，除非传入 `--lazy`）
+- `bind`：为指定主 CLI（`t*`）或 ACP（`a*`）会话绑定副手（默认无头 ACP `a*`，或通过 `--kind cli` / `--cli` 绑定后台 PTY CLI `t*`；默认立即派生并分配 ID，除非传入 `--lazy`）
 - `unbind`：解除主会话与配对副手的绑定关系（可选保留副手进程存活）
 - `status`（别名 `get`）：查看指定主会话的配对副手状态、配置与近期派发历史
 - `ls`（别名 `list`）：列出当前所有活跃的 1v1 结对绑定及默认 Pair Mode 配置
-- `dispatch`：将具体子任务派发给配对的 ACP 副手，并返回其回复摘要、Diff 统计与独立验证结果
+- `dispatch`：将具体子任务派发给配对副手，并返回其回复摘要、Diff 统计与独立验证结果
 - `steer`：向正在执行中的配对副手发送轮中纠偏指导
 - `diff`：读取最近一次（或指定 `dispatch-id`）配对派发产出的检查点统一 Diff
 - `rollback`：将工作区文件精准回滚到某次派发前捕获的隐藏 Git Ref 快照
@@ -2486,7 +2541,7 @@ Usage: h2 pair [OPTIONS] <COMMAND>
 
 ## h2 pair bind
 
-为主 CLI（`t*`）或 ACP（`a*`）会话绑定一个专属无头 ACP 副手（默认立即启动并嵌套挂载在主会话下分配 `a*` 地址，传入 `--lazy` 则推迟到首次 `dispatch` 时启动）。
+为主 CLI（`t*`）或 ACP（`a*`）会话绑定一个专属副手（默认无头 ACP `a*`，或通过 `--kind cli` / `--cli` 绑定后台 PTY CLI `t*`；默认立即启动并嵌套挂载在主会话下，传入 `--lazy` 则推迟到首次 `dispatch` 时启动）。
 
 ```text
 Usage: h2 pair bind [OPTIONS]
@@ -2495,7 +2550,11 @@ Usage: h2 pair bind [OPTIONS]
 **选项**：
 - `--json`：强制以 JSON 格式输出
 - `--main <MAIN>`：主智能体或终端（`t*`、`a*` 或名称；默认自动取当前 `$H2_AGENT_ID` / `$H2_TERMINAL_ID`）
-- `--agent <AGENT>`：ACP 副手预设（`codex`、`claude`、`agy`、`grok`、`qwen`、`zcode`、`trae` 等）或自定义命令规格；省略则使用默认配置
+- `--agent <AGENT>`：副手预设（`codex`、`claude`、`agy`、`cursor`、`grok`、`qwen`、`zcode`、`trae` 等）或自定义命令规格；省略则使用默认配置
+- `--kind <KIND>`：副手执行平面：`acp`（默认，无头 ACP 会话 `a*`）或 `cli`（后台 PTY CLI 会话 `t*`）
+- `--cli`：`--kind cli` 的简写（绑定后台 PTY CLI 副手）
+- `--arg <ARGV>`：当 `kind` 为 `cli` 时使用的自定义 CLI 命令/参数（可重复传入）
+- `--clear-args`：清除已绑定的自定义 CLI 命令/参数
 - `--model <MODEL>`：可选的模型覆盖
 - `--effort <EFFORT>`：可选的思考强度覆盖（`low`、`medium`、`high`、`xhigh`）
 - `--fast <FAST>`：对支持的适配器（如 Codex）开启或关闭快速执行模式（`true` 或 `false`）
@@ -2533,8 +2592,12 @@ Usage: h2 pair config-set [OPTIONS]
 ```
 
 **选项**：
-- `--agent <AGENT>`：默认 ACP 副手预设（`codex`、`claude`、`agy`、`grok`、`qwen` 等）
+- `--agent <AGENT>`：默认副手预设（`codex`、`claude`、`agy`、`cursor`、`grok`、`qwen` 等）
 - `--json`：强制以 JSON 格式输出
+- `--kind <KIND>`：默认副手执行平面：`acp`（默认，无头 ACP 会话 `a*`）或 `cli`（后台 PTY CLI 会话 `t*`）
+- `--cli`：`--kind cli` 的简写（默认使用后台 PTY CLI 副手）
+- `--arg <ARGV>`：当 `kind` 为 `cli` 时使用的自定义 CLI 命令/参数（可重复传入）
+- `--clear-args`：清除已配置的自定义 CLI 命令/参数
 - `--model <MODEL>`：默认模型覆盖
 - `--effort <EFFORT>`：默认思考强度（`low`、`medium`、`high`、`xhigh`）
 - `--fast <FAST>`：开启或关闭快速执行模式（`true` 或 `false`）
@@ -2569,7 +2632,7 @@ Usage: h2 pair diff [OPTIONS]
 
 ## h2 pair dispatch
 
-将具体编码、测试或排障子任务委派给配对的无头 ACP 副手执行，自动捕获前后快照、独立运行 `--verify` 门禁并返回回复、Diff 统计与校验结果。
+将具体编码、测试或排障子任务委派给配对副手执行，自动捕获前后快照、运行门禁并返回回复、Diff 统计与校验结果。
 
 ```text
 Usage: h2 pair dispatch [OPTIONS] [TASK]
@@ -2586,8 +2649,11 @@ Usage: h2 pair dispatch [OPTIONS] [TASK]
 - `--files <FILES>`：重点关注的目标文件路径（逗号分隔或重复传入）
 - `--acceptance <ACCEPTANCE>`：本次委派任务的验收标准
 - `--constraints <CONSTRAINTS>`：护栏边界或禁止触碰的范围约束
+- `--check <CHECK>`：提交最终 `--verify` 前可供副手运行的轻量级语法/类型快速自检命令
 - `--verify <VERIFY>`：副手完成本轮后由守护进程独立运行的 Shell 验证命令（如 `cargo test --lib`）
 - `--sync-context <SYNC_CONTEXT>`：强制开启或跳过首轮主→从上下文同步（`true` 或 `false`）
+- `--strict-files`：在执行验证前，将 `--files` 范围以外被误改的文件自动回退到派发前快照
+- `--auto-fix <AUTO_FIX>`：当 `--verify` 失败时开启或关闭 1 轮自动修复重试（默认开启：`true` 或 `false`）
 - `--no-wait`：投递后立即返回，不阻塞等待副手本轮结束
 - `--timeout <TIMEOUT>`：等待本次派发完成的超时秒数
 - `--on <MACHINE>`：指定目标远端机器（参见 `h2 machine ls`）
@@ -3030,7 +3096,7 @@ Usage: h2 update [OPTIONS]
 **选项**：
 - `--from <FILE>`：指定用于替换的本地 `herdr2` 二进制文件（默认自动下载最新 Release）
 - `--json`：强制以 JSON 格式输出
-- `--version <X.Y.Z>`：要求至少升级到该版本（例如 `2.0.37`）；若当前版本已满足或更新则不执行变更
+- `--version <X.Y.Z>`：要求至少升级到该版本（例如 `2.0.38`）；若当前版本已满足或更新则不执行变更
 - `--force`：强制允许降级到旧版本（注意持久化状态仅向前兼容）或跨协议代际版本替换
 - `-h, --help`：显示帮助信息
 

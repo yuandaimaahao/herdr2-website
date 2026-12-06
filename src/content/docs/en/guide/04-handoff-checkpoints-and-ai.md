@@ -1,6 +1,6 @@
 ---
 title: "04. Global Core AI, Polish & Prediction, Handoff & Checkpoints"
-description: "Essential Global Core AI hub, in-place AI Prompt Polish (Ctrl+Alt+P), Contextual Prompt Prediction (Ctrl+Alt+G ghost text & CLI prediction popup), cross-model Handoff/Fork/Side-chat/Send Context, and hidden Git-ref Checkpoints."
+description: "Essential Global Core AI hub, in-place AI Prompt Polish (Ctrl+Alt+P), Contextual Prompt Prediction (Ctrl+Alt+G 3-card prediction banner, wrapped ghost text & CLI prediction popup), cross-model Handoff/Fork/Side-chat/Send Context, and hidden Git-ref Checkpoints."
 ---
 > This chapter covers Herdr2's core intelligence and engineering safety capabilities: the **Global Core AI Hub (essential setup)**, **AI Prompt Polish**, **Contextual Prompt Prediction & Draft Completion**, **Context Handoff / Fork / Side-chat / Send Context**, and **zero-pollution Checkpoints & One-Click Rollback** backed by hidden Git refs.
 
@@ -32,7 +32,7 @@ Press `Ctrl+,` to open Settings and switch to **AI Assistant** in the left sideb
 | Core Capability | How to Trigger | Pain Point Solved |
 | --- | --- | --- |
 | **✨ AI Prompt Polish (High-Frequency Essential)** | `Ctrl+Alt+P` (macOS `Cmd+Alt+P`) or click **Polish Input / Polish**; supports `Ctrl+Alt+U` undo | Uses current session context to rewrite fragmented shorthand into a structured, constraint-aware engineering prompt—replacing text in-place inside native CLI terminals! |
-| **Contextual Prompt Prediction / Draft Completion** | `Ctrl+Alt+G` (macOS `Cmd+Alt+G`) or click **Predict** in the pane header | Predicts next instructions when the input is empty and autocompletes half-written drafts (inline ghost text accepted via `Tab` in ACP; zero-leakage popup filled via `Tab`/`Enter` without auto-send in CLI) |
+| **Contextual Prompt Prediction / Draft Completion** | `Ctrl+Alt+G` (macOS `Cmd+Alt+G`) or click **Predict** in the pane header | Predicts next instructions when the input is empty and autocompletes half-written drafts (3-card simultaneous prediction banner + wrapped inline ghost text accepted via `Tab` in ACP; zero-leakage popup filled via `Tab`/`Enter` without auto-send in CLI) |
 | **AI-First Semantic CLI Status Arbitration** | Runs silently in the background (paired with `BlockedHold` anti-flicker lock) | When a CLI tool inside a terminal goes quiet without protocol reporting, AI-first classification accurately distinguishes `blocked` (waiting on a question/approval) from `done` (turn finished), lighting up the red sidebar badge so you never miss an alert |
 | **One-Click Git Commit Message Generation** | Click **AI Generate** at the bottom of the right-hand **Changes** panel | Reads the real workspace Git diff and drafts a clean, accurate commit message |
 | **Scheduled-Task Schedule AI Optimization** | Click **AI Optimize** in the right-hand **Tasks** panel / `h2 cron optimize-schedule` | Parses and validates conversational recurrence descriptions into accurate natural-language or Cron schedules and timezone rules |
@@ -100,13 +100,13 @@ When you press **`Ctrl+Alt+G`** (or click **Predict** in the pane header toolbar
 1. **Next-prompt prediction (`Next prompt`, when the input is empty)**: Combines recent conversation turns, the latest test/error output, and uncommitted Git changes to suggest 1–3 natural next instructions (for example, suggesting *"Add boundary unit tests and run verification"* right after an edit, or *"Analyze the failing assertion and fix the regression"* right after a test failure).
 2. **Context-aware draft completion (`Complete draft`, when a partial draft is present)**: Continues your half-typed sentence (e.g., `change the discount cap in pricing to`) using real symbols and context from the repository.
 
-### 3.2 ACP Inline Ghost Text vs. Native CLI Floating Popup
+### 3.2 ACP 3-Card Prediction Banner + Wrapped Ghost Text vs. Native CLI Floating Popup
 
 Because the two planes have fundamentally different input models, Herdr2 tailors the UX specifically to each:
 
 | Plane | Interaction Surface | Keyboard Feel |
 | --- | --- | --- |
-| **Headless ACP Chat (`peek`)** | Renders translucent **Inline Ghost Text** right after the text cursor | Press **`Tab`** to accept in one keystroke; press **`Ctrl+Alt+G`** again to cycle candidates or refresh; press **`Esc`** to dismiss |
+| **Headless ACP Chat (`peek`)** | Displays all **up to 3 predicted prompt candidates simultaneously as full-width cards (`acp-predict-banner`, color-coded by intent such as `verify`, `fix`, `commit`)** alongside **multi-line wrapped Inline Ghost Text** after the cursor | Read and click any of the 3 candidate cards directly without cycling back and forth; press **`Tab`** to accept inline ghost completion, click Refresh or press **`Ctrl+Alt+G`** to regenerate, or press **`Esc`** to dismiss |
 | **Native CLI Terminal (PTY)** | Opens a floating **`Prompt Predictions` menu** above the terminal (zero keystrokes leaked to the underlying PTY) | Use **`↑` / `↓`** or number keys **`1`–`3`** to pick; press **`Tab` or `Enter`** to **fill the CLI input box (never auto-submits, leaving you free to review and edit)**; press **`R`** to regenerate fresh candidates, or **`Esc`** to close |
 
 You can also invoke the prediction engine directly from the CLI or scripts:
@@ -145,7 +145,7 @@ Click **Side-chat / Fork / Handoff / Send Context** at the top of any ACP conver
 ### 4.2 Fine-Grained Controls & "Merge Back to Parent"
 
 - **Handoff / Fork / Side-chat (new target)**:
-  - **Target Agent & Model**: Freely switch across all 14 built-in presets; click **AI Recommend** at the top right to let Core AI suggest the best-fit agent and transfer mode for the current task.
+  - **Target Agent & Model**: Freely switch across all 15 built-in presets; click **AI Recommend** at the top right to let Core AI suggest the best-fit agent and transfer mode for the current task.
   - **Runtime Mode & Placement**: Choose to launch as an `ACP Chat` or `CLI Terminal`, and open in a `New Tab` or `Right Split`.
   - **Collapse Original Split After Handoff**: When checked, the original session tucks away into the bottom-left agent list as an archive, and your workspace focuses immediately on the newly handed-off session.
 - **Send Context (deliver to an existing session)**:

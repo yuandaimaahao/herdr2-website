@@ -2,7 +2,9 @@
 title: "远程主机联邦（Machines）"
 description: "通过 SSH 将远程 Linux / macOS / WSL 主机纳入本地 h2 会话统一调度、并行升级与技能同步。"
 ---
-从本机 `h2` 会话中，直接将远程 Linux / macOS / WSL 主机纳入统一调度，跨机运行无头 ACP 智能体、Pair 主从结对、Drove 编排、定时任务与文件编辑。
+从本机 `h2` 会话中，直接将远程 Linux / macOS / WSL2 主机纳入统一调度，跨机运行无头 ACP 智能体、Pair 主从结对、Drove 编排、定时任务与原生无路径转换文件编辑。
+
+桌面端（`herdr-app`）与独立 IM 守护网关（`h2 im daemon`）均通过用户级共享端点注册表 `~/.config/herdr2/endpoints.json`（Windows 为 `%APPDATA%\herdr2\endpoints.json`，首次启动自动从旧 `machines.json` 迁移）与 **`CoreMux` 多路直连层**直接拨号连接本机、WSL2 与每台远程 SSH 主机的 `h2 connect` 管道，实现零镜像裁剪与原生 `fs.*` 实时目录监听。
 
 在启用了 `systemd` 的 Linux 远程主机上，`h2` 会尝试自动开启用户级驻留（lingering），以确保 SSH 注销后远端智能体仍持续运行。若系统拒绝开启且存在有限停止超时，`h2 machine add` 会发出告警，`h2 machine ls` 也会标注 `! stops at logout`。
 
@@ -73,7 +75,7 @@ h2 skill sync --on box
 
 ## 并行升级与常见排查
 
-- **一键并行同步远端二进制与配套 Skills**：在本机执行 `h2 update`（或点击桌面端右上角 **更新**）时，`h2` 会自动对所有已配置的非临时 SSH 远程主机**并行推送更新**并平滑重启远端守护进程（单台离线或待认证主机不会阻塞其他主机），同时可通过 `h2 skill sync`（及 `h2 skill sync --on box`）将已安装的 5 个内置配套 Skills（`herdr2`、`pair`、`drove`、`drove-add`、`drove-setup`）同步至当前构建版本。
+- **跨架构并行同步远端二进制与配套 Skills**：在本机执行 `h2 update`（或点击桌面端右上角 **更新**）时，`h2` 会遍历 `endpoints.json` 中已连接节点，按各节点上报的 `(os, arch)` 自动拉取对应平台的发布包**并行升级**并平滑重启远端守护进程（单台离线或待认证主机不会阻塞其他主机，独立常驻的 `h2 im daemon` 保持在线），同时自动通过 `h2 skill sync`（及 `h2 skill sync --on box`）将已安装的 5 个内置配套 Skills（`herdr2`、`pair`、`drove`、`drove-add`、`drove-setup`）同步至当前版本。
 - 运行 `h2 machine ls` 查看每台主机的连接状态（`connected`、`needs_login`、`needs_update`、`unreachable`）。
 - 若 SSH 凭据或堡垒机会话过期，运行 `h2 machine login box` 重新认证。
 - 单独升级某台远端主机的 `h2` 二进制时，运行 `h2 machine update box`。

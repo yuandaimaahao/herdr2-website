@@ -1,8 +1,8 @@
 ---
 title: "03. 无头 ACP 智能体与权限控制"
-description: "14 种内置 ACP 预设、托管适配器一键安装更新（h2 adapter）、Pair Mode（/pair 1v1 主从双 Agent 结对协同）、交互式提问卡片（h2 answer）、串行收件箱与四档权限审批。"
+description: "15 种内置 ACP 预设、托管适配器一键安装更新（h2 adapter）、Pair Mode（/pair 1v1 无头 ACP 与后台 CLI 双模副手）、交互式提问卡片（h2 answer）、串行收件箱与四档权限审批。"
 ---
-> 本篇是 Herdr2 的核心亮点：带你掌握 14 种无头 ACP 智能体预设与托管适配器管理、结构化对话视图、串行收件箱（Inbox）与实时插话（`--steer`）、权限与交互提问卡片审批、**`/pair` 主从 1v1 双 Agent 协同模式**，以及内置 11 工具 MCP 父子智能体树。
+> 本篇是 Herdr2 的核心亮点：带你掌握 15 种无头 ACP 智能体预设与托管适配器管理、结构化对话视图、串行收件箱（Inbox）与实时插话（`--steer`）、权限与交互提问卡片审批、**`/pair` 主从 1v1 双模副手协同模式**，以及内置 11 工具 MCP 父子智能体树。
 
 ---
 
@@ -11,17 +11,18 @@ description: "14 种内置 ACP 预设、托管适配器一键安装更新（h2 a
 Herdr2 引入了 **ACP（Agent Client Protocol v1）无头运行时**：
 - **纯结构化 NDJSON 通信**：`h2` 通过标准输入/输出直接与 Agent 交换结构化 JSON-RPC 消息（文本块、工具调用卡片、图片/文件附件、配置选项、权限请求与交互提问表单），**不分配 PTY，不注入任何 `TERM*` 环境变量**，彻底杜绝终端控制符污染。
 - **独立编号与精准状态机**：每个无头智能体获得独立地址 `a1`, `a2`, ...，拥有精准状态机（`starting` → `working` / `blocked` / `idle` / `done` / `exited`），后台还内置了**热备池（Warm Standby Pool，`warm_pool.rs`）**为冷启动较慢的适配器（如 `agy`）提前预热进程，实现秒级开聊。
-- **14 种内置 Agent 预设开箱即用**：
+- **15 种内置 Agent 预设开箱即用**：
 
 | 预设名 | 对应工具 / 生态 | 预设名 | 对应工具 / 生态 |
 | --- | --- | --- | --- |
 | `claude` | Claude Code | `codex` | OpenAI Codex |
-| `agy` | Antigravity（别名 `antigravity`） | `grok` | Grok CLI |
-| `opencode` | OpenCode | `copilot` | GitHub Copilot CLI |
-| `kimi` | Kimi CLI | `qwen` | Qwen Code |
-| `pi` | Pi Agent | `hermes` | Hermes |
-| `dsh` | DeepSeek Harness | `glm` | GLM Agent |
-| `zcode` | ZCode | `trae` | TRAE CLI |
+| `agy` | Antigravity（别名 `antigravity`） | `cursor` | Cursor Agent（别名 `cursor-agent`） |
+| `grok` | Grok CLI | `opencode` | OpenCode |
+| `copilot` | GitHub Copilot CLI | `kimi` | Kimi CLI |
+| `qwen` | Qwen Code | `pi` | Pi Agent |
+| `hermes` | Hermes | `dsh` | DeepSeek Harness |
+| `glm` | GLM Agent | `zcode` | ZCode |
+| `trae` | TRAE CLI | | |
 
 ### 在「设置 → 智能体与 ACP」一站式管理 CLI 与托管适配器
 
@@ -80,12 +81,12 @@ h2 wait a1
 1. **顶部会话工具条**：
    - 左侧显示 `ACP` 徽标、智能体地址（如 `a1`）与工作目录，下方一行实时显示当前摘要与 Git 分支变更数。
    - 右侧提供 **`+ 副手`（Pair）** 以及四大上下文协作动作：**旁路**（侧边追问不污染主对话）、**分叉**（从当前进度克隆独立会话）、**接力**（跨 Agent/跨模型交棒）、**发送上下文**，外加计时器、回收站和关闭按钮。
-2. **结构化消息、工具卡片与交互式 Mermaid**：
-   - 用户提示词与 Agent 回复以气泡清晰区分，工具执行（如上图的 `>_ git status -s`）自动渲染为可折叠卡片，文件路径（如 `src/pricing.py`）可直接点击在右侧「文件」面板中打开；若回复包含 Mermaid 图表，按 **`Ctrl+Shift+M`** 即可切换缩放/拖拽预览。
-   - 每轮对话下方自带复制与 **「从此轮分叉」** 快捷按钮，随时回到任意一轮开启新分支探索！
-3. **底部富输入区、行内预测与热切换参数栏**：
+2. **结构化消息、全层级代码块一键复制、工具卡片与交互式 Mermaid**：
+   - 用户提示词与 Agent 回复以气泡清晰区分，无论是顶层还是嵌套在列表、引用块、告警横幅内的 Markdown 代码块均自带右上角 **「复制（Copy）」** 按钮；工具执行（如上图的 `>_ git status -s`）自动渲染为可折叠卡片，文件路径（如 `src/pricing.py`）可直接点击在右侧「文件」面板中打开；若回复包含 Mermaid 图表，按 **`Ctrl+Shift+M`** 即可切换缩放/拖拽预览。
+   - 每轮对话下方自带整轮复制与 **「从此轮分叉」** 快捷按钮，随时回到任意一轮开启新分支探索！
+3. **底部富输入区、三候选同屏预测与热切换参数栏**：
    - 无需重启会话，直接在输入框左下角实时切换：**模型**、**思考强度（低 / 中 / 高 / 极高）**、**Fast 极速模式** 与 **权限策略**。
-   - 输入框内支持按 **`Ctrl+Alt+G`** 呼出行内幽灵文本预测/补全（`Tab` 采纳），右下角支持**粘贴/添加图片与文件附件**以及点击 **「润色」**（`Ctrl+Alt+P`）。
+   - 输入框内按 **`Ctrl+Alt+G`** 可在上方同时展示**最多 3 张预测提示词卡片（`acp-predict-banner`）**直接点选，并在光标后渲染**支持跨行自动折行的幽灵文本补全**（`Tab` 采纳），右下角支持**粘贴/添加图片与文件附件**以及点击 **「润色」**（`Ctrl+Alt+P`）。
 4. **左下角「智能体」监控面板**：
    - 实时同步所有会话的状态、耗时和阻塞告警；支持点击状态圆点手动锁定状态（当你在会话中发出下一条实质操作时会自动解锁恢复智能检测）。
 
@@ -169,35 +170,41 @@ h2 answer a2 --cancel
 
 在日常单兵开发中，很多人喜欢用一个推理能力极强的主模型（如 Claude Opus / Antigravity / Codex 高思考档）聊架构和把关代码，但如果让同一个主会话把所有样板代码、多文件机械重构、补单测和编译修错循环全干完，既容易撑爆主会话上下文窗口，又白白消耗昂贵额度。
 
-**Pair Mode（主从 1v1 副手模式）** 专为此而生：让你保持**唯一的人机对话窗口不变**，为主会话绑定一个专属的后台无头 ACP 副手（`a*`），形成 **「主 Agent 架构把关 + 副手编码实干」** 的黄金双人组。
+**Pair Mode（主从 1v1 副手模式）** 专为此而生：让你保持**唯一的人机对话窗口不变**，为主会话绑定一个专属的**无头 ACP 副手（`a*`，默认）**或**后台 PTY CLI 副手（`t*`，通过 `--cli` / `--kind cli`）**，形成 **「主 Agent 架构把关 + 副手编码实干」** 的黄金双人组。
 
 ### 6.1 如何开启与使用 Pair 副手？
 
-1. **桌面端一键绑定**：在任意受支持的原生 CLI 主会话（`claude`、`codex`、`antigravity`、`zcode`、`dsh-tui`）或无头 ACP 主会话窗格顶栏，点击 **`+ 副手`** 按钮弹出 `PairDialog`——下拉选择副手的 Agent 预设、具体模型、思考强度与 **Fast 极速模式开关**；绑定后顶栏会实时统计副手累计消耗的 **Token 与估算 USD 费用**，副手节点自动折叠挂在左侧 `Agents` 列表主会话下方。
-2. **对话内 `/pair` 驱动**：确认已执行 `h2 skill install --all` 注入 `pair` 技能后，直接在主会话里输入 `/pair`（或在需求中让主 Agent 委派副手执行），主 Agent 就会自动承担「架构师 + Reviewer」，把明确的实现与补测试任务通过 `h2 pair dispatch` / `h2_pair` 派给副手。
+1. **桌面端一键绑定**：在任意受支持的原生 CLI 主会话（`claude`、`codex`、`antigravity`、`zcode`、`dsh-tui`）或无头 ACP 主会话窗格顶栏，点击 **`+ 副手`** 按钮弹出 `PairDialog`——选择副手执行平面（无头 ACP 或后台 CLI）、Agent 预设、具体模型、思考强度与 **Fast 极速模式开关**；绑定后顶栏会实时统计副手耗时及累计消耗的 **Token 与估算 USD 费用**，副手节点自动折叠挂在左侧 `Agents` 列表主会话下方。
+2. **对话内 `/pair` 驱动**：确认已执行 `h2 skill install --all` 注入 `pair` 技能后，直接在主会话里输入 `/pair`（或在需求中让主 Agent 委派副手执行），主 Agent 就会自动承担「架构师 + Reviewer」，按可独立验证的功能闭环把实现与补测试任务通过 `h2 pair dispatch` / `h2_pair` 派给副手。
 
-### 6.2 Pair 模式的五大工程机制
+### 6.2 Pair 模式的六大工程机制
 
-- **热备秒开与空闲自动休眠**：默认绑定时立即拉起副手进程并分配 `a*` 地址（优先复用 `WarmPool` 热备池；传 `--lazy` 可延迟到首次派单再启动）；每轮自动向主会话注入隐式 `<h2-pair>` 状态与调用协议提示。副手空闲满 **`1800s`（30 分钟）** 自动休眠释放内存，下次 `dispatch` 无感唤醒；关闭主会话时副手自动联动回收。
-- **派单前后自动隐藏 Git Ref 快照**：每次 `dispatch` 执行前后自动捕获无污染隐藏快照，并向主 Agent 返回改动文件列表、Diff 摘要与副手回复。
-- **独立 `--verify` 验收门禁**：支持在 `dispatch` 时指定独立验收命令（如 `--verify "cargo test rate_limit"`），守护进程在副手交单后自动实跑校验，未通过时明确标记 `verify_failed` 连同报错输出一并返回给主 Agent。
+- **无头 ACP + 后台 CLI 双模副手，热备秒开与空闲自动休眠**：既支持零终端污染的无头 ACP 副手（`a*`，优先复用 `WarmPool` 热备池），也支持通过 `--cli`（及 `--arg` 自定义参数）绑定后台 PTY CLI 副手（`t*`）；每轮自动向主会话注入隐式 `<h2-pair>` 状态与调用协议提示。副手空闲满 **`1800s`（30 分钟）** 自动休眠释放内存，下次 `dispatch` 无感唤醒；关闭主会话时副手自动联动回收。
+- **活跃工作无硬性执行超时**：副手在执行期间只要仍在持续输出 Token/思考、调用工具、打印构建日志或运行测试子进程，守护进程就会持续等待直至任务完成，绝不会因机械墙钟超时半途掐断大型编译或长测试。
+- **派单前后自动隐藏 Git Ref 快照与 `--strict-files` 范围守护**：每次 `dispatch` 执行前后自动捕获无污染隐藏快照；开启 `--strict-files` 时会在验收前自动把超出 `--files` 清单的意外改动回退到派单前状态。
+- **前置 `--check` 自检 + 独立 `--verify` 门禁与 1 轮自动修复重试（`--auto-fix`）**：支持为副手提供轻量语法/类型快速检查命令（`--check "cargo check --tests"`），并在副手交单后由守护进程独立实跑 `--verify` 验收命令；若首次 `--verify` 未通过，默认自动将报错喂回副手执行 **1 轮自动修复重试（`--auto-fix true`）**，仍未过时明确标记 `verify_failed` 返回主 Agent。
 - **2 轮返工自动熔断（Circuit Breaker）**：同一子任务若连续委派 **2 轮** 仍未通过验收，自动触发熔断并升级回主 Agent 亲自接管修复（或回滚重拆方案），杜绝主从之间无效拉锯死循环。
 - **外科手术式 `rollback`**：不满意副手本轮修改时，一条 `h2 pair rollback` 即可精确恢复到本次 `dispatch` 前的工作区快照。
 
 ### 6.3 常用 `h2 pair` CLI 命令参考
 
 ```bash
-# 为当前主会话绑定一个 Codex 无头副手（开启 Fast 模式）
+# 为当前主会话绑定一个 Codex 无头 ACP 副手（开启 Fast 模式）
 h2 pair bind --agent codex --fast true
+
+# 或绑定一个后台 PTY CLI 副手（t*）
+h2 pair bind --agent claude --cli
 
 # 查看当前配对状态、累计用量与最近派单记录
 h2 pair status
 
-# 委派具体编码与单测任务，并附带独立验收命令
+# 委派具体编码与单测任务（附带前置自检、严格文件边界与独立验收门禁）
 h2 pair dispatch "实现令牌桶限流中间件并补齐边界单测" \
   --files src/rate_limit.rs,tests/rate_limit_test.rs \
   --acceptance "全部限流单测通过，不破坏现有中间件签名" \
-  --verify "cargo test rate_limit"
+  --check "cargo check --tests" \
+  --verify "cargo test rate_limit" \
+  --strict-files
 
 # 查看副手最近一次派单的完整 Diff、中途纠偏或一键回滚到派单前快照
 h2 pair diff

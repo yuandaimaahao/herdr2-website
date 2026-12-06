@@ -12,7 +12,7 @@ Herdr2 organizes your daily engineering context into three clean layers:
 
 | Level | Responsibility | Naming Rule | Typical Usage |
 | --- | --- | --- | --- |
-| **Space (Workspace)** | Maps to a project repo or service directory (bound to a host) | Automatically follows the first terminal's repo/directory name until manually renamed with `Shift+F2` | `order-service`, `docs-lab`, `prod-server/api` |
+| **Space (Workspace)** | Maps to a project repo or service directory (bound to local, WSL2, or SSH host) | Automatically syncs the first terminal's repo/directory name until renamed with `Shift+F2`; auto-closes when its last active workspace agent closes or moves to Trash | `order-service`, `ubuntu-wsl/core`, `prod-server/api` |
 | **Tab** | A subtask context within a Space | Numbered `1, 2, ...` by default; press `F2` to rename | `dev-shell`, `tests`, `refactor-agent` |
 | **Split (Pane)** | Side-by-side or stacked view cards inside a Tab | Freely mixes real terminals, ACP chats, and Mod panels | Edit code / run a server on the left; run tests or tail logs on the right |
 
@@ -87,7 +87,7 @@ h2 attach t1
 h2 kill t1
 ```
 
-When a terminal is marked `keep` (terminal panes opened from the desktop app default to `keep: true`), Herdr2 preserves its address and workspace layout in the same directory even across daemon restarts.
+When a terminal or agent is marked `keep` (panes opened from the desktop app default to `keep: true`), Herdr2 preserves its address and workspace ownership across daemon restarts. Under the hood, **memory-aware progressive LRU idle parking (`kept/idle.rs`)** keeps idle CLI terminals and ACP sessions warm in RAM with zero reload latency whenever host available memory is abundant—parking idle sessions in strict LRU order (unmounted background sessions first) only when RAM drops below the comfortable reserve, with instant restore from the Recycle Bin or Feishu `/agents`.
 
 ---
 
@@ -100,7 +100,7 @@ Click **Files** in the top-right corner to slide open the project file browser a
 ![Right-hand Files panel with syntax-highlighted preview](/images/docs/05-files-panel.png)
 
 Key capabilities:
-- **Lazy-loaded directory tree + full file management**: Modified and added files display `M` / `A` Git status badges directly in the tree. Right-click actions and commands let you **create files (`files.new_file`)**, **create folders (`files.new_folder`)**, **rename (`files.rename`)**, **delete (`files.delete`)**, **open in default external app (`files.open_external`)**, and **reveal in system file manager (`files.reveal`)** right inside the tree.
+- **Native Channel-FS live directory tree + full file management**: Powered by native `fs.stat`, `fs.list`, `fs.read_bytes`, `fs.write_bytes`, and `fs.watch_next` RPCs on each core, **local, WSL2, and remote SSH Linux workspaces all get identical millisecond-level live file-tree/diff watching and streaming image/file previews with zero cross-OS path translation**. Modified and added files display `M` / `A` Git status badges directly in the tree. Right-click actions and commands let you **create files (`files.new_file`)**, **create folders (`files.new_folder`)**, **rename (`files.rename`)**, **delete (`files.delete`)**, **open in default external app (`files.open_external`)**, and **reveal in system file manager (`files.reveal`)** right inside the tree.
 - **`gpui-kit` syntax-highlighted editing & inline expandable review cards**: Clicking a file path link inside a terminal or chat (e.g., `src/pricing.py:22`), or running `herdr2 do files.open '{"path":"...","line":22}'`, jumps straight to and highlights the target line. While reviewing code, attach comments to any line—the editor renders **gutter markers and inline expandable review cards**, letting you batch multiple review comments and send them to the active agent in one click (`agent.send_review`) for targeted fixes.
 - **Markdown left/right split view (bidirectional vertical scroll sync) & interactive Mermaid diagrams**: Opening `.md` documents supports **side-by-side source and rendered preview with bidirectional vertical scroll sync**, built-in math formula typesetting, and an **interactive Mermaid diagram renderer**—diagrams support zoom in/out, one-click preview/source toggle, a bottom horizontal scrollbar, and click-and-drag panning.
   > **Pro tip**: The exact same interactive Mermaid diagram viewer is built into **ACP chats and structured CLI `Peek` views**—press **`Ctrl+Shift+M`** on any reply containing flowcharts or sequence diagrams to toggle interactive diagram preview in-place!
@@ -152,12 +152,13 @@ Click **Tasks** in the top-right corner (backed by the built-in `cron` Mod and `
 - **`#1` unique short IDs & dual-plane ACP / CLI execution**:
   - Every task gets a concise unique short ID (`#1`, `#2`, ...) and can target either a headless ACP agent (`--kind acp`, unattended auto-approval by default or policy-governed) or an interactive CLI (`--kind cli`), with options to reuse a warm session (`--reuse-session`), carry forward the previous run's output (`--continuity`), or chain upstream task outputs (`--context-from`);
   - Unless session retention is enabled, ephemeral idle target sessions spawned per run are **automatically closed and cleaned up** during archive pruning so zombie sessions never pile up in your sidebar.
-- **Full Markdown report archiving & run-history Trash**: Every execution record and full Markdown report is archived automatically, and historical runs can be moved to **Trash**, restored anytime, or permanently purged.
+- **Full Markdown report archiving, automatic IM notifications & run-history Trash**: Configure `--notify-im <account>` (with `--notify-im-peer` and `--notify-im-on <always|failure|off>`) to push post-run results automatically via Feishu or other IM bots (Cron jobs on WSL2 and remote SSH servers route notifications directly up `CoreMux` `$/im_uplink` to your host IM daemon). Every execution record and full Markdown report is archived automatically, and historical runs can be moved to **Trash**, restored anytime, or permanently purged.
 
 ```bash
-# Create a scheduled task that runs a headless ACP audit at 9:30 AM on weekdays
+# Create a scheduled task that runs a headless ACP audit at 9:30 AM on weekdays and notifies Feishu
 h2 cron create "weekdays 9:30" "Check yesterday's commits for concurrency regressions and output a briefing" \
-  --name daily-audit --kind acp --agent claude --cwd /path/to/repo
+  --name daily-audit --kind acp --agent claude --cwd /path/to/repo \
+  --notify-im feishu --notify-im-on always
 
 # List tasks and scheduler status, or trigger #1 immediately by short ID
 h2 cron ls

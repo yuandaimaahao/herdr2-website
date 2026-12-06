@@ -3,7 +3,7 @@ title: "跨 Provider 上下文接力与统一会话血统"
 description: "Context Handoff、Worktree Fork 与会话血统（Session Lineage）的架构设计与实现细节。"
 ---
 :::note
-**历史架构设计归档（已落地于 `v2.0.x`）**：本文档是跨 Provider 上下文流转（Handoff / Fork / Side Chat / Send Context / Merge Back）与会话血统机制的原始架构设计说明，相关能力已在 `v2.0.x` 中完整实现并持续演进（注：早期设计稿中提及的 `@google/gemini-cli` / `Gemini` CLI 预设已于 `v2.0.24` 移除）。最新功能与命令用法请参阅 [用户手册第 04 篇](./user-guide/04-handoff-checkpoints-and-ai.md)。
+**历史架构设计归档（已落地于 `v2.0.x`）**：本文档是跨 Provider 上下文流转（Handoff / Fork / Side Chat / Send Context / Merge Back）与会话血统机制的原始架构设计说明，相关能力已在 `v2.0.x` 中完整实现并持续演进（注：早期设计稿中提及的 `@google/gemini-cli` / `Gemini` CLI 预设已于 `v2.0.24` 移除）。最新功能与命令用法请参阅 [用户手册第 04 篇](/guide/04-handoff-checkpoints-and-ai/)。
 :::
 
 ## 1. 目标与总体架构

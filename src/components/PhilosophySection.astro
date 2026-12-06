@@ -3,14 +3,14 @@ const pillars = [
   {
     badge: 'HARNESS OF HARNESSES · ADE',
     title: '面向多 Agent 时代的新一代 ADE',
-    desc: 'Claude Code、Codex、Antigravity、Grok、OpenCode、ZCode、TRAE 本身各是一套 Agent Harness；Herdr2 是凌驾其上的「Harness of Harnesses」，将 14 种异构编程智能体与真终端统一收编到同一个 ADE 中，既能通过 /pair 开展 1v1 主从结对，也能跨模型 Handoff / Fork 协同作战。',
-    tags: ['14 种内置 Harness', '/pair 1v1 主从结对', '托管适配器 h2 adapter'],
+    desc: 'Claude Code、Codex、Antigravity、Cursor、Grok、OpenCode、ZCode、TRAE 本身各是一套 Agent Harness；Herdr2 是凌驾其上的「Harness of Harnesses」，将 15 种异构编程智能体与真终端统一收编到同一个 ADE 中，既能通过 /pair 开展 1v1 主从结对（无头 ACP 或后台 CLI 副手），也能跨模型 Handoff / Fork 协同作战。',
+    tags: ['15 种内置 Harness', '/pair ACP & CLI 双模副手', '托管适配器 h2 adapter'],
   },
   {
-    badge: 'ALWAYS-ON DAEMON & IM',
-    title: '后台常驻 + 定时调度 + 飞书远程操控',
-    desc: '桌面客户端与核心运行时彻底解耦，真终端（t*）、无头 ACP 智能体（a*）与 Cron 定时任务全部持久化托管在 h2 守护进程中。关窗不断流、SSH 断线续跑，更可通过原生飞书机器人长连接（h2 im）在手机上审批权限卡片、回答提问或用 @a1 / /send / /new 远程指挥。',
-    tags: ['关窗不断流', '飞书 Card 2.0 远程桥接', 'h2 cron 定时任务'],
+    badge: 'COREMUX & STANDALONE IM DAEMON',
+    title: '平级多线直连 + 独立常驻飞书网关',
+    desc: '通过共享 CoreMux 直连引擎同时对等连接本机、WSL2 与远程 SSH 执行核（零路径转换 Channel-FS）；独立常驻 h2 im daemon 与在途轮次账本（im.inflight.json）让飞书机器人跨越 Core 重启不断连、不丢回复，并支持 $/im_uplink 反向直通通知。',
+    tags: ['CoreMux 平级直连', 'h2 im daemon 独立常驻', '内存感知 LRU 空闲驻留'],
   },
   {
     badge: 'DROVE ORCHESTRATION',
@@ -21,8 +21,8 @@ const pillars = [
   {
     badge: 'BUILT-IN CORE AI',
     title: '自带全局轻量 Core AI 控制面',
-    desc: '不仅调度外部 Coding Agent，Herdr2 自身内置全局共享的轻量 Core AI（兼容 DeepSeek / OpenAI / Claude / Ollama），贯穿高频交互：Ctrl+Alt+P 原地润色输入、Ctrl+Alt+G 上下文提示词幽灵补全与 CLI 预测弹窗、AI 状态仲裁、Git 提交生成与自然语言快照故障反查。',
-    tags: ['Ctrl+Alt+P 原地润色', 'Ctrl+Alt+G 幽灵预测', 'AI 仲裁 & 自然语言 Bisect'],
+    desc: '不仅调度外部 Coding Agent，Herdr2 自身内置全局共享的轻量 Core AI（兼容 DeepSeek / OpenAI / Claude / Ollama），贯穿高频交互：Ctrl+Alt+P 原地润色输入、Ctrl+Alt+G 三候选同屏提示词预测与多行折行幽灵补全、AI 状态仲裁、Git 提交生成与自然语言快照故障反查。',
+    tags: ['Ctrl+Alt+P 原地润色', 'ACP 三候选预测卡片', 'AI 仲裁 & 自然语言 Bisect'],
   },
 ];
 ---

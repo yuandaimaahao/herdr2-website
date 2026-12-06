@@ -2,7 +2,9 @@
 title: "Remote Machines Federation"
 description: "Run ACP agents, commands, and file edits across remote Linux/macOS/WSL machines over SSH."
 ---
-Run ACP agents, commands, and file edits on another machine from your local `h2` session.
+Run ACP agents, commands, and zero-path-translation file edits on another machine from your local `h2` session.
+
+Both the desktop app (`herdr-app`) and the standalone IM gateway (`h2 im daemon`) read the shared endpoint registry `~/.config/herdr2/endpoints.json` (`%APPDATA%\herdr2\endpoints.json` on Windows, automatically migrated from legacy `machines.json`) and dial direct peer-to-peer `h2 connect` pipes via **`CoreMux`** across `local`, WSL2, and remote SSH servers, enabling native `fs.*` live folder watching and streaming byte transfers.
 On Linux with systemd, `h2` tries to enable lingering so remote agents survive logout. If denied with a finite stop delay, `h2 machine add` warns and `h2 machine ls` marks `! stops at logout`.
 
 The API reports `keeps_running_after_logout` and `logout_linger_user` in `hello`, `server.status`, and machine results.
@@ -74,5 +76,5 @@ h2 put box/rev ./report.txt
 - Run `h2 machine ls` to inspect line states (`connected`, `needs_login`, `needs_update`, `unreachable`).
 - After SSH credentials expire, run `h2 machine login box`.
 - Copy your local `h2` binary to an outdated remote with `h2 machine update box` (which also runs `h2 skill sync --on box` to refresh installed companion skills).
-- Running `h2 update` locally upgrades configured SSH remote hosts in parallel and refreshes already-installed companion skills locally and remotely.
+- Running `h2 update` locally iterates connected endpoints in `endpoints.json`, upgrades each node in parallel using its own `(os, arch)` release asset without interrupting `h2 im daemon`, and refreshes already-installed companion skills locally and remotely.
 - Remove a machine entry locally without stopping remote agents via `h2 machine rm box`.

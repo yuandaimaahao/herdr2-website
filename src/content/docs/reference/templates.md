@@ -43,7 +43,7 @@ h2 send review "请复核错误处理分支。"
 
 | 字段 | 说明 |
 | --- | --- |
-| `agent` | 内置 14 种 ACP 预设（`claude`、`codex`、`agy`、`grok`、`opencode`、`copilot`、`kimi`、`qwen`、`pi`、`hermes`、`dsh`、`glm`、`zcode`、`trae`）或自定义命令字符串（未设置 `command` 时必填）。 |
+| `agent` | 内置 15 种 ACP 预设（`claude`、`codex`、`agy`、`cursor`、`grok`、`opencode`、`copilot`、`kimi`、`qwen`、`pi`、`hermes`、`dsh`、`glm`、`zcode`、`trae`）或自定义命令字符串（未设置 `command` 时必填）。 |
 | `command` | 省略 `agent` 时使用的替代 ACP 启动命令行。 |
 | `description` | 执行 `h2 templates` 时展示的简短说明。 |
 | `model` | 可选，创建会话后通过 ACP `session/set_config_option`（`model`）设置的模型。 |

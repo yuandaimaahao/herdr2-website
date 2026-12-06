@@ -25,8 +25,9 @@ Core 通过纯标准输入/输出管道（stdio pipes）直接派生无头 ACP �
 
 在 Windows 平台上，Core 使用命名管道（Named Pipes），其 ACL 仅允许当前用户账户与 `SYSTEM` 访问。
 
-对于 **原生 IM 机器人桥接（`h2 im`，如飞书官方长连接）**：
-- 采用客户端主动外连的官方 WebSocket 长连接通道，无需暴露任何公网入站端口或 Webhook；
+对于 **独立常驻 IM 网关守护进程（`h2 im daemon`，如飞书官方长连接）**：
+- 运行在独立的本地 `im-daemon.sock` 上，采用客户端主动外连的官方 WebSocket 长连接通道，无需暴露任何公网入站端口或 Webhook；
+- WSL2 与远程 SSH 执行核通过已建立的加密 `CoreMux` 管道经 `$/im_uplink` 反向回调宿主 `im-daemon`，无需在远端机器上重复落盘飞书应用密钥；
 - 内置严格的**发送方白名单门禁**（`h2 im allowlist add|rm|clear`），仅经授权的已认证用户 ID 可向绑定的智能体/终端下发指令或点击 Card 2.0 权限审批/提问卡片；
 - 应用密钥（`app_secret`、`bot_token`）单独存放在权限 `0600` 的 `<state>/secrets/im.json` 中，绝不明文混入普通配置文件，并在消息格式化与路径访问时自动拦截 `/.ssh`、`/.gnupg`、`/.aws`、`/.kube`、`/secrets`、`/.env` 等敏感路径。
 
@@ -52,9 +53,9 @@ SSH 负责远程登录认证、主机指纹校验与链路加密，Core 直接�
 | 项目 | 默认路径 |
 | --- | --- |
 | Unix 状态目录 | `~/.local/state/herdr2/<session>/` |
-| Unix 配置目录 | `~/.config/herdr2/`（含 `config.toml`、`ai.json`、`drove.json`、`pair.json`、`im.json`、`templates/`） |
+| Unix 配置目录 | `~/.config/herdr2/`（含 `config.toml`、`endpoints.json`、`ai.json`、`drove.json`、`pair.json`、`im.json`、`templates/`） |
 | Windows 状态目录 | `%LOCALAPPDATA%\herdr2\<session>\` |
-| Windows 配置目录 | `%APPDATA%\herdr2\`（含 `config.toml`、`ai.json`、`drove.json`、`pair.json`、`im.json`、`templates/`） |
+| Windows 配置目录 | `%APPDATA%\herdr2\`（含 `config.toml`、`endpoints.json`、`ai.json`、`drove.json`、`pair.json`、`im.json`、`templates/`） |
 | 托管 ACP 适配器目录 | `~/.local/share/herdr2/adapters/`（Windows 为 `%LOCALAPPDATA%\herdr2\adapters\`） |
 
 在各平台上均可通过 `XDG_STATE_HOME` 与 `XDG_CONFIG_HOME` 覆盖默认目录。
@@ -63,7 +64,7 @@ SSH 负责远程登录认证、主机指纹校验与链路加密，Core 直接�
 会话状态目录内包含：
 - 核心状态：`agents.json`、各智能体的 JSONL 对话转录（`transcripts/<address>.jsonl`）、`machines.json`、`peers.json`、`docs.json` 与 `core.log`；
 - 私密凭据目录：`secrets/`（`0700` 目录，保存 `0600` 权限的 Core AI 密钥与 `secrets/im.json` 等敏感凭据；命令行配置统一支持 `--file <tmp> --consume` 阅后即焚，避免密钥泄漏至进程 `argv`）；
-- 子系统运行态：`drove/`（`state.json`、`items/`、`secrets/`、`artifacts/`、`worktrees/`）、`pair/state.json`、`cron/`（`jobs.json`、`runs.json` 及归档 Markdown 输出）与 `im/state.json`。
+- 子系统运行态：`drove/`（`state.json`、`items/`、`secrets/`、`artifacts/`、`worktrees/`）、`pair/state.json`、`cron/`（`jobs.json`、`runs.json` 及归档 Markdown 输出）与 `im/`（`state.json`、`im.inflight.json` 在途流式轮次账本、`im-daemon.lock`）。
 
 由于转录记录与凭据文件包含敏感上下文，请务必将状态目录视为私密数据妥善保护。
 
@@ -71,7 +72,7 @@ SSH 负责远程登录认证、主机指纹校验与链路加密，Core 直接�
 
 ```sh
 h2 update
-h2 update --version 2.0.37
+h2 update --version 2.0.38
 ```
 
 官方安装脚本与在线更新流程均会依据发布清单校验压缩包的 SHA-256 摘要（可通过 `HERDR2_RELEASES_URL` 覆盖默认发布地址），并在升级完成后自动并行同步已连接的非临时远程 SSH 主机及本机已安装的配套 Skills（`h2 skill sync`）。

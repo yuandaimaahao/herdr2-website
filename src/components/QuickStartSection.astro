@@ -11,19 +11,19 @@ const guideChapters = [
   {
     num: '02',
     title: '工作区、终端与 5+1 面板',
-    desc: 'Files 行内批注与 Markdown 双向分屏、Changes Git Log 历史、Sessions 会话恢复与 Tasks 定时任务。',
+    desc: '原生 Channel-FS 跨端实时监听、Files 批注与 Markdown 双向分屏、Git Log 历史、Sessions 恢复与带飞书通知的 Tasks。',
     href: '/guide/02-workspaces-and-terminals/',
   },
   {
     num: '03',
     title: '无头 ACP、托管适配器与 /pair 结对',
-    desc: '14 种预设、h2 adapter 一键装更、/pair 1v1 主从结对、交互提问卡片（h2 answer）与四档审批。',
+    desc: '15 种预设、h2 adapter 一键装更、/pair 无头 ACP 与后台 CLI 双模副手、提问卡片（h2 answer）与四档审批。',
     href: '/guide/03-headless-acp-agents/',
   },
   {
     num: '04',
     title: '全局 Core AI、润色预测与接力快照',
-    desc: 'Ctrl+Alt+P 原地润色、Ctrl+Alt+G 幽灵补全与 CLI 预测弹窗、跨模型接力/分叉与隐藏 Git Ref 快照。',
+    desc: 'Ctrl+Alt+P 原地润色、Ctrl+Alt+G 三候选同屏预测卡片与多行折行幽灵补全、跨模型接力/分叉与隐藏 Git Ref 快照。',
     href: '/guide/04-handoff-checkpoints-and-ai/',
   },
   {
@@ -34,8 +34,8 @@ const guideChapters = [
   },
   {
     num: '06',
-    title: '飞书 IM 桥接、多机联邦与热定制',
-    desc: 'h2 im 飞书扫码建应用与远程操控、SSH 多机合一、Layouts/Mods 热重载与沙盒自动化 QA。',
+    title: 'CoreMux 直连、独立飞书网关与热定制',
+    desc: 'CoreMux 本机/WSL/SSH 平级直连、h2 im daemon 常驻飞书桥接、Layouts/Mods 热重载与 110 用例沙盒 QA。',
     href: '/guide/06-remote-customization-and-qa/',
   },
 ];
@@ -44,24 +44,24 @@ const codeTabs = [
   {
     id: 'skill',
     label: '1. 通过 herdr2-install Skill 安装',
-    code: `# 直接把下面这句话发给你的 AI 编程助手（Antigravity / Claude Code / Codex / Grok / OpenCode / ZCode / TRAE）：
+    code: `# 直接把下面这句话发给你的 AI 编程助手（Antigravity / Claude Code / Codex / Cursor / Grok / OpenCode / ZCode / TRAE）：
 请读取 https://raw.githubusercontent.com/yuandaimaahao/herdr2/main/skills/herdr2-install/SKILL.md
 并按 herdr2-install skill 步骤帮我安装 Herdr2（桌面端 + h2 核心 + 配套 Skills）。
 
 # 安装过程全自动，无需手动挑包或敲命令：
-# ✓ 自动识别 macOS / Linux / Windows / WSL 环境并安装 Herdr2 桌面端与 h2 核心
+# ✓ 自动识别 macOS / Linux / Windows / WSL 环境并安装 Herdr2 桌面端与 h2 核心（含 Windows Inno Setup 安装包支持）
 # ✓ 自动拉起常驻守护进程，并注入 herdr2、/pair、/drove、/drove-setup、/drove-add 全部 5 个配套 Skills（升级自动 h2 skill sync）`,
   },
   {
     id: 'pair',
     label: '2. 用 /pair 开启 1v1 主从双 Agent 结对',
-    code: `# 打开 Herdr2 → 启动主 Agent（如 Claude Code / Antigravity）负责架构规划与审查，绑定专属无头 ACP 副手（如 Codex）干重活：
+    code: `# 打开 Herdr2 → 启动主 Agent（如 Claude Code / Antigravity）负责架构规划与审查，绑定无头 ACP 或后台 CLI 副手（如 Codex）干重活：
 # 顶部工具栏一键切换 Pair Mode，或直接在对话里调用 /pair：
 
 /pair 绑定 codex 作为我的副手，把 src/auth/ 下的 JWT 刷新逻辑拆分为独立模块，跑通 cargo test --lib
 
-# ✓ 副手在 OS 沙盒中执行，每次派发前后自动拍摄隐藏 Git Ref 快照（不弄脏分支）
-# ✓ 守护进程独立执行 --verify 验收门禁，连续两轮未过自动熔断汇报，随时一键回滚`,
+# ✓ 支持无头 ACP（a*）与后台 CLI（t*，--cli）双模副手，活跃工作期间无硬性超时限制，派发前后自动拍摄隐藏 Git Ref 快照
+# ✓ 支持 --check 前置自检、--strict-files 范围守护与独立 --verify 门禁（1 轮自动修复重试 + 两轮熔断保护 + 一键回滚）`,
   },
   {
     id: 'drove',

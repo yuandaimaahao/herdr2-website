@@ -3,8 +3,8 @@ title: "Herdr2 使用指南与原版共存说明"
 description: "Herdr2 与原版 Herdr 零冲突共存策略、环境变量隔离、日常开发与故障排查手册。"
 ---
 **Herdr2** 是一套采用**“工作区真终端 + 后台无头 ACP 智能体”混合双平面架构**的 AI 编程工作台与多智能体编排底座，包含：
-- **`h2` / `herdr2`（Core 守护进程与 CLI，130 个 OpenRPC 方法）**：同时管理交互式人类工作区终端（`t1`, `t2`, ...）、后台无头 ACP 智能体（`a1`, `a2`, ...）、`/pair` 主从 1v1 副手、定时任务（`cron`）、飞书等原生 IM 机器人（`im`）、隐藏 Git Ref 快照、全局 Core AI 与 Drove DAG 编排引擎；
-- **`Herdr2`（`herdr2` / `herdr2-app` 桌面端，108 条窗口命令）**：基于 GPUI 与 `libghostty-vt` 的原生多 Space/Tab/分屏桌面客户端，内置 29 个可热重载 JS Mods、3 个 Frame 屏幕与右侧 5+1 研发面板。
+- **`h2` / `herdr2`（Core 守护进程与 CLI，136 个 OpenRPC 方法）**：同时管理交互式人类工作区终端（`t1`, `t2`, ...）、后台无头 ACP 智能体（`a1`, `a2`, ...）、`/pair` 主从 1v1 双模副手、定时任务（`cron`）、独立常驻飞书等原生 IM 网关（`h2 im daemon`）、原生 Channel-FS（`fs.*`）、隐藏 Git Ref 快照、全局 Core AI 与 Drove DAG 编排引擎；
+- **`Herdr2`（`herdr2` / `herdr2-app` 桌面端，108 条窗口命令）**：基于 GPUI、`libghostty-vt` 与 `CoreMux` 平级直连的原生多 Space/Tab/分屏桌面客户端，内置 29 个可热重载 JS Mods、3 个 Frame 屏幕与右侧 5+1 研发面板。
 
 ---
 
@@ -60,7 +60,7 @@ Herdr2 与原版 Herdr（`herdr-app` + `hc`）使用完全隔离的可执行文�
 - **左下角 `Agents` 状态面板（AI 优先仲裁与快捷控制）**：
   - **交互式 CLI Agent（`t*`）**：保留 `OSC 7501` 最高优先级；未发送 `7501` 时结合终端活动与 Core AI 优先精准仲裁 `blocked`（待确认，配合 `BlockedHold` 防闪烁）与 `done`（已完成）。
   - **ZCode CLI（`zcode`）**：首次从 Herdr2 启动时幂等注入 checkpoint hooks 至 `~/.zcode/cli/config.json`，每轮对话自动留存隐藏 Git Ref 快照并支持回滚后以 `zcode --resume` 续跑。
-  - **无头 ACP Agent（`a*` / `wsl/a*`）与 Pair 副手**：点击无头 ACP 行打开结构化对话浮层（ACP Peek），展示消息气泡、可折叠推理与工具卡片、交互式 Mermaid 图表（`Ctrl+Shift+M`）、红框权限审批卡、蓝框提问回答卡（`Asking "..."`），以及支持行内幽灵文本预测（`Ctrl+Alt+G` / `Tab`）与模型热切换的底部输入栏。
+  - **无头 ACP Agent（`a*` / `wsl/a*`）与 Pair 副手**：点击无头 ACP 行打开结构化对话浮层（ACP Peek），展示消息气泡、带一键复制按钮的全层级嵌套代码块、可折叠推理与工具卡片、交互式 Mermaid 图表（`Ctrl+Shift+M`）、红框权限审批卡、蓝框提问回答卡（`Asking "..."`），以及支持三候选同屏预测卡片、多行折行幽灵补全（`Ctrl+Alt+G` / `Tab`）与模型热切换的底部输入栏。
   - **手动校准状态**：点击任意 Agent 左侧状态圆点或右键菜单可手动锁定状态（`Idle` / `Working` / `Needs you` / `Done` / `Auto detect`）；当用户在该会话发起下一次实质操作时，会自动解锁恢复 `Auto detect`。
 
 ### 3.2 `herdr2` 窗口控制命令（共 108 条）
@@ -118,11 +118,12 @@ h2 events                # 实时订阅生命周期与结构化 transcript / sta
 
 ### 4.2 派生无头 ACP 智能体（`h2 run`）与托管适配器（`h2 adapter`）
 
-内置 **14 种 `--agent` 预设**（`BUILTIN_PRESETS`）：
+内置 **15 种 `--agent` 预设**（`BUILTIN_PRESETS`）：
 
 - `claude`（Claude Code）
 - `codex`（OpenAI Codex）
 - `agy` / `antigravity`（Antigravity，享受后台 `WarmPool` 热备冷启动加速）
+- `cursor` / `cursor-agent`（Cursor Agent）
 - `grok`（Grok CLI）
 - `opencode`（OpenCode）
 - `copilot`（GitHub Copilot CLI）
@@ -182,17 +183,20 @@ h2 config reviewer --id mode --value dangerously-skip-permissions
 
 ### 4.4 Pair Mode 主从 1v1 双 Agent 协同（`/pair` / `h2 pair`）
 
-在主 CLI（`claude`、`codex`、`antigravity`、`zcode`、`dsh-tui`）或无头 ACP 会话中绑定专属 ACP 副手（也可点击窗格顶栏 **`+ 副手`** 按钮配置预设、模型与 Fast 模式，实时查看副手 Token/USD 用量）：
+在主 CLI（`claude`、`codex`、`antigravity`、`zcode`、`dsh-tui`）或无头 ACP 会话中绑定专属无头 ACP 副手（`a*`）或后台 CLI 副手（`t*`，`--cli`），活跃工作期间无硬性执行超时：
 
 ```sh
-# 绑定副手（默认立即拉起并分配 a* 地址；加 --lazy 可延迟至首次 dispatch 启动）
+# 绑定无头 ACP 副手（默认）或后台 CLI 副手（--cli）
 h2 pair bind --agent codex --fast true
+h2 pair bind --agent claude --cli
 h2 pair status
 
-# 委派编码任务（自动捕获前后隐藏 Git Ref 快照，跑独立 --verify，连续 2 轮不达标自动熔断回主会话）
+# 委派编码任务（自动捕获前后隐藏 Git Ref 快照，支持 --check 自检、--strict-files 范围守护与独立 --verify）
 h2 pair dispatch "补齐限流器并发单测并修复边界溢出" \
   --files src/rate_limit.rs,tests/rate_limit_test.rs \
-  --verify "cargo test rate_limit"
+  --check "cargo check --tests" \
+  --verify "cargo test rate_limit" \
+  --strict-files
 
 # 审阅完整补丁、中途纠偏、外科手术式回滚或解除绑定（空闲 1800s 自动休眠）
 h2 pair diff
@@ -244,14 +248,16 @@ h2 cron run "#1"
 | `h2_cron` | 创建、查询、触发或管理定时与手动 Agent 任务 | `h2 cron` |
 | `h2_pair` | 管理主会话的 1v1 Pair 副手绑定、派单、Diff 审阅与回滚 | `h2 pair` |
 
-### 5.2 飞书 / Lark 等 IM 机器人远程桥接（`设置 → IM 机器人` / `h2 im`）
+### 5.2 独立常驻飞书 / Lark 等 IM 网关桥接（`设置 → IM 机器人` / `h2 im`）
 
-桌面端 **「设置 → IM 机器人」** 提供 **飞书 / Lark 扫码一键创建应用**（底层基于飞书官方 WS 长连接，零公网 IP / 零内网穿透），支持 Card 2.0 权限审批卡与问题卡片、流式回复、行内 `data:` 图片解码、首位发信人自动白名单，以及在手机上发送 `/sessions`、`/use <id>`、`@a1 <msg>`、`/send <id> <msg>`、`/new <prompt> [@workspace|/path] [#preset]`、`/diff`、`/stop` 远程操控（Core `h2 im` 同时支持 `feishu`、`wechat`、`qq`、`telegram`）：
+桌面端 **「设置 → IM 机器人」** 提供 **飞书 / Lark 扫码一键创建应用**，底层由独立常驻守护进程 **`h2 im daemon`** 通过 `CoreMux` 同时直连本机、WSL2 与远程 SSH 执行核（跨越 Core 重启不断连，通过 `im.inflight.json` 续接在途流式卡片，并通过 `$/im_uplink` 让远端/WSL 直接回调发送通知），支持固定 5 字段回复标头（含工作路径）、Card 2.0 权限审批卡与问题卡片、`/agents` 查看及恢复回收站会话、`/use <id>`、`@a1 <msg>`、`/send <id> <msg>`、`/new <prompt> [@workspace|/path] [#preset]`、`/diff`、`/stop` 远程操控：
 
 ```sh
 h2 im add feishu --name work-bot
 h2 im login work-bot       # 手机飞书扫码一键创建并连接机器人
 h2 im status
+h2 im send "构建完成"      # 主动推送消息至飞书会话（远端/WSL 经 $/im_uplink 直达）
+h2 im restart              # 独立平滑重启 IM 网关守护进程
 h2 im allowlist work-bot
 ```
 

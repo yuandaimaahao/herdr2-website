@@ -1,6 +1,6 @@
 ---
 title: "Drove 编排引擎架构说明"
-description: "Drove 原生多智能体 DAG 编排器在 herdr-core、herdr-app 与 drove-web 中的架构设计（v2.0.37）。"
+description: "Drove 原生多智能体 DAG 编排器在 herdr-core、herdr-app 与 drove-web 中的架构设计（v2.0.38）。"
 ---
 **Drove** 是内置于 `herdr2`（[`herdr-core/crates/herdr2/src/drove/`](https://github.com/yuandaimaahao/herdr2/tree/main/herdr-core/crates/herdr2/src/drove)）的原生多智能体 DAG 编排引擎，将单守护进程 Rust 执行内核、Herdr2 桌面端控制面（`herdr-app`）与只读宏观观测工作台（`drove-web/`）融为一体。
 

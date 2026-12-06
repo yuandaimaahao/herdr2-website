@@ -4,8 +4,8 @@ description: "Zero-conflict coexistence strategy with original Herdr, environmen
 ---
 
 **Herdr2** is an AI coding workbench and multi-agent orchestration foundation built on a **hybrid dual-plane architecture ("real workspace terminals + headless background ACP agents")**, consisting of:
-- **`h2` / `herdr2` (Core daemon & CLI, 130 OpenRPC methods)**: Simultaneously manages interactive human workspace terminals (`t1`, `t2`, ...), background headless ACP agents (`a1`, `a2`, ...), `/pair` 1-to-1 Master/Sub-Agent pairing, scheduled tasks (`cron`), native Feishu/Lark and multi-platform IM bots (`im`), hidden Git Ref checkpoints, Global Core AI, and the Drove DAG orchestration engine;
-- **`Herdr2` (`herdr2` / `herdr2-app` desktop client, 108 window commands)**: A native multi-Space, Tab, and Split-pane desktop client powered by GPUI and `libghostty-vt`, shipping with 29 hot-reloading JS Mods, 3 Frame screens, and the right-hand 5+1 R&D panel suite.
+- **`h2` / `herdr2` (Core daemon & CLI, 136 OpenRPC methods)**: Simultaneously manages interactive human workspace terminals (`t1`, `t2`, ...), background headless ACP agents (`a1`, `a2`, ...), `/pair` 1-to-1 dual-plane Master/Sub-Agent pairing, scheduled tasks (`cron`), standalone persistent Feishu/Lark and multi-platform IM bots (`h2 im daemon`), native Channel-FS (`fs.*`), hidden Git Ref checkpoints, Global Core AI, and the Drove DAG orchestration engine;
+- **`Herdr2` (`herdr2` / `herdr2-app` desktop client, 108 window commands)**: A native multi-Space, Tab, and Split-pane desktop client powered by GPUI, `libghostty-vt`, and `CoreMux` peer direct connect, shipping with 29 hot-reloading JS Mods, 3 Frame screens, and the right-hand 5+1 R&D panel suite.
 
 ---
 
@@ -61,7 +61,7 @@ Launch `herdr2` (or click **Herdr2** in the Windows Start Menu):
 - **Bottom-Left `Agents` Status Panel (AI-First Arbitration & Quick Controls)**:
   - **Interactive CLI Agents (`t*`)**: Retains `OSC 7501` at top priority; when `7501` is absent, combines terminal activity with Core AI-first semantic arbitration to distinguish `blocked` (stabilized by `BlockedHold` against flicker) from `done`.
   - **ZCode CLI (`zcode`)**: Idempotently injects checkpoint hooks into `~/.zcode/cli/config.json` on first launch from Herdr2 so every turn records a hidden Git Ref checkpoint and rollbacks resume cleanly via `zcode --resume`.
-  - **Headless ACP Agents (`a*` / `wsl/a*`) & Pair Sub-Agents**: Clicking a headless ACP row opens the structured conversation overlay (ACP Peek), rendering message bubbles, collapsible reasoning and tool cards, interactive Mermaid diagrams (`Ctrl+Shift+M`), red permission approval cards, blue interactive question cards (`Asking "..."`), and a bottom composer bar with inline ghost-text predictions (`Ctrl+Alt+G` / `Tab`) and live model switching.
+  - **Headless ACP Agents (`a*` / `wsl/a*`) & Pair Sub-Agents**: Clicking a headless ACP row opens the structured conversation overlay (ACP Peek), rendering message bubbles, Copy buttons on all top-level and nested code blocks, collapsible reasoning and tool cards, interactive Mermaid diagrams (`Ctrl+Shift+M`), red permission approval cards, blue interactive question cards (`Asking "..."`), and a bottom composer bar with the simultaneous 3-card prediction banner, multi-line wrapped ghost text (`Ctrl+Alt+G` / `Tab`), and live model switching.
   - **Manual Status Calibration**: Click the status dot on the left of any Agent row (or use its context menu) to lock a manual status (`Idle` / `Working` / `Needs you` / `Done` / `Auto detect`); as soon as you perform the next substantive action in that session, it automatically unlocks back to `Auto detect`.
 
 ### 3.2 `herdr2` Window Control Commands (108 Total)
@@ -119,11 +119,12 @@ h2 events                # Subscribe to real-time lifecycle and structured trans
 
 ### 4.2 Spawning Headless ACP Agents (`h2 run`) & Managed Adapters (`h2 adapter`)
 
-Ships with **14 built-in `--agent` presets** (`BUILTIN_PRESETS`):
+Ships with **15 built-in `--agent` presets** (`BUILTIN_PRESETS`):
 
 - `claude` (Claude Code)
 - `codex` (OpenAI Codex)
 - `agy` / `antigravity` (Antigravity, accelerated by background `WarmPool` cold-start pre-warming)
+- `cursor` / `cursor-agent` (Cursor Agent)
 - `grok` (Grok CLI)
 - `opencode` (OpenCode)
 - `copilot` (GitHub Copilot CLI)
@@ -183,17 +184,20 @@ h2 config reviewer --id mode --value dangerously-skip-permissions
 
 ### 4.4 Pair Mode 1-to-1 Master/Sub-Agent Collaboration (`/pair` / `h2 pair`)
 
-Bind a dedicated ACP sub-agent to a primary CLI (`claude`, `codex`, `antigravity`, `zcode`, `dsh-tui`) or headless ACP session (or click **`+ Sub-Agent`** in the pane header to configure preset, model, and Fast mode while tracking cumulative Token/USD usage live):
+Bind a dedicated headless ACP sub-agent (`a*`, default) or background PTY CLI sub-agent (`t*`, `--cli`) to a primary CLI (`claude`, `codex`, `antigravity`, `zcode`, `dsh-tui`) or headless ACP session, with no hard execution timeout while active:
 
 ```sh
-# Bind a sub-agent (spawns immediately and assigns an a* address by default; pass --lazy to defer until first dispatch)
+# Bind a headless ACP sub-agent (default) or background CLI sub-agent (--cli)
 h2 pair bind --agent codex --fast true
+h2 pair bind --agent claude --cli
 h2 pair status
 
-# Delegate coding tasks (auto-captures pre/post hidden Git Ref snapshots, runs independent --verify, and trips a 2-round circuit breaker back to the lead session on repeated failure)
+# Delegate coding tasks (auto-captures pre/post hidden Git Ref snapshots, runs --check, --strict-files, and independent --verify)
 h2 pair dispatch "Add concurrent rate-limiter unit tests and fix boundary overflow" \
   --files src/rate_limit.rs,tests/rate_limit_test.rs \
-  --verify "cargo test rate_limit"
+  --check "cargo check --tests" \
+  --verify "cargo test rate_limit" \
+  --strict-files
 
 # Review full diff, steer mid-turn, roll back surgically, or unbind (auto-hibernates after 1800s idle)
 h2 pair diff
@@ -245,14 +249,16 @@ By default (`inject_mcp = true`), `h2` automatically injects the standard **11-t
 | `h2_cron` | Create, query, trigger, or manage scheduled and manual Agent tasks | `h2 cron` |
 | `h2_pair` | Manage 1-to-1 Pair sub-agent binding, dispatch, diff review, and rollback | `h2 pair` |
 
-### 5.2 Feishu / Lark & IM Bot Remote Bridging (`Settings → IM Bots` / `h2 im`)
+### 5.2 Standalone Feishu / Lark & IM Bot Gateway (`Settings → IM Bots` / `h2 im`)
 
-Desktop **Settings → IM Bots** offers **one-step Feishu / Lark QR-code app creation** (powered under the hood by Feishu's official WebSocket long connection—zero public IP or reverse tunnel required), supporting Card 2.0 permission approval and question cards, streaming replies, inline `data:` image decoding, automatic allowlisting of the first DM sender, and mobile commands `/sessions`, `/use <id>`, `@a1 <msg>`, `/send <id> <msg>`, `/new <prompt> [@workspace|/path] [#preset]`, `/diff`, and `/stop` (Core `h2 im` supports `feishu`, `wechat`, `qq`, and `telegram`):
+Desktop **Settings → IM Bots** offers **one-step Feishu / Lark QR-code app creation**, powered by the standalone persistent **`h2 im daemon`** connected across local, WSL2, and SSH cores via `CoreMux` (surviving core restarts without dropping WebSocket connections, reconciling in-flight streaming cards from `im.inflight.json`, and routing WSL/SSH `im.*` calls over `$/im_uplink`). Supports a fixed 5-field reply header (with working path), Card 2.0 approval and question cards, `/agents` with Recycle Bin restore, `/use <id>`, `@a1 <msg>`, `/send <id> <msg>`, `/new <prompt> [@workspace|/path] [#preset]`, `/diff`, and `/stop`:
 
 ```sh
 h2 im add feishu --name work-bot
 h2 im login work-bot       # Scan with Feishu on your phone to create & connect the bot in one step
 h2 im status
+h2 im send "Build passed!" # Proactively push a message (routes over $/im_uplink from WSL/SSH)
+h2 im restart              # Restart the standalone IM gateway daemon cleanly
 h2 im allowlist work-bot
 ```
 

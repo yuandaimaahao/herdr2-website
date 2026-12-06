@@ -56,6 +56,7 @@ It automatically detects your OS and CPU architecture, fetches the matching inst
   ```powershell
   irm https://github.com/yuandaimaahao/herdr2/releases/download/ota-latest/app-install.ps1 | iex
   ```
+- **Standalone GUI / silent installer (Inno Setup)**: You can also download `Herdr2-Setup-<version>-windows-x86_64.exe` from [GitHub Releases](https://github.com/yuandaimaahao/herdr2/releases/latest) for interactive wizard setup (or pass `/VERYSILENT /NORESTART` for unattended deployment).
 
 ### 1.3 Verify Installation & Inject the 5 Companion Skills
 
@@ -79,7 +80,7 @@ h2 skill status
 ```
 
 :::note
-**Future upgrades require no reinstall and automatically sync installed Skills**: Whenever a new release is available, click the **Update** button in the top-right corner of the desktop window (or run `h2 update`) to upgrade your local machine and connected SSH remote hosts in parallel with one click (you can also pick a specific agent to run **AI Update**)—all without interrupting running terminals or agents. Every upgrade automatically runs `h2 skill sync` afterward to keep installed companion Skills up to date.
+**Future upgrades require no reinstall and support cross-arch multi-endpoint parallel upgrades + Skill sync**: Whenever a new release ships, click the **Update** button in the top-right corner of the desktop window (or run `h2 update`) to iterate connected local, WSL2, and SSH endpoints in `endpoints.json` and upgrade each node in parallel using its own `(os, arch)` release asset (or choose **AI Update**)—all without interrupting running terminals, agents, or the standalone `h2 im daemon` Feishu bot. Every upgrade automatically runs `h2 skill sync` afterward to keep installed companion Skills up to date.
 :::
 
 ---
@@ -94,8 +95,8 @@ Herdr2 splits the system into two decoupled planes:
 
 Immediate benefits:
 1. **Never drop a session**: Accidentally closing the window, upgrading Herdr2 Desktop, or closing your laptop and dropping SSH won't stop local or remote terminals and agents running inside `h2`.
-2. **One screen, multiple machines**: Your local machine, WSL, Linux build servers, and macOS hosts connect into the same desktop window, letting you switch across hosts as effortlessly as switching local folders.
-3. **CLI and GUI from one source of truth**: Every click in the desktop UI maps to a standard command (`herdr2 do <command>`, 108 commands total) or an underlying `h2` RPC (130 methods total)—equally friendly to mouse users and automation scripts.
+2. **One screen, peer-to-peer multi-endpoint direct connect**: Via shared `CoreMux`, your local machine, WSL2, Linux build servers, and macOS hosts connect as first-class peer execution cores—delivering live file watching, diffs, and session switching with zero cross-OS path translation.
+3. **CLI and GUI from one source of truth**: Every click in the desktop UI maps to a standard command (`herdr2 do <command>`, 108 commands total) or an underlying `h2` RPC (136 methods total)—equally friendly to mouse users and automation scripts.
 
 ---
 
@@ -212,8 +213,8 @@ Here is the real view in the same `order-service` Space after **Claude ACP (`a1`
 ![Running a headless Claude ACP agent in the same Space and viewing structured conversation output](/images/docs/01-acp-agent-chat.png)
 
 Compared to native CLI mode, ACP mode gives you:
-- **Clean structured conversation view**: Zero terminal escape noise, crisp Markdown lists, code blocks, and interactive Mermaid diagrams (`Ctrl+Shift+M`), a **Fork from here** button under every turn, and live context-window usage at the top (e.g., `Context 9%`).
-- **Live parameter switching & inline ghost-text prediction**: Click the selectors below the input box to switch **Model**, **Reasoning Effort**, and **Permission Mode** on the fly; press `Ctrl+Alt+G` for inline ghost-text predictions accepted with `Tab`, drag-and-drop images/files, and click **Polish**.
+- **Clean structured conversation view**: Zero terminal escape noise, crisp Markdown lists, **Copy buttons on all top-level and nested code blocks**, and interactive Mermaid diagrams (`Ctrl+Shift+M`), a **Fork from here** button under every turn, and live context-window usage at the top (e.g., `Context 9%`).
+- **Live parameter switching, 3-card prediction banner & wrapped ghost text**: Click the selectors below the input box to switch **Model**, **Reasoning Effort**, and **Permission Mode** on the fly; press `Ctrl+Alt+G` to display **all 3 predicted prompts simultaneously as clickable cards** alongside **multi-line wrapped inline ghost text** (`Tab` to accept), drag-and-drop images/files, and click **Polish**.
 - **Unified monitoring across CLI and ACP**: In the left Agents rail, native terminal `t3 (CLI)` and headless session `a1 (ACP)` appear side by side with identical status badges, timers, and one-click switching.
 
 :::tip

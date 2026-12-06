@@ -3,14 +3,14 @@ import { withBase } from '../lib/i18nNav';
 
 const pillars = [
   {
-    tag: '01 · 架构隔离与结对',
-    title: '双注册表解耦与 Pair 主从绑定',
-    desc: '人类工作区 PTY（t*）与无头 ACP 智能体（a*）生命周期严格解耦，零 TERM* 污染，并原生支持 /pair 1v1 主从会话嵌套与无感 <h2-pair> 协议注入。',
+    tag: '01 · 架构隔离与双模结对',
+    title: '双注册表解耦、LRU 保活与 Pair 双模绑定',
+    desc: '人类工作区 PTY（t*）与无头 ACP 智能体（a*）生命周期解耦，支持内存感知渐进式 LRU 空闲休眠（内存充足常驻不释放），以及 /pair 1v1 无头 ACP / 后台 CLI 双模副手嵌套协同。',
   },
   {
-    tag: '02 · 高速通信与远程桥接',
-    title: '9 字节多路复用与飞书 WS 长连接',
-    desc: '本地单连接复用 JSON-RPC 控制面与 256 KiB 信用流控事件流；外接飞书官方 WS 长连接（h2 im），零公网端口实现手机端 Card 2.0 审批与操控。',
+    tag: '02 · 多线直连与独立 IM 守护',
+    title: 'CoreMux 平级直连与 h2 im daemon',
+    desc: '基于 9 字节多路复用帧协议与共享 endpoints.json，CoreMux 对等直连本机、WSL2 与远程 SSH 执行核（含原生 Channel-FS）；独立 h2 im daemon 网关通过 $/im_uplink 与在途账本实现重启不断连、不丢回复。',
   },
   {
     tag: '03 · 零污染版本',
@@ -28,9 +28,9 @@ const pillars = [
     desc: '独立二进制名（h2 / herdr2）、环境变量（H2_* / HERDR2_APP_HOME）与运行时套接字目录，与原版 hc 互不干扰。',
   },
   {
-    tag: '06 · 质量保障',
-    title: 'L0–L3 隔离沙盒自动化 QA',
-    desc: '内置零污染沙盒测试运行器与文档契约零漂移检查，确保每一次核心改动与 UI 更新都有真实截图与回归护航。',
+    tag: '06 · 质量保障与架构棘轮',
+    title: 'L0–L3 隔离沙盒 QA 与 arch_guard 守卫',
+    desc: '内置 110 条零污染沙盒自动化测试用例、136 个 OpenRPC / 108 条窗口命令契约零漂移校验，以及 arch_guard 架构棘轮基线守护。',
   },
 ];
 ---
@@ -41,8 +41,7 @@ const pillars = [
       <span class="h2-section-kicker">Architecture</span>
       <h2 class="h2-section-title">桌面窗口与核心运行时彻底解耦</h2>
       <p class="h2-section-desc">
-        客户端只是轻量 GPU 渲染与交互壳层，真正的终端持有者、ACP 会话与托管适配器、Pair 主从结对、Cron 定时任务、飞书 IM 桥接与 Drove 编排引擎全部由
-        Rust 编写的 <code>h2</code> 守护进程持久化驱动。
+        客户端只是轻量 GPU 渲染与交互壳层，通过共享 <code>CoreMux</code> 平级直连本机、WSL2 与远程 SSH 上的 <code>h2</code> 执行核；终端持有者、ACP 会话与托管适配器、Pair 主从结对、Cron 定时任务、独立常驻 <code>h2 im daemon</code> 飞书网关与 Drove 编排引擎全部由 Rust 持久化驱动。
       </p>
     </div>
 

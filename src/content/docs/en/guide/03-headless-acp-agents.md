@@ -1,8 +1,8 @@
 ---
 title: "03. Headless ACP Agents, Permission Control & Pair Sub-Agents"
-description: "14 built-in ACP presets, managed adapter installation & updates (h2 adapter), Pair Mode (/pair 1-to-1 Master/Sub-Agent collaboration), interactive question cards (h2 answer), serial Inbox, and 4-tier permission policies."
+description: "15 built-in ACP presets, managed adapter installation & updates (h2 adapter), Pair Mode (/pair 1-to-1 dual-plane ACP & CLI sub-agent collaboration), interactive question cards (h2 answer), serial Inbox, and 4-tier permission policies."
 ---
-> This chapter covers Herdr2's signature agent capabilities: mastering the 14 headless ACP agent presets and managed adapters, using the structured conversation view, driving the serial Inbox and live interruption (`--steer`), approving permissions and interactive question cards, running **`/pair` 1-to-1 Master/Sub-Agent collaboration**, and orchestrating parent-child agent trees via the 11-tool built-in MCP.
+> This chapter covers Herdr2's signature agent capabilities: mastering the 15 headless ACP agent presets and managed adapters, using the structured conversation view, driving the serial Inbox and live interruption (`--steer`), approving permissions and interactive question cards, running **`/pair` 1-to-1 dual-plane Master/Sub-Agent collaboration**, and orchestrating parent-child agent trees via the 11-tool built-in MCP.
 
 ---
 
@@ -11,17 +11,18 @@ description: "14 built-in ACP presets, managed adapter installation & updates (h
 Herdr2 introduces a **headless ACP (Agent Client Protocol v1) runtime**:
 - **Pure structured NDJSON transport**: `h2` exchanges structured JSON-RPC messages with agents directly over stdio (text blocks, tool-call cards, image/file attachments, configuration options, permission requests, and interactive question forms)—**allocating no PTY and injecting zero `TERM*` environment variables**, completely eliminating terminal escape-sequence pollution.
 - **Dedicated addresses & precise state machine**: Each headless agent receives its own address (`a1`, `a2`, ...) with a precise lifecycle state machine (`starting` → `working` / `blocked` / `idle` / `done` / `exited`). Under the hood, a **Warm Standby Pool (`warm_pool.rs`)** pre-warms slower-starting adapters (such as `agy`) so new chats open in seconds.
-- **14 built-in agent presets out of the box**:
+- **15 built-in agent presets out of the box**:
 
 | Preset | Tool / Ecosystem | Preset | Tool / Ecosystem |
 | --- | --- | --- | --- |
 | `claude` | Claude Code | `codex` | OpenAI Codex |
-| `agy` | Antigravity (alias `antigravity`) | `grok` | Grok CLI |
-| `opencode` | OpenCode | `copilot` | GitHub Copilot CLI |
-| `kimi` | Kimi CLI | `qwen` | Qwen Code |
-| `pi` | Pi Agent | `hermes` | Hermes |
-| `dsh` | DeepSeek Harness | `glm` | GLM Agent |
-| `zcode` | ZCode | `trae` | TRAE CLI |
+| `agy` | Antigravity (alias `antigravity`) | `cursor` | Cursor Agent (alias `cursor-agent`) |
+| `grok` | Grok CLI | `opencode` | OpenCode |
+| `copilot` | GitHub Copilot CLI | `kimi` | Kimi CLI |
+| `qwen` | Qwen Code | `pi` | Pi Agent |
+| `hermes` | Hermes | `dsh` | DeepSeek Harness |
+| `glm` | GLM Agent | `zcode` | ZCode |
+| `trae` | TRAE CLI | | |
 
 ### One-Stop CLI & Managed Adapter Hub in "Settings → Agents & ACP"
 
@@ -80,12 +81,12 @@ This screenshot highlights the 4 highest-frequency interaction areas of the ACP 
 1. **Top session toolbar**:
    - The left displays the `ACP` badge, agent address (e.g., `a1`), and working directory, with a live summary and Git branch change count right below.
    - The right provides **`+ Sub-Agent` (Pair)** alongside four context collaboration actions—**Side-chat** (ask a quick follow-up without polluting the main thread), **Fork** (clone an independent session from the current progress), **Handoff** (pass the baton across agents or models), and **Send Context**—plus a timer, trash, and close buttons.
-2. **Structured messages, tool cards & interactive Mermaid**:
-   - User prompts and agent responses are cleanly separated; tool executions (such as `>_ git status -s` above) render as collapsible cards, and file paths (such as `src/pricing.py`) are clickable links that open directly in the right-hand **Files** panel. Whenever a reply contains Mermaid diagrams, press **`Ctrl+Shift+M`** to toggle interactive zoom/pan preview.
+2. **Structured messages, nested code-block Copy, tool cards & interactive Mermaid**:
+   - User prompts and agent responses are cleanly separated; every fenced Markdown code block—including blocks nested inside lists, blockquotes, or alert banners—includes a one-click **Copy** button; tool executions (such as `>_ git status -s` above) render as collapsible cards, and file paths (such as `src/pricing.py`) are clickable links that open directly in the right-hand **Files** panel. Whenever a reply contains Mermaid diagrams, press **`Ctrl+Shift+M`** to toggle interactive zoom/pan preview.
    - Beneath every turn you get quick **Copy** and **Fork from this turn** buttons, letting you branch off from any historical turn at any time!
-3. **Rich bottom composer, inline prediction & live parameter bar**:
+3. **Rich bottom composer, 3-card prediction banner & live parameter bar**:
    - Without restarting the session, switch **Model**, **Reasoning Effort (`Low / Medium / High / Max`)**, **Fast mode**, and **Permission policy** directly from the bottom-left selectors.
-   - Inside the input box, press **`Ctrl+Alt+G`** for inline ghost-text prediction/completion (`Tab` to accept); on the bottom right, paste or attach **images and files** and click **Polish** (`Ctrl+Alt+P`).
+   - Inside the input box, press **`Ctrl+Alt+G`** to display **up to 3 predicted prompt cards simultaneously (`acp-predict-banner`)** alongside **multi-line wrapped inline ghost-text completion** (`Tab` to accept); on the bottom right, paste or attach **images and files** and click **Polish** (`Ctrl+Alt+P`).
 4. **Bottom-left "Agents" monitor rail**:
    - Synchronizes live status, elapsed time, and blocked alerts across all sessions; click any status dot to lock a manual status override (which automatically unlocks back to smart detection as soon as you send the next substantive action in that session).
 
@@ -169,35 +170,41 @@ h2 answer a2 --cancel
 
 In solo day-to-day engineering, many developers love using a frontier reasoning model (such as Claude Opus, Antigravity, or high-reasoning Codex) to discuss architecture and review code—yet forcing that same primary session to churn through boilerplate, multi-file mechanical refactors, unit tests, and compile-fix loops quickly bloats its context window and burns expensive quota.
 
-**Pair Mode (1-to-1 Master/Sub-Agent collaboration)** is built specifically for this: you keep **one single human conversation window**, while binding a dedicated headless ACP sub-agent (`a*`) behind your primary session to form a **"Lead Architect/Reviewer + Hands-On Coding Sub-Agent"** duo.
+**Pair Mode (1-to-1 Master/Sub-Agent collaboration)** is built specifically for this: you keep **one single human conversation window**, while binding a dedicated **headless ACP sub-agent (`a*`, default)** or **background PTY CLI sub-agent (`t*`, via `--cli` / `--kind cli`)** behind your primary session to form a **"Lead Architect/Reviewer + Hands-On Coding Sub-Agent"** duo.
 
 ### 6.1 How to Enable & Use a Pair Sub-Agent
 
-1. **One-click desktop bind**: In the top bar of any supported native CLI primary session (`claude`, `codex`, `antigravity`, `zcode`, `dsh-tui`) or headless ACP primary pane, click **`+ Sub-Agent`** to open `PairDialog`—pick the sub-agent's preset, model, reasoning effort, and **Fast mode toggle**. Once bound, the pane header tracks the sub-agent's cumulative **Tokens and estimated USD cost** live, and the sub-agent node nests cleanly beneath the primary session in the left `Agents` list.
-2. **Drive via `/pair` in chat**: After running `h2 skill install --all` to inject the `pair` skill, simply type `/pair` in your primary session (or ask your main agent to delegate via its sub-agent). Your main agent automatically steps into the "Architect + Reviewer" role and dispatches concrete coding and unit-test tasks through `h2 pair dispatch` / `h2_pair`.
+1. **One-click desktop bind**: In the top bar of any supported native CLI primary session (`claude`, `codex`, `antigravity`, `zcode`, `dsh-tui`) or headless ACP primary pane, click **`+ Sub-Agent`** to open `PairDialog`—pick the sub-agent plane (headless ACP or background CLI), preset, model, reasoning effort, and **Fast mode toggle**. Once bound, the pane header tracks elapsed time plus cumulative **Tokens and estimated USD cost** live, and the sub-agent node nests cleanly beneath the primary session in the left `Agents` list.
+2. **Drive via `/pair` in chat**: After running `h2 skill install --all` to inject the `pair` skill, simply type `/pair` in your primary session (or ask your main agent to delegate via its sub-agent). Your main agent automatically steps into the "Architect + Reviewer" role and dispatches complete, verifiable coding and unit-test slices through `h2 pair dispatch` / `h2_pair`.
 
-### 6.2 Five Engineering Mechanisms Behind Pair Mode
+### 6.2 Six Engineering Mechanisms Behind Pair Mode
 
-- **Instant warm start & automatic idle hibernation**: Binding spawns the sub-agent immediately and assigns an `a*` address (reusing the `WarmPool` whenever available; pass `--lazy` to defer startup until the first dispatch), while automatically injecting invisible per-turn `<h2-pair>` status and invocation protocol hints into the primary session. After **`1800s` (30 minutes)** of inactivity, the sub-agent automatically hibernates to free memory and wakes transparently on the next `dispatch`; closing the main session automatically tears down its bound sub-agent.
-- **Automatic hidden Git Ref snapshots before & after every dispatch**: Every `dispatch` captures zero-pollution hidden snapshots before and after execution, returning the changed-file list, diff summary, and sub-agent report back to the main agent.
-- **Independent `--verify` acceptance gate**: Pass an independent verification command on `dispatch` (e.g., `--verify "cargo test rate_limit"`). The daemon runs it automatically as soon as the sub-agent finishes; if verification fails, the result is marked `verify_failed` and returned with the failure output to the main agent.
+- **Dual-plane ACP (`a*`) & background CLI (`t*`) sub-agents with warm start & idle hibernation**: Supports both terminal-free headless ACP sub-agents (`a*`, reusing `WarmPool` whenever available) and background PTY CLI sub-agents (`t*`, via `--cli` / `--arg`), while automatically injecting invisible per-turn `<h2-pair>` status and protocol hints into the primary session. After **`1800s` (30 minutes)** of inactivity, the sub-agent hibernates to free memory and wakes transparently on the next `dispatch`; closing the main session automatically tears down its bound sub-agent.
+- **No hard wall-clock execution timeout**: As long as the paired sub-agent is actively working (streaming tokens/thoughts, invoking tools, printing build output, or running child test processes), Herdr2 waits until completion without prematurely killing long builds or test suites.
+- **Automatic hidden Git Ref snapshots & `--strict-files` scope guardrails**: Every `dispatch` captures zero-pollution hidden snapshots before and after execution; passing `--strict-files` automatically reverts any files modified outside `--files` back to the pre-dispatch checkpoint before verification.
+- **Pre-verify `--check` + independent `--verify` gate with 1-round `--auto-fix` retry**: Provide a fast syntax/type check command (`--check "cargo check --tests"`) alongside an independent `--verify` command run by the daemon after the sub-agent finishes; if `--verify` fails, Herdr2 automatically runs **1 auto-fix retry round (`--auto-fix true` by default)** before marking `verify_failed` and returning failure diagnostics to the main agent.
 - **2-round rework Circuit Breaker**: If the same subtask fails verification across **2 consecutive delegated rounds**, Pair Mode automatically trips the circuit breaker and escalates back to the main agent to fix directly (or roll back and re-slice the plan)—preventing endless back-and-forth loops.
 - **Surgical `rollback`**: Unhappy with the sub-agent's latest round of edits? A single `h2 pair rollback` restores the exact workspace snapshot captured right before that `dispatch`.
 
 ### 6.3 Common `h2 pair` CLI Reference
 
 ```bash
-# Bind a headless Codex sub-agent (with Fast mode enabled) to the current primary session
+# Bind a headless Codex ACP sub-agent (with Fast mode enabled) to the current primary session
 h2 pair bind --agent codex --fast true
+
+# Or bind a background PTY CLI sub-agent (t*)
+h2 pair bind --agent claude --cli
 
 # Check current pairing status, cumulative usage, and recent dispatch history
 h2 pair status
 
-# Delegate a concrete coding & unit-test task with an independent verification gate
+# Delegate a concrete coding & unit-test task with pre-check, strict file scope, and independent verification
 h2 pair dispatch "Implement token-bucket rate-limiting middleware and add boundary unit tests" \
   --files src/rate_limit.rs,tests/rate_limit_test.rs \
   --acceptance "All rate-limit unit tests pass without breaking existing middleware signatures" \
-  --verify "cargo test rate_limit"
+  --check "cargo check --tests" \
+  --verify "cargo test rate_limit" \
+  --strict-files
 
 # Inspect the full diff from the latest dispatch, steer mid-turn, or roll back to the pre-dispatch snapshot
 h2 pair diff

@@ -1,18 +1,20 @@
 ---
 title: "06. Remote Hosts, Feishu IM Bots, Deep Customization & Automated QA"
-description: "Native Feishu / Lark IM bot bridging (h2 im QR-code setup & mobile control), SSH multi-machine federation & parallel upgrades, three built-in layouts with 29 hot-reloading Mods, and the isolated sandbox automated QA framework."
+description: "CoreMux Local/WSL/SSH peer-to-peer direct connect & native Channel-FS, standalone Feishu / Lark IM gateway daemon (h2 im daemon), three built-in layouts with 29 hot-reloading Mods, and the 110-case isolated sandbox QA framework."
 ---
-> This chapter is for power users bringing Herdr2 into heavy production workflows: how to federate remote servers and WSL into a single desktop window over SSH with one-click parallel upgrades, how to scan a QR code to connect a **Feishu / Lark bot** for mobile control on the go, how to hot-customize themes, layouts, and Mod panels, and how to run zero-pollution automated regression checks with the built-in sandboxed QA framework.
+> This chapter is for power users bringing Herdr2 into heavy production workflows: how **CoreMux peer-to-peer direct connections and native Channel-FS** unify local, WSL2, and remote SSH servers inside a single desktop window with cross-arch parallel upgrades, how the **standalone persistent Feishu / Lark IM gateway daemon (`h2 im daemon`)** keeps mobile control online across core restarts, how to hot-customize themes, layouts, and Mod panels, and how to run zero-pollution automated regression checks with the built-in sandboxed QA framework.
 
 ---
 
-## 1. Multiple Machines, One Unified Window (SSH Remote Hosts & Unified Upgrades)
+## 1. Multi-Endpoint Peer-to-Peer Direct Connect (`CoreMux` + `endpoints.json` + Native Channel-FS)
 
-If you write frontend code on your laptop, run heavy builds on a Linux build server, or run containers inside WSL, the traditional workflow forces you to juggle fragile SSH windows that drop whenever your connection blips.
+If you write frontend code on a Windows/macOS laptop, run containers inside WSL2, and run heavy builds on a remote Linux server, traditional hub-and-spoke relays suffer from trimmed mirror metadata, missing remote file-tree watching, and cross-arch upgrade mismatches.
 
-Herdr2 lets you attach any SSH-accessible host directly into your local desktop window:
-- Each remote host runs its own independent `h2` daemon—**even if your laptop sleeps, loses Wi-Fi, or restarts the desktop app, remote terminals and ACP agents keep running uninterrupted on the server**.
-- Upon reconnecting, workspaces, split panes, scrollback history, and running agent states automatically resynchronize.
+Herdr2 adopts a VS Code `Remote-SSH / Remote-WSL` style **`CoreMux` peer-to-peer direct-connect architecture**:
+- **Shared Endpoint Registry (`endpoints.json`)**: Stored at `~/.config/herdr2/endpoints.json` (`%APPDATA%\herdr2\endpoints.json` on Windows, automatically migrated losslessly from legacy `machines.json` on first start), shared across `herdr-app`, `h2` CLI, and `h2 im daemon` for `local`, `wsl`, and `ssh` lines.
+- **Single-hop direct pipes, zero mirror loss**: `CoreMux` maintains an independent framed `h2 connect` pipe to every enabled endpoint (15s heartbeat, exponential backoff reconnect, isolated 2.5s list fan-out timeouts), receiving first-party `agent_type`, `model`, `effort`, and `cwd` metadata directly from each core; an offline remote server never blocks local or WSL UI responsiveness.
+- **Native Channel-FS (zero cross-OS path translation)**: Backed by per-core `fs.stat`, `fs.list`, `fs.read_bytes`, `fs.write_bytes`, and `fs.watch_next` RPCs, paths stay in the target OS's native format (`/home/...` on Linux, `D:\...` on Windows)—giving **WSL2 and remote SSH workspaces millisecond-level live file-tree/diff auto-refresh and streaming image previews identical to local folders**.
+- **Sleep / close window without dropping runs**: Each remote and WSL endpoint runs its own persistent `h2` daemon; upon reconnecting, workspaces, split panes, scrollback history, and running agent states resynchronize automatically.
 
 Press `Ctrl+,` and navigate to **Settings → Machines** (or click `+ Add Machine` at the bottom of the left sidebar):
 
@@ -40,27 +42,27 @@ h2 attach buildbox/t1
 Tabs and workspaces created on remote hosts are automatically grouped by machine in the left sidebar. Better yet, when you press `Ctrl+V` to paste a local screenshot inside a remote workspace, Herdr2 automatically syncs the image to a temporary file on the remote host and pastes its remote path straight into the terminal!
 :::
 
-### 1.2 One-Click Parallel Local + SSH Upgrades & Automatic Skill Sync
+### 1.2 Cross-Arch Multi-Endpoint Parallel Upgrades & Automatic Skill Sync
 
 When a new release ships, you don't have to SSH into each machine and upgrade manually:
-- **Top-right one-click parallel upgrade**: Clicking the **Update** button in the top-right corner of the desktop window upgrades the `h2` daemon and desktop client across your local machine and all connected SSH remote hosts **in parallel in one click** (with zero interruption to running background terminals and agents). On restricted networks or custom environments, you can also pick **AI Update** (choosing your preferred agent, model, and thinking effort to complete and troubleshoot the upgrade automatically).
+- **Per-endpoint `(os, arch)` parallel upgrades**: Clicking the **Update** button in the top-right corner of the desktop window (or running `h2 update`) iterates connected local, WSL2, and SSH endpoints in `endpoints.json`, pulling each node's matching `(os, arch)` release asset (e.g., Windows `x86_64`, WSL/SSH `linux-x86_64` or `linux-aarch64`) **in parallel in one click** (with zero interruption to running background terminals, agents, or the standalone `h2 im daemon`). On restricted networks, you can also pick **AI Update** to troubleshoot automatically.
 - **Automatic Skill synchronization**: Whether you update via desktop OTA or run `h2 update` (or `h2 machine update <name>`) from the CLI, Herdr2 automatically invokes `h2 skill sync` afterward so companion Skills injected across all local coding assistants stay synchronized with the latest release.
 
 ---
 
-## 2. Feishu / Lark Bot Remote Bridging (Settings → IM Bots / `h2 im`)
+## 2. Standalone Persistent Feishu / Lark IM Gateway Daemon (Settings → IM Bots / `h2 im`)
 
 Stepped away for a meeting, commuting, or out grabbing lunch when an agent on your dev workstation pauses on a permission prompt, asks a clarifying question, or finishes a run and awaits your next task?
 
-Open **`Settings → IM Bots`**—Herdr2 includes zero-friction native **Feishu / Lark bot bridging**:
+Open **`Settings → IM Bots`**—Herdr2 runs native **Feishu / Lark bot bridging** inside a **standalone persistent gateway daemon (`h2 im daemon`)**:
 
-### 2.1 Why Zero Setup Friction?
+### 2.1 Zero Friction & Zero Dropped Replies
 - **📱 Scan QR Code to Create the App in One Step**: Click **📱 Scan QR to Create App** in Settings (or run `h2 im login <id>`), scan with Feishu on your phone, and Herdr2 automatically creates the bot app and binds credentials—no manual webhook URLs or callback plumbing required.
-- **Official WebSocket Long Connection—No Public IP or Tunnel Needed**: Connects outbound over Feishu's official WebSocket long-connection channel, so corporate intranet workstations, home NAS boxes, and laptops communicate bidirectionally without opening any public ports, domains, or reverse tunnels.
-- **Card 2.0 Interactive Approval & Question Cards**:
-  - When a background agent blocks on a tool permission check, Feishu receives an interactive approval card—tap once on your phone to approve or deny;
-  - When an ACP session raises an interactive question (`elicitation.form`), your phone receives an interactive question card directly;
-  - Supports real-time streaming message updates, automatic decoding and upload of inline `data:` images in agent replies, and **automatic allowlisting of the first DM sender** (manage additional senders anytime in Settings or via `h2 im allowlist`).
+- **Standalone `h2 im daemon` + Persisted In-Flight Ledger (`im.inflight.json`)**: The IM gateway runs in its own resident `im-daemon.sock` process connected to local, WSL2, and SSH cores via `CoreMux`—**restarting or updating any `h2` core (`h2 server restart` / `h2 update`) never drops Feishu WebSocket connections or in-flight streaming cards**; even across an explicit `h2 im restart`, unfinished streaming turns are reconciled automatically from `im.inflight.json`.
+- **`$/im_uplink` Direct Reverse-RPC Uplink**: WSL2 and remote SSH servers need zero local Feishu credentials—calling `h2 im send`, MCP `im.send`, or Cron `--notify-im` on any endpoint routes directly back up the open `CoreMux` pipe to the host `h2 im daemon` with zero `WSLInterop` dependency.
+- **Fixed 5-Field Feishu Reply Header + Card 2.0 Interactive Cards**:
+  - Every Feishu streaming card and multi-chunk reply carries a fixed **5-field metadata header**: `🤖 Agent <addr> ｜ 类型 <type> ｜ 模型 <model> ｜ 思考强度 <effort> ｜ 工作路径 <cwd>`, showing the exact endpoint, model, effort, and live working directory at a glance;
+  - Tool permission blocks and ACP `elicitation.form` questions arrive on your phone as interactive Card 2.0 cards; supports bidirectional image/file transfers (including remote `@send_file` via native `fs.read_bytes` / `fs.write_bytes`) and automatic first-sender allowlisting.
 
 ### 2.2 High-Frequency Mobile Feishu Commands
 
@@ -68,24 +70,26 @@ Send any of these commands directly inside your Feishu chat with your Herdr2 bot
 
 | Feishu Command | What It Does |
 | --- | --- |
-| `/sessions` | List all active terminals (`t*`) and headless ACP agents (`a*`) along with their live status |
-| `/use <id>` | Bind the chat's default target to a session (e.g., `/use a1`) so plain text messages go straight to it |
+| `/agents` (or `/sessions`) | List all active terminals (`t*`) and headless ACP agents (`a*`) across local, WSL2, and SSH with **type, model, effort, and working path**, plus **Recycle Bin (Trash)** parked sessions ready for one-tap restore |
+| `/use <id>` | Bind the chat's default target to a session (e.g., `/use a1` or `/use ubuntu-wsl/t2`; automatically wakes/restores trashed sessions) |
 | `@a1 <message>` or `/send <id> <message>` | Send a one-off instruction to a specific session without changing your default bound session |
-| `/new <prompt> [@workspace\|/path] [#preset]` | Spawn a brand-new headless ACP agent in a target Space right from your phone (e.g., `/new Debug unit test regression @order-service #codex`) |
-| `/diff` | View live Git change stats and patch summary for the currently bound session's repository |
+| `/new <prompt> [@workspace\|/path] [#preset]` | Spawn a brand-new agent in a target Space or directory right from your phone (e.g., `/new Debug unit test regression @order-service #codex`) |
+| `/diff` | View live Git change stats and full patch attachment for the currently bound session's repository |
 | `/stop` | Immediately interrupt the active turn on the currently bound session |
 
-### 2.3 `h2 im` CLI Management (Multi-Platform Support)
+### 2.3 `h2 im` CLI Management (Outbound Send & Standalone Gateway Control)
 
-Alongside the desktop UI's streamlined Feishu QR onboarding, the underlying `h2 im` CLI supports managing `feishu`, `wechat`, `qq`, and `telegram` bot accounts:
+Alongside the desktop UI's streamlined Feishu QR onboarding, the underlying `h2 im` CLI supports managing `feishu`, `wechat`, `qq`, and `telegram` bot accounts plus the standalone gateway daemon:
 
 ```bash
-h2 im status                    # Inspect online status and bound sessions for all IM bots
-h2 im add feishu --name my-bot  # Create a new Feishu bot configuration slot
-h2 im login my-bot              # Launch the Feishu QR-code one-click app creation & authorization flow
-h2 im allowlist my-bot          # View or manage the sender allowlist permitted to control the bot
-h2 im test my-bot               # Send a connectivity test message to the most recent peer chat
-h2 im logs my-bot               # View recent IM bridge diagnostic logs
+h2 im status                                    # Inspect online status and bound sessions for all IM bots
+h2 im add feishu --name my-bot                  # Create a new Feishu bot configuration slot
+h2 im login my-bot                              # Launch the Feishu QR-code one-click app creation & authorization flow
+h2 im send "Build and regression suite passed!" # Proactively push a message via an online bot (routes over $/im_uplink from WSL/SSH)
+h2 im restart                                   # Restart the standalone persistent h2 im daemon cleanly
+h2 im allowlist my-bot add <open_id>            # Manage the sender allowlist permitted to control the bot
+h2 im test my-bot                               # Send a connectivity test message to the most recent peer chat
+h2 im logs --lines 100                          # View recent IM bridge diagnostic logs
 ```
 
 ---
@@ -157,7 +161,7 @@ herdr2 shot ./window-preview.png
 
 ## 4. Isolated Sandbox & Automated AI QA (Developer / Contributor Guide)
 
-If you are extending Herdr2, building custom Mods, or validating end-to-end regressions before submitting a PR, the repository includes a **fully isolated automated testing and regression QA framework** (`qa/` + `scripts/qa/`, with a living catalog covering **20 core features / 98 tiered test cases**).
+If you are extending Herdr2, building custom Mods, or validating end-to-end regressions before submitting a PR, the repository includes a **fully isolated automated testing and regression QA framework** (`qa/` + `scripts/qa/`, with a living catalog covering **20 core features / 110 tiered test cases** alongside `scripts/arch_guard.py` architecture ratchet checks).
 
 ### Why "Zero Pollution"?
 
@@ -166,7 +170,7 @@ Every sandbox test runs through `scripts/qa/sandbox.sh`, creating completely iso
 ### Common QA Commands Quick Reference
 
 ```bash
-# 1. Catalog drift and contract sync check (ensures full coverage across 130 Core OpenRPC methods, 108 App commands, and 29 built-in Mods + 3 Frame screens)
+# 1. Catalog drift and contract sync check (ensures full coverage across Core OpenRPC methods, 108 App commands, and 29 built-in Mods + 3 Frame screens)
 python3 scripts/qa/sync_check.py --drift
 
 # 2. Run desktop frontend Mod unit tests (Bun)
