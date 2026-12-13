@@ -3,9 +3,9 @@ import { withBase } from '../lib/i18nNav';
 
 const shots = [
   {
-    tag: '右侧 5+1 工作区面板',
-    title: 'Files 全通道实时监听、Markdown 双向分屏与 Sessions/Tasks',
-    desc: '基于原生 Channel-FS（fs.*）在本机、WSL2 与远程 SSH 上享受同等的毫秒级文件树监听与流式预览；支持行内代码批注、Markdown 双向同步分屏、Mermaid 缩放拖拽、Sessions 会话恢复与带飞书通知的 Tasks 定时任务。',
+    tag: '右侧 5+1 面板 + 并排视图',
+    title: '终端与对话并排、VS Code 协同跳转与跨机 Tasks 聚合',
+    desc: '同一会话支持左侧实时 PTY 终端、右侧结构化对话并排同屏；基于原生 Channel-FS 享受跨本机/WSL2/SSH 毫秒级文件监听、Markdown 双向分屏、一键跳转 VS Code（herdr2-vscode）与多机聚合 Tasks 定时任务。',
     img: '/images/docs/05-files-panel.png',
     alt: 'Herdr2 终端与内置文件代码浏览面板实拍',
     docHref: '/guide/02-workspaces-and-terminals/',
@@ -19,9 +19,9 @@ const shots = [
     docHref: '/guide/02-workspaces-and-terminals/',
   },
   {
-    tag: '轮次与 Pair 无污染快照',
-    title: '隐藏 Git Ref 快照回滚与自然语言故障定位',
-    desc: '按回合及 /pair 派发自动记录隐藏 Git Ref 快照且不污染正常分支，随时查看单轮纯净 Diff、一键精准回滚或反查故障引入轮次。',
+    tag: '轮次快照 + Pair 候选交付',
+    title: '隐藏 Git Ref 快照、Pair 固定候选审查与回滚预览',
+    desc: '按回合记录零污染隐藏 Git Ref 快照，Pair 与 Drove 从固定的候选提交生成审查差异并在临时洁净检出中独立验收，支持显式确认合入、冲突前预检回滚预览（--dry-run）与自然语言故障定位。',
     img: '/images/docs/07-checkpoints-panel.png',
     alt: 'Herdr2 隐藏 Git Ref 逐轮快照与故障定位面板实拍',
     docHref: '/guide/04-handoff-checkpoints-and-ai/',

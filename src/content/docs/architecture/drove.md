@@ -1,6 +1,6 @@
 ---
 title: "Drove 编排引擎架构说明"
-description: "Drove 原生多智能体 DAG 编排器在 herdr-core、herdr-app 与 drove-web 中的架构设计（v2.0.38）。"
+description: "Drove 原生多智能体 DAG 编排器在 herdr-core、herdr-app 与 drove-web 中的架构设计（v2.0.44）。"
 ---
 **Drove** 是内置于 `herdr2`（[`herdr-core/crates/herdr2/src/drove/`](https://github.com/yuandaimaahao/herdr2/tree/main/herdr-core/crates/herdr2/src/drove)）的原生多智能体 DAG 编排引擎，将单守护进程 Rust 执行内核、Herdr2 桌面端控制面（`herdr-app`）与只读宏观观测工作台（`drove-web/`）融为一体。
 
@@ -47,14 +47,15 @@ description: "Drove 原生多智能体 DAG 编排器在 herdr-core、herdr-app �
 
 ## 3. 执行调度、双重护栏、实证战报与多机 SSH 联邦
 
-- **DAG 调度器与路由器（`scheduler.rs`、`router.rs`、`protocol.rs`）**：
-  - 支持静态 `foreach`、基于 JSON 产物的动态 `foreachFrom` 展开、`when` 条件表达式、`triggerRule`（`all_success` / `any_success`）、原生 `kind: exec` Shell 步骤、就地编辑未启动任务（`h2 drove edit`）、运行中原地模型热切（`h2 drove route --in-place`）、同角色热 Worker 复用以及静默停滞（Stall）看门狗。
-  - 编排者唤醒（`notify.rs`）在 `t*` 空闲时通过 `Core::pty_send`、或向 `a*` 通过 `Core::send` 投递精炼状态摘要。
-- **质量门禁与实证简报引擎（`roles.rs`、`verify.rs`、`integrate.rs`、`review.rs`、`ai.rs`）**：
-  - **双层角色写范围护栏（Two-Layer Role Scope）**：第一层在工具调用前即时拦截越界编辑（ACP `decide_drove_worker_permission` + 零 RPC 的 `h2 drove worker guard-hook` / `check-path`）；第二层在 Attempt 提交完成时对比基线与实际改动路径，拦截任何越出 `readonly` 或 `scoped_write`（`allowedPaths`）范围的变更（返回 `422 role_scope_violation`）。
-  - **指针优先 `#ref` 与 `#contract` 共享契约板（`protocol.rs`、`store.rs`）**：当上游依赖 `dep.result.data > 512 B` 时自动折叠为 `@task:<key>#data` 轻量指针并附带 JSON 结构摘要（支持 `h2 drove worker read --path <jsonPath>` 按需切片读取）；同时维护 Run 级严格递增的 `ContractPost` 共享接口契约板（`#contract:<seq>`，通过 `h2 drove worker contract` 发布并按任务订阅的 `channels` 精准投递）。
-  - **验证门禁（Verify Gates）**：执行单任务 `spec.verify` 与 Run 级 `verify`（支持 `goal.autoRepair` 自动自愈），留存完整日志产物并追踪连续停滞输出哈希。
-  - **Git 与 AOSP `./bin/harness` Worktree 全生命周期隔离合并**：支持标准 detached Git Worktree 以及多仓 AOSP `./bin/harness` 工作树（派发前执行 `./bin/harness worktree preflight --json` 预检、透传 `--hint`、合并时解析 `changed_files` 与 `base_diverged`、异常中止/失败时通过 `worktree remove --force` 回收、通过 `./bin/harness diff --json` 聚合多仓补丁与哈希供审查和角色范围校验使用，并在 `bwrap` / Seatbelt 中将外部 `aosp` 符号链接锁定为只读），最终在 Run 级异步互斥锁保护下串行安全合并回主工作区。
+- **DAG 调度器、整图预检、持续恢复与路由器（`scheduler.rs`、`router.rs`、`protocol.rs`）**：
+  - 提交或批量追加（`h2 drove plan [--dry-run]`、`h2 drove add`）前先对整张依赖图做原子校验，拦截重复任务键、缺失引用及跨 `deps` / `when` / `foreachFrom` 的循环依赖；支持静态 `foreach`、基于 JSON 产物的动态 `foreachFrom` 展开、`when` 条件表达式、`triggerRule`（`all_success` / `any_success`）、带 `outputSchema` JSON 校验与内联 `review` 的 `kind: exec` Shell 步骤、就地编辑未启动任务（`h2 drove edit`）、运行中原地模型热切（`h2 drove route --in-place`）、同角色热 Worker 复用（上下文 `< 65%`）以及静默停滞看门狗。
+  - 支持 `goal.autoComplete: true` 自动 Run 级验收、有界增量恢复快照与成本/P95 指标统计（`h2 drove recap`）、跨重启持久化决策提醒与确认（`goal.reminders` + `h2 drove ack-notice`）、主控关闭后的会话接管（`h2 drove resume --takeover`），以及面向幂等任务的有界自愈授权（`goal.recovery.<task>`：`retryOnce`、`repairHint`、`after`、`split`）。
+  - 编排者唤醒（`notify.rs`）在 `t*` 空闲时通过 `Core::pty_send`、或向 `a*` 通过 `Core::send` 投递精炼状态摘要与改动路径重叠提示。
+- **质量门禁、一次性临时检出验收、固定候选合入与实证简报引擎（`roles.rs`、`verify.rs`、`integrate.rs`、`delivery.rs`、`review.rs`、`ai.rs`）**：
+  - **双层角色写范围护栏与审查员只读约束**：`researcher`（`readonly`）与 `scoped_write` 在工具调用前即时拦截越界编辑（ACP `decide_drove_worker_permission` + `guard-hook`）并结合 OS 沙盒与基线 Diff 校验（`422 role_scope_violation`）；`reviewer` 采用 `prompt-readonly` 机制审阅可插拔 `PatchProvider`（含 `worker patch-init/patch-export` 多仓与截断标记）产出的候选补丁并实施本地改动回退校验。
+  - **指针优先 `#ref` 与 `#contract` 共享契约板（`protocol.rs`、`store.rs`）**：当上游依赖 `dep.result.data > 512 B` 时自动折叠为 `@task:<key>#data` 轻量指针并附带 JSON 结构摘要（支持 `h2 drove worker read --path <jsonPath>` 按需切片读取）；同时维护 Run 级严格递增的 `ContractPost` 共享接口契约板（`#contract:<seq>`）。
+  - **一次性临时 Git Worktree 验证门禁（Disposable Verify Gates）**：单任务 `spec.verify`、并行候选合并前的重放验证及 Run 级 `verify` 均在全新的临时 Git 工作树中独立执行并在结束后销毁临时产物；若验证期间修改了受控源文件或 `HEAD`，立即返回 `workspace_changed` 阻止放行（通过后记录 `run.finalization.verifiedTreeSha`）。
+  - **全员隔离 Worktree、候选绑定显式合入与风险分级批审（`worktree/*`、`integrate.rs`、`delivery.rs`）**：所有 `writable`、`scoped_write` 与 `exec` 任务均在独立 Git Worktree（或新版 AOSP `./bin/harness candidate` 多仓工作树，使用清单摘要 `delivery.harnessHash`）中运行，同批并行任务共享不可变基线（`herdr2.workspaceBase`），失败时保存 `refs/herdr2/recovery/<attempt_id>` 快照并支持 `herdr2.workerCache` 独立构建缓存；任务验收通过后进入 `awaiting_approval`，`merge`、`merged --commit`、`reject` 与 `rollback` 均强制绑定已审阅的 `--candidate`（回滚已合入任务时清除旧 Run 验收记录、级联标记失效下游并保留独立任务成果），同时支持受 `goal.batchApproval`（`off` | `low` | `medium`）与 `goal.individualPaths` 约束的 1–8 项显式批量审批与断点续办（`h2 drove candidates` / `h2 drove approve [--resume]`）。
   - **三模对抗审查（`static | breaker | hybrid`）与三级熔断器（`ReviewCircuit`）**：
     - `static`：只读 `reviewer` 对不可变候选补丁（首轮完整 Diff，后续轮次增量 Delta Diff）进行静态代码审查；
     - `breaker`：在一次性隔离 Git Worktree 中派生 `ScopedWrite` 破坏者（Breaker）在限定 `testPaths` 内编写边界证伪测试，并由守护进程独立复现 `verifyCmd` 失败以坐实缺陷；

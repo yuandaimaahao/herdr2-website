@@ -4,8 +4,8 @@ description: "Zero-conflict coexistence strategy with original Herdr, environmen
 ---
 
 **Herdr2** is an AI coding workbench and multi-agent orchestration foundation built on a **hybrid dual-plane architecture ("real workspace terminals + headless background ACP agents")**, consisting of:
-- **`h2` / `herdr2` (Core daemon & CLI, 136 OpenRPC methods)**: Simultaneously manages interactive human workspace terminals (`t1`, `t2`, ...), background headless ACP agents (`a1`, `a2`, ...), `/pair` 1-to-1 dual-plane Master/Sub-Agent pairing, scheduled tasks (`cron`), standalone persistent Feishu/Lark and multi-platform IM bots (`h2 im daemon`), native Channel-FS (`fs.*`), hidden Git Ref checkpoints, Global Core AI, and the Drove DAG orchestration engine;
-- **`Herdr2` (`herdr2` / `herdr2-app` desktop client, 108 window commands)**: A native multi-Space, Tab, and Split-pane desktop client powered by GPUI, `libghostty-vt`, and `CoreMux` peer direct connect, shipping with 29 hot-reloading JS Mods, 3 Frame screens, and the right-hand 5+1 R&D panel suite.
+- **`h2` / `herdr2` (Core daemon & CLI, 150 OpenRPC methods)**: Simultaneously manages interactive human workspace terminals (`t1`, `t2`, ...), background headless ACP agents (`a1`, `a2`, ...), `/pair` 1-to-1 isolated-worktree Master/Sub-Agent & Reviewer pairing, multi-machine scheduled tasks (`cron`), standalone persistent Feishu/Lark and multi-platform IM bots (`h2 im daemon`), native Channel-FS (`fs.*`), hidden Git Ref checkpoints, Global Core AI, and the Drove DAG orchestration engine;
+- **`Herdr2` (`herdr2` / `herdr2-app` desktop client, 111 window commands)**: A native multi-Space, Tab, and Split-pane desktop client powered by GPUI, `libghostty-vt`, and `CoreMux` peer direct connect, supporting side-by-side terminal + structured chat, one-click `herdr2-vscode` jumps, 29 hot-reloading JS Mods, 3 Frame screens, and the right-hand 5+1 R&D panel suite.
 
 ---
 
@@ -64,14 +64,14 @@ Launch `herdr2` (or click **Herdr2** in the Windows Start Menu):
   - **Headless ACP Agents (`a*` / `wsl/a*`) & Pair Sub-Agents**: Clicking a headless ACP row opens the structured conversation overlay (ACP Peek), rendering message bubbles, Copy buttons on all top-level and nested code blocks, collapsible reasoning and tool cards, interactive Mermaid diagrams (`Ctrl+Shift+M`), red permission approval cards, blue interactive question cards (`Asking "..."`), and a bottom composer bar with the simultaneous 3-card prediction banner, multi-line wrapped ghost text (`Ctrl+Alt+G` / `Tab`), and live model switching.
   - **Manual Status Calibration**: Click the status dot on the left of any Agent row (or use its context menu) to lock a manual status (`Idle` / `Working` / `Needs you` / `Done` / `Auto detect`); as soon as you perform the next substantive action in that session, it automatically unlocks back to `Auto detect`.
 
-### 3.2 `herdr2` Window Control Commands (108 Total)
+### 3.2 `herdr2` Window Control Commands (111 Total)
 
 Remotely script or orchestrate an open `Herdr2` desktop window via the `herdr2` CLI:
 
 ```sh
 herdr2 ls                     # List spaces, tabs, panes (t*), and headless_agents (a*) in the window
 herdr2 status                 # Show current focus, layout, zoom level, and mod load errors
-herdr2 commands               # List all 108 window commands (works without a running window)
+herdr2 commands               # List all 111 window commands (works without a running window)
 herdr2 --skill                # Print the desktop control manual for AI agents
 
 # Drive window actions remotely
@@ -79,6 +79,7 @@ herdr2 do space.new --name api --folder ~/repo/api
 herdr2 do tab.new --name "shell"
 herdr2 do tab.new --name "Claude Code" --argv '["claude", "--dangerously-skip-permissions"]'
 herdr2 do pane.split --direction right
+herdr2 do terminal.view --view split        # Show live terminal and structured chat side by side
 herdr2 do terminal.peek --terminal wsl/a6   # Open the interactive ACP conversation & approval panel
 herdr2 do agent.status --terminal wsl/t13 --status idle   # Manually override agent status (--status auto restores auto-detect)
 herdr2 do app.language --language zh-CN                   # Switch desktop UI language live ("en" / "zh-CN")
@@ -119,7 +120,7 @@ h2 events                # Subscribe to real-time lifecycle and structured trans
 
 ### 4.2 Spawning Headless ACP Agents (`h2 run`) & Managed Adapters (`h2 adapter`)
 
-Ships with **15 built-in `--agent` presets** (`BUILTIN_PRESETS`):
+Ships with **16 built-in `--agent` presets** (`BUILTIN_PRESETS`):
 
 - `claude` (Claude Code)
 - `codex` (OpenAI Codex)
@@ -136,6 +137,7 @@ Ships with **15 built-in `--agent` presets** (`BUILTIN_PRESETS`):
 - `glm` (GLM Agent)
 - `zcode` (ZCode)
 - `trae` (TRAE CLI)
+- `qodercn` / `qoder-cn` (Qoder CN, `qoderclicn`)
 
 ```sh
 # Inspect and automatically install/update managed ACP adapters (stored under ~/.local/share/herdr2/adapters/)
@@ -187,22 +189,24 @@ h2 config reviewer --id mode --value dangerously-skip-permissions
 Bind a dedicated headless ACP sub-agent (`a*`, default) or background PTY CLI sub-agent (`t*`, `--cli`) to a primary CLI (`claude`, `codex`, `antigravity`, `zcode`, `dsh-tui`) or headless ACP session, with no hard execution timeout while active:
 
 ```sh
-# Bind a headless ACP sub-agent (default) or background CLI sub-agent (--cli)
-h2 pair bind --agent codex --fast true
+# Bind a headless ACP sub-agent (with optional independent Reviewer) or background CLI sub-agent (--cli)
+h2 pair bind --agent codex --fast true --reviewer claude
 h2 pair bind --agent claude --cli
-h2 pair status
+h2 pair status --compact
 
-# Delegate coding tasks (auto-captures pre/post hidden Git Ref snapshots, runs --check, --strict-files, and independent --verify)
-h2 pair dispatch "Add concurrent rate-limiter unit tests and fix boundary overflow" \
+# Delegate coding tasks (isolated worktree, pinned candidate commit, disposable-checkout --verify & optional review)
+h2 pair dispatch --compact "Add concurrent rate-limiter unit tests and fix boundary overflow" \
   --files src/rate_limit.rs,tests/rate_limit_test.rs \
   --check "cargo check --tests" \
   --verify "cargo test rate_limit" \
   --strict-files
 
-# Review full diff, steer mid-turn, roll back surgically, or unbind (auto-hibernates after 1800s idle)
+# Snapshot live worktree edits, inspect pinned candidate diff, explicitly merge, preview rollback, or unbind
+h2 pair diff --live
 h2 pair diff
+h2 pair merge --candidate <CANDIDATE_SHA>
 h2 pair steer "Use atomic counters instead of a mutex"
-h2 pair rollback
+h2 pair rollback --dry-run
 h2 pair unbind
 ```
 

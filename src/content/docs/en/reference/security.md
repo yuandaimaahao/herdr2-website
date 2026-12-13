@@ -14,7 +14,7 @@ Templates and presets launch the configured agent commands as your account.
 
 Do not run core as root or as an administrator unless you intend to give its clients that access.
 ACP permission policies (`approve-reads` default) gate adapter tool permission requests via `blocked` state (`pending_permission` / `pending_question`).
-For Drove workers and Pair Mode sub-agents, `herdr2` enforces OS-level process sandboxing (`bwrap` on Linux, `sandbox-exec` on macOS, and Restricted Token + Job Objects on Windows) to restrict writes to declared workspace paths.
+For Drove workers and Pair Mode sub-agents, `herdr2` enforces OS-level process sandboxing (`bwrap` on Linux, `sandbox-exec` on macOS, and Restricted Token + Job Objects on Windows) to restrict writes to declared workspace paths and runs Verify gates inside disposable Git worktrees; on Linux with `bwrap`, Pair also supports restricted ACP reviewers (`--reviewer-access restricted`) and ephemeral read-only investigators (`h2 pair explore`) with read-only mounts and non-read permission rejection.
 Native IM Bridge bots run inside the standalone persistent `h2 im daemon` (`im-daemon.sock`), enforce per-account sender allowlist gating (`h2 im allowlist <id> add <sender>`), reject messages from unapproved external senders before reaching any agent session, and serve WSL2/SSH endpoints over the encrypted `CoreMux` `$/im_uplink` pipe without duplicating IM secrets on remote machines.
 
 ## Who can connect
@@ -68,7 +68,7 @@ State includes `agents.json`, `terminals.json`, per-agent and terminal JSONL tra
 
 ```sh
 h2 update
-h2 update --version 2.0.38
+h2 update --version 2.0.44
 ```
 
 Release installers and updates verify archive SHA-256 digests from the release manifest (`HERDR2_RELEASES_URL` overrides the default URL).

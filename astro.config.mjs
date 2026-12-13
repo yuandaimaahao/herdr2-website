@@ -47,7 +47,7 @@ export default defineConfig({
     starlight({
       title: 'Herdr2',
       description:
-        'Harness of Harnesses · 永不掉线的双平面多 Agent 协作平台（ADE），收编 15 种 Agent 预设，内置 CoreMux 本机/WSL/SSH 平级直连、Pair 1v1 主从结对、Drove DAG 编排、全局 Core AI 与独立飞书 IM 守护桥接',
+        'Harness of Harnesses · 永不掉线的双平面多 Agent 协作平台（ADE），收编 16 种 Agent 预设，内置 CoreMux 本机/WSL/SSH 平级直连、Pair 1v1 隔离结对与独立审查、Drove DAG 编排、VS Code 协同跳转、全局 Core AI 与独立飞书 IM 守护桥接',
       logo: {
         src: './src/assets/logo.svg',
         alt: 'Herdr2 Logo',

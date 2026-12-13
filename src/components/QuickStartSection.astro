@@ -10,14 +10,14 @@ const guideChapters = [
   },
   {
     num: '02',
-    title: '工作区、终端与 5+1 面板',
-    desc: '原生 Channel-FS 跨端实时监听、Files 批注与 Markdown 双向分屏、Git Log 历史、Sessions 恢复与带飞书通知的 Tasks。',
+    title: '工作区、终端并排与 5+1 面板',
+    desc: '终端与对话并排双视图、VS Code 协同跳转、Channel-FS 实时监听、Markdown 分屏、Git Log 与多机聚合 Tasks。',
     href: '/guide/02-workspaces-and-terminals/',
   },
   {
     num: '03',
     title: '无头 ACP、托管适配器与 /pair 结对',
-    desc: '15 种预设、h2 adapter 一键装更、/pair 无头 ACP 与后台 CLI 双模副手、提问卡片（h2 answer）与四档审批。',
+    desc: '16 种预设（含 Qoder CN）、h2 adapter 装更、/pair 独立 Worktree 候选合入、可选独立审查员与主会话接管。',
     href: '/guide/03-headless-acp-agents/',
   },
   {
@@ -29,13 +29,13 @@ const guideChapters = [
   {
     num: '05',
     title: 'Drove 多智能体 DAG 编排',
-    desc: '角色一键配置、forkFrom 热分叉、#contract 契约板、Breaker 对抗审查与 Drove Web 监控台。',
+    desc: 'plan --dry-run 图预检、隔离 Worktree 候选确认与风险分级批审、goal.autoComplete、recap 恢复与 Drove Web 监控台。',
     href: '/guide/05-drove-orchestration/',
   },
   {
     num: '06',
-    title: 'CoreMux 直连、独立飞书网关与热定制',
-    desc: 'CoreMux 本机/WSL/SSH 平级直连、h2 im daemon 常驻飞书桥接、Layouts/Mods 热重载与 110 用例沙盒 QA。',
+    title: 'CoreMux 直连、飞书网关与热定制',
+    desc: 'CoreMux 本机/WSL/SSH 平级直连、h2 im daemon 常驻飞书桥接、VS Code 协同插件、Mods 热重载与 112 用例沙盒 QA。',
     href: '/guide/06-remote-customization-and-qa/',
   },
 ];
@@ -44,24 +44,24 @@ const codeTabs = [
   {
     id: 'skill',
     label: '1. 通过 herdr2-install Skill 安装',
-    code: `# 直接把下面这句话发给你的 AI 编程助手（Antigravity / Claude Code / Codex / Cursor / Grok / OpenCode / ZCode / TRAE）：
+    code: `# 直接把下面这句话发给你的 AI 编程助手（Antigravity / Claude Code / Codex / Cursor / Grok / OpenCode / Qoder CN / ZCode / TRAE）：
 请读取 https://raw.githubusercontent.com/yuandaimaahao/herdr2/main/skills/herdr2-install/SKILL.md
 并按 herdr2-install skill 步骤帮我安装 Herdr2（桌面端 + h2 核心 + 配套 Skills）。
 
 # 安装过程全自动，无需手动挑包或敲命令：
 # ✓ 自动识别 macOS / Linux / Windows / WSL 环境并安装 Herdr2 桌面端与 h2 核心（含 Windows Inno Setup 安装包支持）
-# ✓ 自动拉起常驻守护进程，并注入 herdr2、/pair、/drove、/drove-setup、/drove-add 全部 5 个配套 Skills（升级自动 h2 skill sync）`,
+# ✓ 自动拉起常驻守护进程，并注入 herdr2、/pair、/drove、/drove-setup、/drove-add 全部 5 个配套 Skills（自动跳过未安装工具，升级自动 h2 skill sync）`,
   },
   {
     id: 'pair',
     label: '2. 用 /pair 开启 1v1 主从双 Agent 结对',
     code: `# 打开 Herdr2 → 启动主 Agent（如 Claude Code / Antigravity）负责架构规划与审查，绑定无头 ACP 或后台 CLI 副手（如 Codex）干重活：
-# 顶部工具栏一键切换 Pair Mode，或直接在对话里调用 /pair：
+# 顶部工具栏一键切换 Pair Mode（可按需启用独立审查员 Reviewer），或直接在对话里调用 /pair：
 
 /pair 绑定 codex 作为我的副手，把 src/auth/ 下的 JWT 刷新逻辑拆分为独立模块，跑通 cargo test --lib
 
-# ✓ 支持无头 ACP（a*）与后台 CLI（t*，--cli）双模副手，活跃工作期间无硬性超时限制，派发前后自动拍摄隐藏 Git Ref 快照
-# ✓ 支持 --check 前置自检、--strict-files 范围守护与独立 --verify 门禁（1 轮自动修复重试 + 两轮熔断保护 + 一键回滚）`,
+# ✓ 副手在独立 Worktree（或 AOSP Harness 多仓工作树）中编码，活跃工作期间无硬性超时限制
+# ✓ 固定候选提交后于一次性洁净检出独立实跑 --verify，支持独立只读审查员、主会话接管重验（takeover / verify）、显式确认合入（merge --candidate）与回滚预览（rollback --dry-run）`,
   },
   {
     id: 'drove',
@@ -71,10 +71,10 @@ const codeTabs = [
 # ① 首次配置角色与模型（也可在「设置 → Drove」界面可视化勾选）
 /drove-setup 帮我探测本机可用的 Agent，并配置 coder / tester / reviewer 角色
 
-# ② 一句话拉起 Drove 多 Agent 牧群（自动拆解 DAG、隔离 Worktree 并行编码 + 验收 + Breaker/Static 审查）
+# ② 一句话拉起 Drove 多 Agent 牧群（plan --dry-run 图预检、独立 Worktree 并行编码、临时检出验收、对抗审查与固定候选/批量确认合入）
 /drove 为支付回调接口补齐幂等校验、边界单元测试与接口文档
 
-# ③ 随时热追加后续任务（直接复用已预热的 Worker 上下文，无需重启）
+# ③ 随时整批校验并热追加后续任务（直接复用已预热的 Worker 上下文，无需重启）
 /drove-add 顺便把相关告警日志与异常指标埋点也补上`,
   },
 ];

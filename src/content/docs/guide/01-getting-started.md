@@ -12,7 +12,7 @@ Herdr2 包含两部分：**后台守护进程与 CLI（`h2`）** 和 **原生桌
 
 ### 1.1 推荐：交给你的 AI 助手一键安装
 
-如果你本机已经在用 AI 编程助手（Antigravity、Claude Code、Codex、Grok、OpenCode、TRAE CLI、ZCode 等），最省事的方式是把仓库内置的 [`herdr2-install` Skill](/guide/install/) 直接交给它执行——把下面这句话发给你的 AI Agent：
+如果你本机已经在用 AI 编程助手（Antigravity、Claude Code、Codex、Cursor、Grok、OpenCode、Qoder CN、TRAE CLI、ZCode 等），最省事的方式是把仓库内置的 [`herdr2-install` Skill](/guide/install/) 直接交给它执行——把下面这句话发给你的 AI Agent：
 
 ```text
 请阅读 https://raw.githubusercontent.com/yuandaimaahao/herdr2/main/skills/herdr2-install/SKILL.md 并按步骤在本机安装和配置 Herdr2。
@@ -72,7 +72,7 @@ h2 server start
 h2 server status
 ```
 
-**推荐顺手注入配套 Skills**：执行以下命令，将 **5 个内置配套技能**（`herdr2`、`drove`、`drove-add`、`drove-setup`、**`pair`**）自动安装到本机已检测到的编码助手（Antigravity、Claude Code、Codex、Grok、OpenCode、TRAE CLI、ZCode、Windsurf 等），让它们原生懂得用 `h2`、`/pair` 与 `/drove` 协作编排：
+**推荐顺手注入配套 Skills**：执行以下命令，将 **5 个内置配套技能**（`herdr2`、`drove`、`drove-add`、`drove-setup`、**`pair`**）自动安装到本机已检测到的编码助手（Antigravity、Claude Code、Codex、Cursor、Grok、OpenCode、Qoder CN、TRAE CLI、ZCode、Windsurf 等，自动跳过未安装工具），让它们原生懂得用 `h2`、`/pair` 与 `/drove` 协作编排：
 
 ```bash
 h2 skill install --all
@@ -96,7 +96,7 @@ Herdr2 将整个系统拆分为两个解耦组件：
 带来的直接好处：
 1. **永不掉线**：误关窗口、升级 Herdr2 桌面版、甚至合上笔记本断开 SSH，你的本地或远程终端与 Agent 都在 `h2` 后台继续干活。
 2. **一屏平级直连多机**：通过共享 `CoreMux` 多路直连层，本机、WSL2、Linux 编译服务器与 macOS 以对等一等执行核接入同一个桌面窗口，无需跨系统路径转换即可实时浏览文件树、看 Diff 与切换会话。
-3. **CLI 与 GUI 同源**：桌面上的每一个点击都对应一条标准命令（`herdr2 do <command>`，共 108 条）或底层 `h2` RPC（共 136 个方法），既能点鼠标也能写脚本。
+3. **CLI 与 GUI 同源**：桌面上的每一个点击都对应一条标准命令（`herdr2 do <command>`，共 111 条）或底层 `h2` RPC（共 150 个方法），既能点鼠标也能写脚本。
 
 ---
 
@@ -139,8 +139,8 @@ Core AI 采用轻量调用与按需缓存，单次开销极低；详细配置与
 对照上图编号，整个窗口由 **5 个清晰的功能区** 组成：
 
 1. **左上「工作区（Spaces）」列表**：
-   - 每个工作区代表一个项目目录（例如图中的 `order-service` 和 `docs-lab`），如果是远程 SSH 主机的工作区，会按主机自动分组。
-   - 点击右侧 `+` 可新建工作区；拖曳工作区条目可调整排序；点击顶部搜索图标可快速跳转。
+   - 每个工作区代表一个项目目录（例如图中的 `order-service` 和 `docs-lab`），如果是远程 SSH 主机的工作区，会按主机自动分组（Pair 副手与审查员专用的隔离工作区会自动隐藏，避免干扰主项目列表）。
+   - 点击右侧 `+` 可新建工作区；拖曳工作区条目可调整排序；点击顶部搜索图标可快速跳转；右键或点击顶栏 `</>` 还可直接通过 `herdr2-vscode` 协同插件跳转至 VS Code / Cursor / Windsurf / Trae。
 2. **左中「智能体（Agents）」实时状态栏**：
    - 汇聚所有活跃的 **ACP 无头智能体（`a*`）** 与 **交互式终端里的编程 CLI**。
    - 自动按紧急程度分组置顶：**待确认（Blocked，红标 `!`） > 已完成（Done） > 运行中（Working） > 空闲（Idle）**。
@@ -164,7 +164,7 @@ Core AI 采用轻量调用与按需缓存，单次开销极低；详细配置与
 
 ![Herdr2 命令面板](/images/docs/03-command-palette.png)
 
-命令面板支持**中英文模糊搜索**，列出全部 **108 条应用命令**及其对应的快捷键徽标：
+命令面板支持**中英文模糊搜索**，列出全部 **111 条应用命令**及其对应的快捷键徽标：
 - 输入 `分栏` 或 `split` → 找到「向右分栏（`Ctrl+Shift+O`）」「向下分栏（`Ctrl+Shift+E`）」。
 - 输入 `预测` 或 `predict` → 触发上下文提示词预测（`Ctrl+Alt+G`）。
 - 输入 `副手` 或 `pair` → 为当前主会话绑定 1v1 无头 ACP 副手。

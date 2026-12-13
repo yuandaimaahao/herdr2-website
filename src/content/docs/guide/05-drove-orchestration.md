@@ -1,6 +1,6 @@
 ---
 title: "05. Drove 多智能体 DAG 编排"
-description: "桌面端角色一键配置、先 Plan 再 /drove 并行编排、/drove-add 热追加、Review 熔断与 Drove Web 7 大可视化工作台。"
+description: "桌面端角色一键配置、plan --dry-run 图校验、隔离 Worktree 候选确认合入与风险分级批量审批、自动验收与长任务恢复（recap）、/drove-add 热追加、Review 三段式熔断与 Drove Web 7 大可视化工作台。"
 ---
 > 当需求跨多个模块、需要「编码 + 测试 + 文档 + 异构审查」协同推进时，单智能体串行开发容易受限于上下文长度与盲点。**Drove** 是内置于 `h2` 的原生多智能体 DAG 编排引擎——你不需要手写配置或记一堆命令行，只要像平时一样**先和主 Agent 聊清方案（Plan），再发一句 `/drove`**，就能指挥一支分工明确、权限隔离、自动验收的 AI 工程小队并行落地。
 
@@ -10,7 +10,7 @@ description: "桌面端角色一键配置、先 Plan 再 /drove 并行编排、/
 
 正式用 `/drove` 之前，只需做两件一次性准备工作（全程不超过 1 分钟）：
 
-1. **确保配套 Skills 已注入**：确认已执行过 `h2 skill install --all`（或在「设置 → 技能」中一键安装），让你的主力编码 Agent（Claude Code / Codex / Antigravity / Grok / OpenCode / TRAE CLI / ZCode 等）拥有 `/drove`、`/drove-add` 与 `/drove-setup` 技能。
+1. **确保配套 Skills 已注入**：确认已执行过 `h2 skill install --all`（或在「设置 → 技能」中一键安装），让你的主力编码 Agent（Claude Code / Codex / Antigravity / Cursor / Grok / OpenCode / Qoder CN / TRAE CLI / ZCode 等）拥有 `/drove`、`/drove-add` 与 `/drove-setup` 技能。
 2. **在「设置 → Drove」配置你的角色团队**：按 `Ctrl+,` 打开设置，进入左侧 **「Drove」** 页面：
 
 ![设置 -> Drove 角色与多候选配置页](/images/docs/12-settings-drove.png)
@@ -54,12 +54,129 @@ description: "桌面端角色一键配置、先 Plan 再 /drove 并行编排、/
 发出这句话后，**主 Agent 会自动接管整个编排流程，你无需手动写 `plan.yaml` 或敲任何调度命令**：
 1. 主 Agent 自动将方案拆成带依赖关系的任务有向无环图（DAG），并按需通过 **`forkFrom`** 将刚才主会话探索出的热上下文直接继承给下游 Worker，避免冷启动重复读仓；
 2. Drove 为每个 Worker 自动注入极简强 Schema 的 **3 工具 `drove-worker` MCP**（`drove_finish`、`drove_ask`、`drove_context`），消除 Shell 转义错误与漏交单问题；
-3. 并发修改代码的任务默认按 `conflictPolicy: "auto_worktree"` 自动分配独立 **Git Worktree** 隔离防踩踏，完成后自动过 Verify 验收门禁与异构模型审查（支持 `static | breaker | hybrid` 三种审查模式），再合并回主分支；
+3. 所有可写角色、按路径授权的角色和 `exec` 任务都会进入独立 worktree。普通 Git 任务沿用 [Pair 的工作区基线设置](/guide/03-headless-acp-agents/#62-pair-模式的五大工程机制)。同一批并行任务共用一份不可变基线，下游任务启动时重新捕获已验收的上游改动。任务有改动时，`h2 drove wait` 返回 `awaiting_approval`，依赖它的任务继续等待。
 4. 遇到子 Worker 提问卡点时，控制面默认按 `questionMode: "draft"` 先拟定答复草案并由主 Agent 优先代答推进；遇到真正需要你拍板的业务取舍，主 Agent 会在当前对话里汇总上下文直接问你。
 
 :::note
 **防死循环保护（Review 三段式熔断机制）**：如果某个任务连续 2 轮代码审查未通过，Drove 会自动熔断并把问题移交给**主 Agent 亲自接管修复**，之后仅放行 1 次终审复核；若终审仍存在分歧，会立刻硬熔断并向你汇报历轮问题与处理建议，等你明确拍板（定向继续修或直接收口），绝不会在后台空转烧光额度。
 :::
+
+#### 提交前检查计划
+
+使用计划文件时，先在目标机器上更新 Core，再预览任务和依赖。也可以用 `--validate-only` 代替 `--dry-run`。
+
+```bash
+h2 drove plan --file plan.yaml --dry-run
+h2 drove plan --file plan.yaml
+```
+
+预览会检查工作区和依赖关系，不创建 Run、不切换当前 Run，也不启动任务。正式提交会重新校验。任务可以引用同一批里写在后面的任务。静态 `foreach` 会在预览时展开，引用组名会等待该组的所有任务。动态 `foreachFrom` 先显示模板，等来源任务成功后才会生成子任务。
+
+- `when: {task: check, path: ok, equals: true}` 会自动等待 `check`，无需重复填写 `deps`。只有 `check` 成功且输出中的 `ok` 为布尔值 `true` 时才执行，条件不满足会标为 `skipped`。
+- 重复键、未知角色、引用不存在或循环依赖都会让整批提交失败。循环报错会列出路径，例如 `build -> test -> build`。批量 `drove add` 也会校验已有任务和新增任务组成的图，失败时保留原计划。
+- 为 `kind: exec` 声明 `outputSchema` 时，标准输出必须是符合约定的 JSON。校验失败会阻止后续验证和候选提交。命令任务可以配置内联 `review`。审查器会收到候选补丁和最多 4096 个字符的标准输出，请避免输出密钥。审查拒绝或审查器不可用时，任务失败，依赖它的任务不会按成功分支继续。修复问题后可用 `h2 drove retry <任务键>` 重试。命令任务不能启用 `keepRegressionTests`，需要保留回归测试时可单独安排测试任务。
+
+#### 让 Core 在任务结束后自动验收
+
+默认由主控执行 `h2 drove complete RUN`。如果希望最后一个任务通过后立即验收，在计划顶层配置 Run 验证命令并开启自动验收。
+
+```yaml
+verify: npm test
+goal:
+  autoComplete: true
+  autoRepair: true
+  maxRounds: 2
+```
+
+- `autoComplete` 和 `autoRepair` 可以单独开启。启用自动验收必须提供非空的 Run 级 `verify`。只有任务级测试命令时，计划会被拒绝。
+- 主控无需保持 `wait` 运行。Core 在 Run 活跃、至少一个实际任务成功、其余任务成功或按条件跳过，且没有待处理消息、审查分歧、审批或合入操作时启动验证。取消过任务或全部跳过时，请主控核对结果。自动验收不会接受候选、答复问题或强制完成。
+- 启用自动修复后，验证失败可生成修复任务，默认最多两轮。修复产生的新候选仍需审批。修复额度耗尽、验证中断或执行期间任务图发生变化时，先检查 `lastFailure` 和验证日志，再执行 `h2 drove complete RUN`。Core 重启后不会自动重放中断的验证命令。
+- `h2 drove wait RUN` 会等到需要决策、验收结束或超时。处理完待办后再次等待即可。重连后使用 `h2 drove wait RUN --now --json` 立即读取当前状态。任务已结束时仍要核对 `run.status`、`run.pauseReason` 和 `run.verifiedAt`，仅凭 `settled` 无法判断验收是否通过。
+
+| `nextActions[].kind` | 主控操作 |
+| --- | --- |
+| `reply`、`inspect_message` | 用 `messageId` 查看消息、回复提问或处理通知 |
+| `inspect_integration` | 合入中断。检查 HEAD、工作区和候选差异，确认先前写入是否已经生效，逐项处理 |
+| `inspect_candidate` | 先执行 `h2 drove diff TASK`，核对工作区和候选后再决定是否合入 |
+| `takeover`、`resolve_review`、`user_decision` | 接管返工、处理审查意见或请求用户裁决 |
+| `inspect_task`、`retry_reverted`、`inspect_run` | 排查失败任务、已回滚的交付或取消记录 |
+| `inspect_verification` | 查看验收失败原因，处理后显式重新验收 |
+| `wait`、`verifying` | 继续等待任务或验收结束 |
+| `complete` | 手动验收，执行 `h2 drove complete RUN` |
+| `paused`、`inactive`、`done` | 检查暂停原因、取消或归档状态、最终结果 |
+
+#### 恢复长任务和处理失败
+
+使用 `h2 drove recap RUN --limit 12 --json` 读取目标、任务摘要、提问、验证状态和下一步动作。每类列表默认最多 12 项，范围为 1 至 50。需要用户裁决和主控接管的任务会排在前面。`omitted` 给出省略数量。存在遗漏时执行 `h2 drove wait RUN --now --json` 查看全部待办。Web 主控的目标页也可按需加载和刷新快照。
+
+失败动作会附带可用的 `attemptId`、`failureKind`、摘要和验证日志标识。主控根据 `recommendation` 选择下一步。
+
+| 建议 | 处理方式 |
+| --- | --- |
+| `retry` | 对超时、进程意外退出等先核实副作用，再执行 `h2 drove retry TASK --from-attempt ATTEMPT`。旧执行记录会被拒绝 |
+| `repair` | 查看验证或输出格式错误。可用 `--hint` 说明 Worker 需要修复的内容。Exec 任务需先处理命令或前置条件 |
+| `replan` | 同类失败连续发生、额度不足或 Worker 报告阻塞时，检查依赖和分工，再用 `edit`、`add` 或切换模型处理 |
+| `inspect` | 检查保留的工作区、冲突和已发生的副作用 |
+
+默认只给建议。收到 `takeover` 或 `user_decision` 时优先按审查流程处理。不要从 Worker 输出复制命令直接运行。
+
+#### 持续调度与恢复授权
+
+Core 在后台调度，退出 `wait` 不会取消 Run。要让主控在失联后收到提醒，或允许调度器处理指定失败，可在提交前配置以下选项。示例假设 `build` 是可安全重复的 Exec 任务，`fix` 是 Agent 任务，`prepare` 已在计划中定义。
+
+```yaml
+goal:
+  reminders: true
+  recovery:
+    build:
+      idempotent: true
+      retryOnce: true
+    fix:
+      idempotent: true
+      repairHint: "先检查接口约束，再修复校验失败的字段。"
+      after: [prepare]
+      split:
+        - "复现失败并补回归测试。"
+        - "修复字段映射。"
+```
+
+- 初次通知后，未确认的待办会在约 15 秒后收到提醒，随后间隔逐步增加到 5 分钟。Core 重启后按记录补发。查看 `recap` 后用 `h2 drove ack-notice RUN NOTICE` 确认这一组待办。确认不代替审批、答复或消息处理。待办或主控变化后需要重新确认。
+- 原主控关闭且 Run 因 `coordinator_closed` 暂停时，在新本地会话执行 `h2 drove resume RUN --takeover`。接管保留待办，旧主控的确认和批次失效。手动暂停、取消、额度暂停和仍有在线主控的 Run 不适用。
+- 只有显式声明幂等的任务可以使用恢复规则。常规 Worker 重试结束后，调度器可为进程退出、超时或执行错误追加一次重试。Agent 可按预写的 `repairHint` 修复一次，再按 `after` 和 `split` 重排一次。每项规则最多 4 个串行子任务，继承原任务的范围、验证和审查要求。原任务在子任务之后重新执行，下游仍依赖原任务。Exec 只支持 `retryOnce` 和 `after`。
+- 用 `plan --dry-run` 检查恢复依赖。循环依赖、未知任务或不支持的条件分支会被拒绝。未决问题、审批、保留现场、冲突、额度不足或审查熔断需人工处理。Worker 主动报告失败还要求任务设置 `retryOnWorkerReported`。Core 不会从失败消息提取命令。
+- `h2 drove recap RUN --since-ms 0 --budget-bytes 32768 --json` 的 `cursorMs` 可作为下次查询起点，包含相同毫秒的更新。只过滤任务和历史，待办保持当前状态。查看 `truncated` 和 `omitted` 后再推进游标，必要时用 `wait --now` 或 `show --full` 补全。预算为紧凑 JSON 的字节数，范围 4096 到 131072。`metrics` 汇总耗时、P95、重试、依赖等待、排队、用量与已知成本。缺少价格时检查 `pricedAttempts`，未知费用不按免费处理。
+
+#### 批量审查和审批
+
+`h2 drove candidates RUN --json` 每页展示至多 8 份固定候选，包括差异、风险原因和可审批状态。用 `--offset` 传入返回的 `nextOffset` 继续翻页。候选列表变化后从第一页重新检查。Run 计划中的 `goal.batchApproval` 控制批量审批上限。
+
+| 配置 | 可显式批量审批的范围 |
+| --- | --- |
+| `off`（默认） | 可集中查看差异，逐项决定 |
+| `low` | 通过任务验证、路径在 `files` 中明确列出的普通 Markdown 或文本改动 |
+| `medium` | 也包含允许的常见源码类型，如 Rust、TypeScript 和 Python |
+
+用 `goal.individualPaths: [finance, docs/release.md]` 可将目录树或单个文件限定为逐项审查。路径相对仓库根目录，不加尾斜线，不使用通配符。该策略只能收紧审批范围。
+
+风险按路径、变更形式、增删行内容和验证记录估计。疑似凭证、权限、破坏性命令或动态执行变更需单独审查。规则可能误判或漏报，仍需阅读补丁。删除、敏感路径、Agent 指令文件（如 `AGENTS.md` 和 `CLAUDE.md`）、二进制、文件模式变化、未验证、超出声明范围、非 Git 候选以及超过 8 个文件或 64 KiB 的补丁都需逐项处理。仅选择已阅读完整补丁且 `eligible` 为真的条目，取每条的三个字段写入主控自己创建的 `reviewed.json`。
+
+```json
+[
+  {"taskId": "tsk_example", "candidate": "<已审查的提交>", "reviewId": "<本次审查标识>"}
+]
+```
+
+执行 `h2 drove approve RUN --file reviewed.json`，每次明确选择 1 至 8 项。Core 会重新检查策略、归属、候选和审查标识。任务重复、所选文件重叠、目标路径自候选基线以来已有新改动、候选过期或仍有待处理决策时，整批预检失败。Core 重启后须重新审查。若重启时某项正在合入，Core 会标记 `integration_interrupted`，保留属主工作区，禁止再次批量合入。
+
+预检通过后按文件中的顺序逐项合入。执行中失败会立即停止，保留此前已合入的改动。此时 CLI 退出码非零，标准输出中的 `merged`、`failed` 和 `remaining` 记录各项结果。最近 32 个批次的进度保存在 Run 中。`recap` 显示最近至多 4 个批次及 `batch.id`、`completed` 和 `items`。处理失败原因后重新获取候选，按原顺序只把未完成项的新审查标识写入文件，再运行 `h2 drove approve RUN --resume BATCH --file remaining.json`。已合入项不会重复执行。主控、策略、执行记录或候选变化后，旧批次不能续办。
+
+#### 验证在哪个工作区执行
+
+任务验证使用已固定的候选版本。并行任务合并前需要重放时，会验证合并后的版本。Run 验证会读取当前分支以及快照策略允许的未提交改动，包括尚未提交的已验收改动。三种验证都会在独立的临时 Git 工作树中执行，保留原来的项目子目录。
+
+- 用相对路径运行测试。验证结束后，Drove 会清理临时工作树和新生成的文件。如果验证命令改变了受版本控制的输入或 HEAD，即使命令退出码为零也不能通过。
+- 同一 Run 同时只能有一个 `complete` 在执行。验证期间源文件发生变化时，Drove 返回 `workspace_changed`。确认改动后重新运行 `h2 drove complete`。成功后可以在 `h2 drove show` 的 `run.finalization.verifiedTreeSha` 查看通过验证的 Git 树。
+- 临时工作树不限制绝对路径、外部服务或共享 Git 元数据。请只运行可信的验证命令。无法建立 Git 快照时会返回 `verify_isolation_unavailable`，包括当前无法复制候选的 AOSP harness 工作区。
 
 ### 第三步：中途追加需求——一句 `/drove-add` 热插拔派单
 
@@ -80,6 +197,10 @@ Drove 会把新任务热追加到当前 Run 中，并**直接复用刚才保持�
 - **Drove Web 可视化编排画布**：点击「设置 → Drove」右上角 **「打开 Drove 网页」**（或浏览器直达 `http://127.0.0.1:7799`），俯瞰全局 DAG 进度。
 
 ---
+
+### AOSP 多仓任务
+
+任务的 `delivery.harnessBase` 有值时，`harnessHash` 是正式合入要确认的清单摘要。用 `h2 drove diff` 审查固定版本。Harness 先核对所有仓，再逐仓快进到已审查的提交。回滚结果的 `harnessReverts` 记录各仓撤销前后的提交。旧模板仍使用原交付流程，审查归档保持兼容。
 
 ## 3. Drove Web 可视化编排工作台
 
@@ -215,7 +336,19 @@ Drove 内置了一套轻量、零侵入的 Web 编排工作台（默认监听 `h
 2. **双层事前权限守卫 + OS 级进程沙盒**：`readonly` 与 `scoped_write` 角色在 ACP 权限层与 CLI `PreToolUse` 钩子中毫秒级拦截越界写路径，叠加 OS 沙盒（Linux `bwrap` / macOS `sandbox-exec` / Windows Restricted Token）与交单基线树校验形成纵深防御。
 3. **`forkFrom` 热上下文继承与原地切模型兜底**：支持从主控或上游任务克隆会话上下文并自动改写 Worktree 路径；遇到 429 限流时支持同适配器 `h2 drove route --in-place` 原地切模型保进度续跑，跨适配器自动携带前序轨迹降级重试。
 4. **`#ref` 指针优先上下文与 `#contract` 共享契约槽**：大体积上游结果自动折叠为 `@task:<key>#data` 指针按 `jsonPath` 切片读取，并发任务通过有序 `#contract:<seq>` 契约槽实时对齐接口定义。
-5. **Git Worktree 并发隔离与合并**：多个并行写任务默认自动分配独立 Worktree 分支（`conflictPolicy: "auto_worktree"`），启动前做仓库健康预检，通过门禁与审查后串行安全合回。
+5. **架构师确认合入**。架构师会话每轮可看到工作区路径、任务状态和少量改动文件。多个 Worker 或架构师与 Worker 修改同一路径时会提示可能重叠，实际冲突由架构师判断。大仓库扫描超时会标注摘要不完整。只有明确查询时才调用 AOSP Harness。
+   - 用 `h2 drove diff --all --run RUN` 汇总运行中、待确认和保留返工的工作区。用 `h2 drove diff TASK --live` 查看执行命令时的修改，包含未跟踪文件。查看不会更新候选提交。
+   - 合入前执行 `h2 drove diff TASK`，核对候选提交和目标工作区。
+   - 合入、手动登记、驳回和回滚都必须传入 `--candidate`，值为检查差异时的完整候选提交号或 Harness 摘要。手动登记还要用 `--commit` 传入实际落地的提交号。候选变更后需重新检查差异。
+   - 确认接受后执行 `h2 drove merge TASK --candidate SHA`。与候选无关的暂存、未暂存和未跟踪文件会保留。
+   - 快照合入只写回 Worker 增量，不改 HEAD 和暂存区。并行任务让基线前进后，Core 尝试重放增量，在隔离目录对组合结果重跑已配置的任务验证。遇到冲突或验证失败时，由架构师整合并验证，最后用 `h2 drove merged TASK --candidate SHA --commit LANDED_SHA` 登记实际提交。
+   - `h2 drove reject TASK --candidate SHA --reason "修改意见"` 在原工作区返工。`h2 drove rollback TASK --candidate SHA` 丢弃待确认候选、撤销快照增量或回退独立 Git 提交。混合提交需要手动撤销。
+   - 回滚前先处理仍在执行、待审批或保留返工的下游任务，已合入的下游需按依赖逆序回滚。遇到 `downstream_busy` 时按提示处理阻塞项。撤销成功后，原任务变为 `cancelled`，受影响的下游标为 `skipped`，命令返回 `invalidated` 列表。原有验收记录失效，独立任务保持原状。按依赖顺序 `retry` 已回滚任务，再次运行 `complete`。若 `foreachFrom` 已展开条目的输入发生变化，恢复原输入或使用新键提交模板。若收到 `rollback_interrupted`，先检查实际工作区和提交记录再恢复 Run。
+   - Verify 或 Review 产生额外改动会阻止合入。清理或重新导出后再验证。合入开始后，取消会返回 `merge_in_progress`，请等待合入结果。
+   - Git worktree 隔离工作目录。涉及外部仓库时，需为每个写入目标单独提供隔离环境。AOSP Harness 的合入由其自身工具执行。
+   - Worker 复用时会收到基线变化和部分变更路径。若已测得上下文用量达到 65%，下次派单或审查会选择其他健康会话或新建会话。
+   - 在普通 Git 仓库中，Agent 失败后可用 `git for-each-ref refs/herdr2/recovery/` 列出快照，用 `git show refs/herdr2/recovery/尝试ID` 检查修改。快照遵循工作区过滤规则，排除敏感文件、本地符号链接及超过 16 MiB 的文件。重试同一任务时，仅在分支和基线都一致时自动恢复。基线变化时请核对差异。Exec 命令重试默认重新执行。
+   - 启动 Worker 前可执行 `git config --local herdr2.workerCache true`。每个 worktree 独立保存 Cargo 构建产物、Go 构建缓存和 npm 下载缓存。默认关闭，已显式设置的环境变量优先。清理仍会删除目录内的 `node_modules` 等忽略文件，删除 worktree 后其专用缓存也会清除。
 6. **`static | breaker | hybrid` 异构审查与三段式熔断**：用异构只读审查与破坏性测试证伪双重把关质量，同时用三段式硬熔断兜底预算安全。
 
 ---
@@ -225,15 +358,25 @@ Drove 内置了一套轻量、零侵入的 Web 编排工作台（默认监听 `h
 > 日常使用中，这些命令都会由主 Agent 在 `/drove` 与 `/drove-add` 后台自动调用，**普通用户无需手敲**；仅在纯 SSH 排障、手动调整未启动任务或编写自动化脚本时按需查阅即可。
 
 ```bash
+h2 drove plan --file plan.yaml --dry-run            # 提交前校验完整任务图、引用与循环依赖，不创建 Run
 h2 drove ls                                         # 查看所有 Run 列表
 h2 drove show                                       # 查看当前 Run 任务状态、RunBriefing 简报、熔断阶段与热 Worker
+h2 drove wait <run_id> --now --json                 # 重连后立即读取当前待办（nextActions）与状态
+h2 drove recap <run_id> --limit 12                  # 读取长任务精简恢复摘要、失败建议与成本指标
+h2 drove diff --all --run <run_id>                  # 汇总当前 Run 各隔离工作区的改动路径与潜在重叠
+h2 drove diff <task_key>                            # 审查已固定的候选补丁（加 --live 查看当前实时工作区）
+h2 drove merge <task_key> --candidate <sha>         # 显式确认合入已审查的候选提交或 Harness 摘要
+h2 drove reject <task_key> --candidate <sha> --reason "..."  # 驳回候选并在原隔离工作区返工
+h2 drove rollback <task_key> --candidate <sha>      # 丢弃待审候选或回滚已合入改动并列出失效下游
+h2 drove candidates <run_id> --json                 # 分页查看待审候选、风险原因与批量审批资格
+h2 drove approve <run_id> --file reviewed.json      # 批量合入 1–8 项已明确审阅的低/中风险候选
 h2 drove web                                        # 打开或查看 Drove Web 地址（http://127.0.0.1:7799）
 h2 drove inspect <task_key_or_id>                   # 查看某个任务的详细执行与审查记录
 h2 drove edit <task_key> --verify "cargo test"      # 原地修改尚未启动任务的 Spec、依赖、Worktree 或超时设置
 h2 drove route <task_key> --model <m> --in-place    # 运行中遇到限流时，为活跃 Worker 原地热切换备用模型
 h2 drove pause <run_id>                             # 暂停调度新任务
-h2 drove resume <run_id>                            # 恢复执行
-h2 drove retry <task_key_or_id>                     # 手动重试失败任务
+h2 drove resume <run_id> --takeover                 # 恢复执行（原主控关闭后可用 --takeover 接管）
+h2 drove retry <task_key_or_id> --from-attempt <a>  # 按指定失败记录安全重试任务
 h2 drove cancel <task_key> --skip-ok                # 取消单个任务并解绑下游依赖，避免下游任务被级联跳过
 h2 drove cancel <run_id>                            # 取消整个 Run
 ```

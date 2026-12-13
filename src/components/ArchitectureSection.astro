@@ -13,9 +13,9 @@ const pillars = [
     desc: '基于 9 字节多路复用帧协议与共享 endpoints.json，CoreMux 对等直连本机、WSL2 与远程 SSH 执行核（含原生 Channel-FS）；独立 h2 im daemon 网关通过 $/im_uplink 与在途账本实现重启不断连、不丢回复。',
   },
   {
-    tag: '03 · 零污染版本',
-    title: '隐藏 Git Ref 轮次与 Pair 快照',
-    desc: '每个智能体回合及每次 Pair 副手派发均自动在隐藏 Git Ref 中记录树快照，随时纯净 Diff、一键回滚或自然语言 bisect，绝不弄脏 Git 分支。',
+    tag: '03 · 零污染快照与候选隔离',
+    title: '隐藏 Git Ref 快照与临时检出独立验收',
+    desc: '每个智能体回合自动记录隐藏 Git Ref 树快照；Pair 与 Drove 在独立 Worktree 中固定候选提交、于一次性临时检出中独立实跑 Verify，并经显式确认后安全写回增量。',
   },
   {
     tag: '04 · 双层安全边界',
@@ -29,8 +29,8 @@ const pillars = [
   },
   {
     tag: '06 · 质量保障与架构棘轮',
-    title: 'L0–L3 隔离沙盒 QA 与 arch_guard 守卫',
-    desc: '内置 110 条零污染沙盒自动化测试用例、136 个 OpenRPC / 108 条窗口命令契约零漂移校验，以及 arch_guard 架构棘轮基线守护。',
+    title: 'L0–L4 隔离沙盒 QA 与 arch_guard 守卫',
+    desc: '内置 112 条零污染沙盒自动化测试用例、150 个 OpenRPC / 111 条窗口命令契约零漂移校验，以及 arch_guard 架构棘轮基线守护。',
   },
 ];
 ---

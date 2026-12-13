@@ -1,6 +1,6 @@
 ---
 title: "h2 CLI 命令完整参考"
-description: "Herdr2（h2 v2.0.38）命令行工具的完整中文参考手册，涵盖智能体与终端管理、Pair 1v1 双模主从结对、Cron 定时任务与 IM 通知、独立飞书 IM 守护网关、托管 ACP 适配器、历史会话恢复、上下文交接、检查点回滚、Drove 多智能体编排、多端点联邦与 Core AI 助手的全部命令与选项。"
+description: "Herdr2（h2 v2.0.44）命令行工具的完整中文参考手册，涵盖智能体与终端管理、Pair 1v1 隔离候选结对与独立审查、多机聚合 Cron 定时任务、独立飞书 IM 守护网关、托管 ACP 适配器、历史会话恢复、上下文交接、检查点回滚、Drove 多智能体 DAG 编排与候选批审、多端点联邦及 Core AI 助手的全部命令与选项。"
 ---
 
 `h2` 是 **Herdr2** 混合运行时（工作区 PTY 终端 + 后台无头 ACP 多智能体）的命令行入口，可直接在本地终端、脚本或跨机 SSH 联邦中编排智能体与工作区。
@@ -10,7 +10,7 @@ description: "Herdr2（h2 v2.0.38）命令行工具的完整中文参考手册�
 ### 基本约定与全局说明
 
 - **目标地址 `<a|t>`**：支持无头 ACP 智能体地址（如 `a1`）、交互式 PTY 终端地址（如 `t1`）、远端机器地址（如 `machine/a7`）或当前存活节点中的唯一 `--name` 名称。
-- **内置 15 种 `--agent` 预设**：`agy`、`claude`、`codex`、`cursor`、`grok`、`dsh`、`opencode`、`copilot`、`kimi`、`qwen`、`pi`、`hermes`、`glm`、`zcode`、`trae`。
+- **内置 16 种 `--agent` 预设**：`agy`、`claude`、`codex`、`cursor`、`grok`、`dsh`、`opencode`、`copilot`、`kimi`、`qwen`、`pi`、`hermes`、`glm`、`zcode`、`trae`、`qodercn`。
 - **通用全局选项**：
   - `--json`：即使在交互式终端中也强制输出 JSON（管道重定向时除 `read`、`file read`、`exec` 外默认输出 JSON）。
   - `-V` / `--version`：查看 `h2` 版本号。
@@ -54,7 +54,7 @@ description: "Herdr2（h2 v2.0.38）命令行工具的完整中文参考手册�
 | [`h2 put`](#h2-put) | 将本地文件暂存到目标智能体/终端所在机器并打印远端路径 | `<a\|t> <FILE>` |
 | [`h2 handoff`](#h2-handoff) | 跨 ACP/PTY 智能体执行上下文接力、分支分叉、旁路讨论或合入回传 | `--kind`, `--preset`, `--pty`, `--into`, `--worktree`, `--merge-worktree`, `--prompt` |
 | [`h2 checkpoint`](#h2-checkpoint) | 隐藏 Git ref 检查点快照、纯轮次 Diff、双向回滚与回归二分定位 | `ls`, `snap`, `diff`, `rollback`, `bisect` |
-| [`h2 pair`](#h2-pair) | 1v1 主从双 Agent 结对协同（绑定无头 ACP 或后台 CLI 副手、自动快照、验收与回滚） | [`bind`](#h2-pair-bind), [`unbind`](#h2-pair-unbind), [`status`](#h2-pair-status), [`ls`](#h2-pair-ls), [`dispatch`](#h2-pair-dispatch), [`steer`](#h2-pair-steer), [`diff`](#h2-pair-diff), [`rollback`](#h2-pair-rollback), [`reset`](#h2-pair-reset), [`config`](#h2-pair-config), [`config-set`](#h2-pair-config-set) |
+| [`h2 pair`](#h2-pair) | 1v1 主从双 Agent 结对协同（隔离 Worktree 候选提交、可选独立审查员、分工/调查、主会话接管与显式合入） | [`bind`](#h2-pair-bind), [`unbind`](#h2-pair-unbind), [`status`](#h2-pair-status), [`plan`](#h2-pair-plan), [`stats`](#h2-pair-stats), [`result`](#h2-pair-result), [`ls`](#h2-pair-ls), [`explore`](#h2-pair-explore), [`dispatch`](#h2-pair-dispatch), [`steer`](#h2-pair-steer), [`inspect`](#h2-pair-inspect), [`diff`](#h2-pair-diff), [`takeover`](#h2-pair-takeover), [`verify`](#h2-pair-verify), [`merge`](#h2-pair-merge), [`merged`](#h2-pair-merged), [`reject`](#h2-pair-reject), [`rollback`](#h2-pair-rollback), [`reset`](#h2-pair-reset), [`patch`](#h2-pair-patch), [`config`](#h2-pair-config), [`config-set`](#h2-pair-config-set) |
 | [`h2 session`](#h2-session) | 浏览工作区历史 CLI 会话并生成全权限恢复命令与对话读取 | [`ls`](#h2-session-ls), [`read`](#h2-session-read) |
 | [`h2 cron`](#h2-cron) | 创建并管理周期性、一次性或手动触发的 ACP / CLI 任务 | [`status`](#h2-cron-status), [`ls`](#h2-cron-ls), [`get`](#h2-cron-get), [`create`](#h2-cron-create), [`edit`](#h2-cron-edit), [`pause`](#h2-cron-pause), [`resume`](#h2-cron-resume), [`run`](#h2-cron-run), [`cancel`](#h2-cron-cancel), [`rm`](#h2-cron-rm), [`runs`](#h2-cron-runs), [`output`](#h2-cron-output), [`run-trash`](#h2-cron-run-trash), [`run-restore`](#h2-cron-run-restore), [`run-purge`](#h2-cron-run-purge), [`runs-empty-trash`](#h2-cron-runs-empty-trash), [`optimize-schedule`](#h2-cron-optimize-schedule), [`tick`](#h2-cron-tick) |
 
@@ -75,10 +75,10 @@ description: "Herdr2（h2 v2.0.38）命令行工具的完整中文参考手册�
 
 | 命令分组 | 用途说明 | 子命令 |
 |---|---|---|
-| 运行与调度 | 创建、追加、就地编辑、速启、等待、暂停、恢复、取消与收尾 Drove Run | [`plan`](#h2-drove-plan), [`add`](#h2-drove-add), [`edit`](#h2-drove-edit), [`quick`](#h2-drove-quick), [`use`](#h2-drove-use), [`wait`](#h2-drove-wait), [`pause`](#h2-drove-pause), [`resume`](#h2-drove-resume), [`cancel`](#h2-drove-cancel), [`complete`](#h2-drove-complete) |
+| 运行、候选审批与调度 | 计划预检/创建、追加、编辑、速启、等待、恢复摘要、候选审查/合入/批审与收尾 | [`plan`](#h2-drove-plan), [`add`](#h2-drove-add), [`edit`](#h2-drove-edit), [`quick`](#h2-drove-quick), [`use`](#h2-drove-use), [`wait`](#h2-drove-wait), [`recap`](#h2-drove-recap), [`ack-notice`](#h2-drove-ack-notice), [`diff`](#h2-drove-diff), [`merge`](#h2-drove-merge), [`merged`](#h2-drove-merged), [`reject`](#h2-drove-reject), [`rollback`](#h2-drove-rollback), [`candidates`](#h2-drove-candidates), [`approve`](#h2-drove-approve), [`pause`](#h2-drove-pause), [`resume`](#h2-drove-resume), [`cancel`](#h2-drove-cancel), [`complete`](#h2-drove-complete) |
 | 状态、收件箱与干预 | 查看 Run/Task/Message、处理 Worker 提问、下发指导、重试与原地改派路由 | [`status`](#h2-drove-status), [`web`](#h2-drove-web), [`runs`](#h2-drove-runs), [`show`](#h2-drove-show), [`inbox`](#h2-drove-inbox), [`ack`](#h2-drove-ack), [`reply`](#h2-drove-reply), [`send`](#h2-drove-send), [`inspect`](#h2-drove-inspect), [`retry`](#h2-drove-retry), [`route`](#h2-drove-route) |
 | 角色、探测与配置 | 探测已装 ACP 智能体、配置角色与 AI/Magpie 网关、安装技能 | [`roles`](#h2-drove-roles), [`settings`](#h2-drove-settings), [`settings-set`](#h2-drove-settings-set), [`probe`](#h2-drove-probe), [`ai-test`](#h2-drove-ai-test), [`roles-ai-config`](#h2-drove-roles-ai-config), [`magpie-test`](#h2-drove-magpie-test), [`install`](#h2-drove-install) |
-| Worker 协议（`h2 drove worker`） | 由 Drove 派生的 Worker ACP 会话内部调用的协议与预检钩子命令 | [`context`](#h2-drove-worker-context), [`inbox`](#h2-drove-worker-inbox), [`ask`](#h2-drove-worker-ask), [`note`](#h2-drove-worker-note), [`read`](#h2-drove-worker-read), [`contract`](#h2-drove-worker-contract), [`check-path`](#h2-drove-worker-check-path), [`guard-hook`](#h2-drove-worker-guard-hook), [`done`](#h2-drove-worker-done) |
+| Worker 协议（`h2 drove worker`） | 由 Drove 派生的 Worker ACP 会话内部调用的协议、多仓补丁采集与预检钩子命令 | [`context`](#h2-drove-worker-context), [`inbox`](#h2-drove-worker-inbox), [`ask`](#h2-drove-worker-ask), [`note`](#h2-drove-worker-note), [`read`](#h2-drove-worker-read), [`contract`](#h2-drove-worker-contract), [`check-path`](#h2-drove-worker-check-path), [`guard-hook`](#h2-drove-worker-guard-hook), [`patch-init`](#h2-drove-worker-patch-init), [`patch-export`](#h2-drove-worker-patch-export), [`done`](#h2-drove-worker-done) |
 
 ### 原生 IM 机器人、托管适配器、跨机联邦与守护进程工具
 
@@ -737,16 +737,16 @@ Usage: h2 cron get [OPTIONS] <JOB>
 ```
 
 **参数**：
-- `<JOB>`：任务 ID、唯一 ID 前缀或精确名称
+- `<JOB>`：任务 ID、唯一 ID 前缀、任务编号（`#1`、`<machine>/#1`）或精确名称
 
 **选项**：
 - `--json`：强制以 JSON 格式输出
-- `--on <MACHINE>`：指定目标远端机器（参见 `h2 machine ls`）
+- `--on <MACHINE>`（别名 `--device`）：指定目标执行设备（参见 `h2 machine ls`，或传 `local`）
 - `-h, --help`：显示帮助信息
 
 ## h2 cron ls
 
-列出当前已创建的定时/手动任务（命令别名：`h2 cron list`）。
+列出当前已创建的定时/手动任务（默认跨已连接远端设备聚合展示；命令别名：`h2 cron list`）。
 
 ```text
 Usage: h2 cron ls [OPTIONS]
@@ -755,7 +755,8 @@ Usage: h2 cron ls [OPTIONS]
 **选项**：
 - `--all`：同时包含已暂停、已完成与异常终止的任务
 - `--json`：强制以 JSON 格式输出
-- `--on <MACHINE>`：指定目标远端机器（参见 `h2 machine ls`）
+- `--here`：仅列出本机任务，不聚合远端设备任务
+- `--on <MACHINE>`（别名 `--device`）：指定目标执行设备（参见 `h2 machine ls`，或传 `local`）
 - `-h, --help`：显示帮助信息
 
 ## h2 cron optimize-schedule
@@ -927,13 +928,14 @@ Usage: h2 cron runs [OPTIONS] [JOB]
 ```
 
 **参数**：
-- `[JOB]`：可选的任务 ID、前缀或名称过滤条件
+- `[JOB]`：可选的任务 ID、前缀、任务编号（`#1`、`<machine>/#1`）或名称过滤条件
 
 **选项**：
 - `--json`：强制以 JSON 格式输出
 - `--limit <LIMIT>`：最多显示的记录条数（范围 `1..=500`，默认 `20`）
 - `--trash`：查看回收站中的已回收运行记录，而非活跃历史记录
-- `--on <MACHINE>`：指定目标远端机器（参见 `h2 machine ls`）
+- `--here`：仅列出本机运行记录，不聚合远端设备记录
+- `--on <MACHINE>`（别名 `--device`）：指定目标执行设备（参见 `h2 machine ls`，或传 `local`）
 - `-h, --help`：显示帮助信息
 
 ## h2 cron runs-empty-trash
@@ -1002,6 +1004,15 @@ Usage: h2 drove [OPTIONS] [COMMAND]
 ```
 
 **子命令**：
+- `candidates`：分页审阅已固定的候选补丁、风险评估原因与批量审批资格
+- `approve`：从包含 `taskId`、`candidate` 与 `reviewId` 的 JSON 数组中批量合入 1–8 项已明确审阅的候选
+- `ack-notice`：确认收到当前决策提醒（不会代替任何候选审批或提问回复）
+- `recap`：从阻塞项、执行结果、恢复建议与成本指标的有界快照中恢复编排协调
+- `diff`：审阅已冻结的候选补丁、当前实时 Worktree（`--live`）或全 Run 文件重叠汇总（`--all`）
+- `merge`：将已通过验证并审阅确认的候选合入编排者分支
+- `merged`：登记由编排者手动解决冲突并验证后落地的提交
+- `reject`：将保留的隔离工作区退回给 Worker 继续返工修改
+- `rollback`：丢弃未合入任务或回滚其独立落地提交（并列出级联失效的下游任务）
 - `status`：查看 Drove Web 服务、角色配置、AI 状态与活跃 Run
 - `web`：打印或在浏览器中打开 Drove Web UI 地址
 - `runs`（别名 `ls`）：列出 Drove Run 记录（只读）
@@ -1011,11 +1022,11 @@ Usage: h2 drove [OPTIONS] [COMMAND]
 - `ai-test` / `magpie-test`：测试轻量级 AI 助手或可选 Magpie 配额网关连通性
 - `roles-ai-config`：使用已配置的 AI 助手自动规划 Drove 角色、模型、擅长标签与路由说明
 - `use`：设置后续 CLI 命令默认使用的当前活跃 Run ID
-- `plan` / `add` / `edit` / `quick`：从 YAML/JSON 计划创建 Run、向已有 Run 追加任务、就地编辑未启动任务，或单条命令速启任务
-- `wait` / `inbox` / `show` / `ack` / `reply`：等待协调消息或 Run 结束、查看/确认/回复 Worker 提问
-- `send` / `inspect` / `retry` / `route`：向运行中 Worker 发指导、排查诊断、重试任务，或改派角色/模型（`--in-place` 支持原地热切模型）
-- `cancel` / `complete` / `pause` / `resume`：取消任务或 Run、完成收尾校验、暂停或恢复调度
-- `worker`：由派生 Worker ACP 会话内部调用的协议子命令组
+- `plan` / `add` / `edit` / `quick`：预检或创建 Run、向已有 Run 追加任务、就地编辑未启动任务，或单条命令速启任务
+- `wait` / `inbox` / `show` / `ack` / `reply`：等待协调消息或 Run 结束（`--now` 立即拉取）、查看/确认/回复 Worker 提问
+- `send` / `inspect` / `retry` / `route`：向运行中 Worker 发指导、排查诊断、按失败 attempt 重试任务，或改派角色/模型（`--in-place` 支持原地热切模型）
+- `cancel` / `complete` / `pause` / `resume`：取消任务或 Run、完成收尾校验、暂停或恢复调度（`--takeover` 支持跨会话接管）
+- `worker`：由派生 Worker ACP 会话内部调用的协议与补丁采集子命令组
 - `install`：安装 Drove 配套智能体技能（`drove`、`drove-add`、`drove-setup`）
 
 **选项**：
@@ -1036,6 +1047,23 @@ Usage: h2 drove ack [OPTIONS] <MESSAGE_ID>
 **选项**：
 - `--json`：强制以 JSON 格式输出
 - `--on <MACHINE>`：指定目标远端机器
+- `-h, --help`：显示帮助信息
+
+## h2 drove ack-notice
+
+确认已收到当前决策提醒通知（仅抑制当前批次重复提醒，不会批准任何候选或回复任何提问）。
+
+```text
+Usage: h2 drove ack-notice [OPTIONS] <RUN> <NOTICE>
+```
+
+**参数**：
+- `<RUN>`：目标 Run ID
+- `<NOTICE>`：从 `h2 drove recap` 返回的通知标识（Notice ID）
+
+**选项**：
+- `--json`：强制以 JSON 格式输出
+- `--on <ON>`：指定目标远端机器
 - `-h, --help`：显示帮助信息
 
 ## h2 drove add
@@ -1080,6 +1108,24 @@ Usage: h2 drove ai-test [OPTIONS]
 - `--consume`：读取 `--file` 后立即删除该临时文件
 - `-h, --help`：显示帮助信息
 
+## h2 drove approve
+
+从包含 `taskId`、`candidate` 与 `reviewId` 的 JSON 数组中批量合入 1–8 项已明确审阅的低/中风险候选。
+
+```text
+Usage: h2 drove approve [OPTIONS] --file <FILE> <RUN>
+```
+
+**参数**：
+- `<RUN>`：目标 Run ID（可选冠以 `machine/` 前缀）
+
+**选项**：
+- `--file <FILE>`：仅包含主控明确选中并审阅通过条目的 JSON 文件路径
+- `--json`：强制以 JSON 格式输出
+- `--resume <RESUME>`：使用针对剩余未完成项重新审阅生成的 JSON 文件继续执行中断批次
+- `--on <ON>`：指定目标远端机器
+- `-h, --help`：显示帮助信息
+
 ## h2 drove cancel
 
 取消指定任务（按 Task ID 或 Key），或在不传任务目标时取消整个 Run。
@@ -1096,6 +1142,23 @@ Usage: h2 drove cancel [OPTIONS] [TARGET]
 - `--skip-ok`：将该已取消任务从下游待执行任务的依赖中剥离，避免下游任务被级联跳过
 - `--run <RUN>`：指定所属 Run ID
 - `--on <MACHINE>`：指定目标远端机器
+- `-h, --help`：显示帮助信息
+
+## h2 drove candidates
+
+分页查看当前 Run 中已固定的候选补丁、风险评估原因与批量审批资格（每页最多 8 项）。
+
+```text
+Usage: h2 drove candidates [OPTIONS] <RUN>
+```
+
+**参数**：
+- `<RUN>`：目标 Run ID（可选冠以 `machine/` 前缀）
+
+**选项**：
+- `--json`：强制以 JSON 格式输出
+- `--offset <OFFSET>`：从上一页返回的 `nextOffset` 位置继续翻页（默认 `0`）
+- `--on <ON>`：指定目标远端机器
 - `-h, --help`：显示帮助信息
 
 ## h2 drove complete
@@ -1115,6 +1178,25 @@ Usage: h2 drove complete [OPTIONS] [RUN]
 - `--summary <SUMMARY>`：本次 Run 的最终完成总结
 - `--force`：强制完成（跳过部分未就绪检查）
 - `--on <MACHINE>`：指定目标远端机器
+- `-h, --help`：显示帮助信息
+
+## h2 drove diff
+
+检查已固定的任务候选补丁、当前活跃 Worktree 实时改动（`--live`）或全 Run 隔离工作区的文件重叠汇总（`--all`）。
+
+```text
+Usage: h2 drove diff [OPTIONS] [TASK]
+```
+
+**参数**：
+- `[TASK]`：任务 Key 或 ID
+
+**选项**：
+- `--json`：强制以 JSON 格式输出
+- `--live`：读取当前隔离 Worktree 相对于本轮基线的实时内容（含未跟踪文件，不改变已固定候选）
+- `--all`：汇总该 Run 内所有隔离任务的实时改动文件及潜在路径重叠提示
+- `--run <RUN>`：使用任务 Key 或 `--all` 时指定所属 Run ID
+- `--on <ON>`：指定目标远端机器
 - `-h, --help`：显示帮助信息
 
 ## h2 drove edit
@@ -1212,6 +1294,43 @@ Usage: h2 drove magpie-test [OPTIONS]
 - `--on <MACHINE>`：指定目标远端机器
 - `-h, --help`：显示帮助信息
 
+## h2 drove merge
+
+将已通过验证并经主控审阅的候选提交合入编排者目标分支（保留无关的本地改动与暂存区）。
+
+```text
+Usage: h2 drove merge [OPTIONS] --candidate <CANDIDATE> <TASK>
+```
+
+**参数**：
+- `<TASK>`：任务 Key 或 ID
+
+**选项**：
+- `--json`：强制以 JSON 格式输出
+- `--run <RUN>`：使用任务 Key 时指定所属 Run ID
+- `--on <ON>`：指定目标远端机器
+- `--candidate <CANDIDATE>`：从 `h2 drove diff <TASK>` 获取的精确候选提交 SHA 或 AOSP Harness 清单摘要（必填）
+- `-h, --help`：显示帮助信息
+
+## h2 drove merged
+
+在主控手动解决冲突并完成验证后，登记目标分支上实际落地的提交号。
+
+```text
+Usage: h2 drove merged [OPTIONS] --candidate <CANDIDATE> --commit <COMMIT> <TASK>
+```
+
+**参数**：
+- `<TASK>`：任务 Key 或 ID
+
+**选项**：
+- `--json`：强制以 JSON 格式输出
+- `--run <RUN>`：使用任务 Key 时指定所属 Run ID
+- `--on <ON>`：指定目标远端机器
+- `--candidate <CANDIDATE>`：从 `h2 drove diff <TASK>` 获取的精确候选提交 SHA 或 Harness 清单摘要（必填）
+- `--commit <COMMIT>`：目标分支上实际代表该已集成工作的完整 Commit SHA（必填）
+- `-h, --help`：显示帮助信息
+
 ## h2 drove pause
 
 暂停指定 Run 的新任务调度（已在运行的 Worker 不受强制中止影响）。
@@ -1238,11 +1357,12 @@ Usage: h2 drove plan [OPTIONS]
 ```
 
 **选项**：
-- `--file <FILE>`：计划 YAML 或 JSON 文件（支持 `{ objective?, maxConcurrency?, verify?, tasks: [...] }` 或任务数组）
+- `--dry-run`（别名 `--validate-only`）：在启动 Run 前校验整张任务依赖图、引用与循环依赖并预览展开结果，不创建或切换当前 Run
 - `--json`：强制以 JSON 格式输出
+- `--file <FILE>`：计划 YAML 或 JSON 文件（支持 `{ objective?, maxConcurrency?, verify?, tasks: [...] }` 或任务数组）
 - `--stdin`：从标准输入读取 YAML/JSON 计划
 - `--objective <OBJECTIVE>`：本次 Run 的总体目标（默认取计划内 `objective` 或目录名）
-- `--cwd <CWD>`：工作区根目录（默认当前工作目录）
+- `--cwd <CWD>`：工作区根目录（优先取计划内 `cwd`，否则默认当前工作目录）
 - `--max-concurrency <MAX_CONCURRENCY>`：最大并行 Worker 数（范围 `1..16`）
 - `--verify <VERIFY>`：在 `complete` 阶段执行的 Run 级验证命令
 - `--session <SESSION>`：覆盖协调器会话地址（默认自动取 `$H2_AGENT_ID` 或 `$H2_TERMINAL_ID`）
@@ -1285,6 +1405,44 @@ Usage: h2 drove quick [OPTIONS] <PROMPT>
 - `--on <MACHINE>`：指定目标远端机器
 - `-h, --help`：显示帮助信息
 
+## h2 drove recap
+
+读取有界的 Run 状态快照（包含目标、近期任务结果、阻塞项、失败恢复建议、批次进度与耗时/成本指标），用于长任务恢复或增量轮询。
+
+```text
+Usage: h2 drove recap [OPTIONS] <RUN>
+```
+
+**参数**：
+- `<RUN>`：目标 Run ID（可选冠以 `machine/` 前缀）
+
+**选项**：
+- `--json`：强制以 JSON 格式输出
+- `--limit <LIMIT>`：每个分区最多返回的任务、待办动作与消息条数（范围 `1..=50`，默认 `12`）
+- `--since-ms <SINCE_MS>`：仅包含在该毫秒游标及之后更新的任务与决策历史（默认 `0`）
+- `--budget-bytes <BUDGET_BYTES>`：紧凑 JSON 响应的最大字节预算（范围 `4096..=131072`，默认 `32768`）
+- `--on <ON>`：指定目标远端机器
+- `-h, --help`：显示帮助信息
+
+## h2 drove reject
+
+驳回待确认候选并将保留的隔离工作区退回给 Worker 继续返工修改。
+
+```text
+Usage: h2 drove reject [OPTIONS] --candidate <CANDIDATE> <TASK>
+```
+
+**参数**：
+- `<TASK>`：任务 Key 或 ID
+
+**选项**：
+- `--json`：强制以 JSON 格式输出
+- `--run <RUN>`：使用任务 Key 时指定所属 Run ID
+- `--on <ON>`：指定目标远端机器
+- `--candidate <CANDIDATE>`：从 `h2 drove diff <TASK>` 获取的精确候选提交 SHA 或 Harness 清单摘要（必填）
+- `--reason <REASON>`：要求 Worker 在保留工作区中继续修改的具体意见
+- `-h, --help`：显示帮助信息
+
 ## h2 drove reply
 
 回复来自 Worker 的阻塞提问或升级求助消息，使 Worker 得以继续执行。
@@ -1304,7 +1462,7 @@ Usage: h2 drove reply [OPTIONS] <MESSAGE_ID> <BODY>
 
 ## h2 drove resume
 
-恢复处于暂停状态的 Drove Run，继续调度待执行任务。
+恢复处于暂停状态的 Drove Run（或通过 `--takeover` 在原编排者关闭后接管该 Run）。
 
 ```text
 Usage: h2 drove resume [OPTIONS] [RUN]
@@ -1315,13 +1473,14 @@ Usage: h2 drove resume [OPTIONS] [RUN]
 
 **选项**：
 - `--json`：强制以 JSON 格式输出
+- `--takeover`：将当前活跃的本地会话绑定接管到因原编排者关闭（`coordinator_closed`）而暂停的 Run
 - `--run <RUN>`：Run ID（与位置参数 `<RUN>` 等价）
 - `--on <MACHINE>`：指定目标远端机器
 - `-h, --help`：显示帮助信息
 
 ## h2 drove retry
 
-重试失败或中断的任务，可选附带修复提示或更换角色、智能体、模型及审查配置。
+重试失败或中断的任务，支持绑定特定失败 attempt 防止误用过期决策，或附带修复提示及更换角色、智能体与模型。
 
 ```text
 Usage: h2 drove retry [OPTIONS] <TASK>
@@ -1331,8 +1490,9 @@ Usage: h2 drove retry [OPTIONS] <TASK>
 - `<TASK>`：待重试的任务 ID 或 Key
 
 **选项**：
-- `--hint <HINT>`：传递给新一轮尝试的补充提示或修复建议
+- `--from-attempt <FROM_ATTEMPT>`：仅重试由 `recap` 定位的特定失败 attempt（拒绝过期的重试请求）
 - `--json`：强制以 JSON 格式输出
+- `--hint <HINT>`：传递给下一轮 Worker 的修复指导说明
 - `--role <ROLE>`：覆盖重试使用的角色
 - `--agent <AGENT>`：覆盖重试使用的 ACP 智能体预设
 - `--model <MODEL>`：覆盖重试使用的模型
@@ -1378,6 +1538,24 @@ Usage: h2 drove roles-ai-config [OPTIONS]
 - `--language <LANGUAGE>`：擅长标签与理由说明的首选语言（如 `zh-CN` 或 `en`）
 - `--on <MACHINE>`：指定目标远端机器
 - `--consume`：读取 `--file` 后立即删除该文件
+- `-h, --help`：显示帮助信息
+
+## h2 drove rollback
+
+丢弃尚未合入的待确认任务候选，或撤销已应用的快照增量 / 独立落地提交（回滚已合入任务时清除旧 Run 验收记录并返回级联失效的 `invalidated` 下游列表）。
+
+```text
+Usage: h2 drove rollback [OPTIONS] --candidate <CANDIDATE> <TASK>
+```
+
+**参数**：
+- `<TASK>`：任务 Key 或 ID
+
+**选项**：
+- `--json`：强制以 JSON 格式输出
+- `--run <RUN>`：使用任务 Key 时指定所属 Run ID
+- `--on <ON>`：指定目标远端机器
+- `--candidate <CANDIDATE>`：从 `h2 drove diff <TASK>` 获取的精确候选提交 SHA 或 Harness 清单摘要（必填）
 - `-h, --help`：显示帮助信息
 
 ## h2 drove route
@@ -1527,6 +1705,7 @@ Usage: h2 drove wait [OPTIONS] [RUN]
 - `--json`：强制以 JSON 格式输出
 - `--run <RUN>`：Run ID（与位置参数 `<RUN>` 等价）
 - `--timeout <TIMEOUT>`：等待超时时间（秒，默认 `300`）
+- `--now`：立即读取当前待处理决策（`nextActions`）与进度快照（适合重连后快速同步，不阻塞等待）
 - `--since-seq <SINCE_SEQ>`：仅等待大于该事件序号的新变更（默认 `0`）
 - `--on-task-done`（别名 `--on-change`）：只要有任意新任务进入终态即立即返回，不必等待整个 Run 结算
 - `--full`：返回完整任务规格而非精简任务摘要
@@ -1565,6 +1744,8 @@ Usage: h2 drove worker [OPTIONS] <COMMAND>
 - `contract`：在 Run 契约频道上发布或列出共享接口契约
 - `check-path`：零 RPC 极速预检目标文件路径是否满足当前 Worker 角色的 `allowedPaths` 写范围
 - `guard-hook`：零 RPC `PreToolUse` 钩子，从 stdin 读取工具调用 JSON 并在越界编辑时返回退出码 `2`
+- `patch-init`：在修改 1..N 个外部/多仓目录前幂等记录 `git write-tree` 或目录基线
+- `patch-export`：跨已初始化/指定仓库（或 `--stdin` / `--from-file`）导出统一 Diff 到当前 attempt 的 `.patch` 槽位
 - `done`：向 Drove 守护进程门禁提交任务完成结果或显式失败报告
 
 **选项**：
@@ -1652,6 +1833,7 @@ Usage: h2 drove worker done [OPTIONS]
 - `--data <DATA>`：附带的结构化输出数据
 - `--files <FILES>`：涉及变更的关键文件列表
 - `--no-retry`：标记失败后不再自动重试
+- `--no-changes`：显式声明本任务无需修改任何代码或文件（跳过 `.patch` 门禁要求）
 - `--attempt <ATTEMPT>`：可选显式 attempt ID（默认使用当前 Worker 活跃的 attempt）
 - `-h, --help`：显示帮助信息
 
@@ -1695,6 +1877,42 @@ Usage: h2 drove worker note [OPTIONS] <TEXT>
 - `--json`：强制以 JSON 格式输出
 - `--subject <SUBJECT>`：可选便笺主题标题
 - `--attempt <ATTEMPT>`：可选显式 attempt ID（默认使用当前 Worker 活跃的 attempt）
+- `-h, --help`：显示帮助信息
+
+## h2 drove worker patch-export
+
+跨已通过 `patch-init` 记录基线或显式指定的仓库目录（或从 `--stdin` / `--from-file`）导出统一 Diff 至当前 attempt 的 `.patch` 产物槽位。
+
+```text
+Usage: h2 drove worker patch-export [OPTIONS] [PATHS]...
+```
+
+**参数**：
+- `[PATHS]...`：事先未调用 `patch-init` 时可选传入的一个或多个仓库或目录根路径
+
+**选项**：
+- `--files <FILES>`：可选逗号分隔的文件过滤列表，限制导出的 Diff 路径范围
+- `--json`：强制以 JSON 格式输出
+- `--append`：追加写入现有 `<attempt_id>.patch` 而非覆盖（用于合并本地与远端/多仓 Diff）
+- `--stdin`：从标准输入读取统一 Diff 文本（例如 `buildlink exec '...' | h2 drove worker patch-export --stdin`）
+- `--from-file <PATH>`：从本地文件路径导入统一 Diff 文本（例如从远端主机拉回的补丁文件）
+- `--attempt <ATTEMPT>`：可选显式 attempt ID
+- `-h, --help`：显示帮助信息
+
+## h2 drove worker patch-init
+
+在修改 1..N 个仓库或目录前幂等记录编辑前 `git write-tree` 或目录快照基线（不触碰 `HEAD` 与 `.git/index`）。
+
+```text
+Usage: h2 drove worker patch-init [OPTIONS] [PATHS]...
+```
+
+**参数**：
+- `[PATHS]...`：目标 Git 仓库或目录根路径（默认取当前 Worker 工作区 `cwd`）
+
+**选项**：
+- `--attempt <ATTEMPT>`：可选显式 attempt ID
+- `--json`：强制以 JSON 格式输出
 - `-h, --help`：显示帮助信息
 
 ## h2 drove worker read
@@ -2516,7 +2734,7 @@ Usage: h2 mcp [OPTIONS]
 
 ## h2 pair
 
-管理 1 对 1 主从双 Agent 结对协同（Pair Mode）：为交互式 CLI 主会话（`t*`）或 ACP 主会话（`a*`）绑定专属无头 ACP 副手（`a*`，默认）或后台 PTY CLI 副手（`t*`，`--kind cli` / `--cli`），活跃执行期间无硬性墙钟超时，支持无感 `<h2-pair>` 注入、首轮上下文蒸馏同步、派发前后隐藏 Git Ref 自动快照、`--check` / `--verify` 门禁（含 1 轮自动修复重试）、增量 Diff 审查与一键回滚。
+管理 1 对 1 主从双 Agent 结对协同（Pair Mode）：为交互式 CLI 主会话（`t*`）或 ACP 主会话（`a*`）绑定专属无头 ACP 副手（`a*`，默认）或后台 PTY CLI 副手（`t*`，`--kind cli` / `--cli`）及可选独立只读审查员（`--reviewer`），副手始终在独立 Worktree（或 AOSP Harness 多仓工作树）中编码，固定候选提交后于一次性洁净检出独立实跑 `--verify`，支持分工建议（`plan`）、只读调查（`explore`）、已读增量复核（`inspect`）、任务计量（`stats`）、主会话接管重验（`takeover` / `verify`）、显式确认合入（`merge`）与回滚预览（`rollback --dry-run`）。
 
 ```text
 Usage: h2 pair [OPTIONS] <COMMAND>
@@ -2524,16 +2742,27 @@ Usage: h2 pair [OPTIONS] <COMMAND>
 
 **子命令**：
 - `config`：读取全局与各工作区默认的 Pair Mode 配置
-- `config-set`：更新全局或指定工作区的默认 Pair 副手配置（`pair.json`）
-- `bind`：为指定主 CLI（`t*`）或 ACP（`a*`）会话绑定副手（默认无头 ACP `a*`，或通过 `--kind cli` / `--cli` 绑定后台 PTY CLI `t*`；默认立即派生并分配 ID，除非传入 `--lazy`）
-- `unbind`：解除主会话与配对副手的绑定关系（可选保留副手进程存活）
-- `status`（别名 `get`）：查看指定主会话的配对副手状态、配置与近期派发历史
+- `config-set`：更新全局或指定工作区的默认 Pair 副手与审查员配置（`pair.json`）
+- `bind`：为指定主 CLI（`t*`）或 ACP（`a*`）会话绑定副手与可选审查员（默认立即派生副手进程，传入 `--lazy` 延迟到首次派发）
+- `unbind`：解除主会话与配对副手的绑定关系（可选 `--keep-sub` 保留副手进程与目录直至退出）
+- `status`（别名 `get`）：查看指定主会话的配对副手/审查员状态、活跃任务（`--compact`）与近期派发历史
+- `plan`：按风险级别与验证条件建议直接修改、调查、委派实现、独立审查或接管（不发起派单）
+- `stats`：按保留任务汇总尝试次数、各角色用量覆盖率、已知费用与验证结果
+- `result`：按分区读取当前绑定保留的某次派单详情（摘要/验证日志/审查/文件/外部证据），无需重跑任务
 - `ls`（别名 `list`）：列出当前所有活跃的 1v1 结对绑定及默认 Pair Mode 配置
-- `dispatch`：将具体子任务派发给配对副手，并返回其回复摘要、Diff 统计与独立验证结果
+- `explore`：使用独立只读沙盒 ACP 进程调查主工作区基线（要求目标机支持 Linux `bwrap` 与沙盒）
+- `dispatch`：将具体子任务派发给配对副手，固定候选后运行独立验证与可选审查（支持 `--compact`）
 - `steer`：向正在执行中的配对副手发送轮中纠偏指导
-- `diff`：读取最近一次（或指定 `dispatch-id`）配对派发产出的检查点统一 Diff
-- `rollback`：将工作区文件精准回滚到某次派发前捕获的隐藏 Git Ref 快照
-- `reset`：终止当前存活的配对副手并清空其上下文，同时保持结对绑定关系（下次派发自动全新拉起）
+- `inspect`：查看自上次记录已读以来的增量候选变更（仅记录阅读回执，不代表批准或合入）
+- `diff`：审阅最近一次或指定派单的已固定候选 Diff、本轮增量（`--attempt`）、实时工作区（`--live`）或外部仓库补丁（`--external-repo`）
+- `takeover`：在原隔离工作区中由主会话接管失败或被拒绝的派发（保留空闲副手与审查员进程）
+- `verify`：主会话接管修改后在临时洁净检出中重新运行验收（通过后仍需显式 `merge`）
+- `merge`：通过快进或应用快照增量接受待审候选提交
+- `merged`：由主会话在手动解决冲突并验证后登记目标分支上的实际落地提交
+- `reject`：将待审候选退回保留的隔离工作区供下一轮继续返工（不丢弃已有修改）
+- `rollback`：预览（`--dry-run`）并丢弃未合入修改、撤销快照增量或回退独立提交
+- `reset`：终止当前存活的配对副手并清空其上下文，同时保持结对绑定关系
+- `patch`：由副手调用的按派单零 RPC 多仓/外部 `.patch` 记录与范围导出工具
 
 **选项**：
 - `--json`：强制以 JSON 格式输出
@@ -2560,13 +2789,27 @@ Usage: h2 pair bind [OPTIONS]
 - `--fast <FAST>`：对支持的适配器（如 Codex）开启或关闭快速执行模式（`true` 或 `false`）
 - `--permissions <PERMISSIONS>`：ACP 权限策略（默认为 `approve-all`；可选：`approve-all`、`approve-reads`、`deny-all`、`ask`）
 - `--sandbox <SANDBOX>`：是否在 Herdr2 跨平台操作系统沙盒中运行副手（默认 `true`）
-- `--auto-checkpoint <AUTO_CHECKPOINT>`：是否在每次派发前后自动拍摄隐藏 Git Ref 快照（默认 `true`）
+- `--auto-checkpoint <AUTO_CHECKPOINT>`：旧版快照兼容偏好项（Worktree 隔离现已始终启用）
 - `--auto-sync-context <AUTO_SYNC_CONTEXT>`：是否在首次派发时自动将主会话近期上下文蒸馏同步给副手（默认 `true`）
 - `--timeout <TIMEOUT>`：单次派发等待的默认超时秒数
-- `--idle-ttl <IDLE_TTL>`：配对副手空闲多少秒后自动休眠回收进程（`0` 表示禁用空闲休眠）
+- `--verify-timeout <VERIFY_TIMEOUT>`：独立 `--verify` 执行的默认超时秒数（默认 `200`；`0` 表示禁用硬上限）
+- `--idle-ttl <IDLE_TTL>`：配对副手与审查员空闲多少秒后可自动休眠（`0` 表示禁用空闲休眠）
 - `--system-prompt <SYSTEM_PROMPT>`：附加给副手的可选系统提示词
+- `--reviewer-access <REVIEWER_ACCESS>`：审查员访问策略：`prompt`（默认，只读提示约束与本地轮后变更检查）或 `restricted`（要求 ACP + Linux `bwrap`，仅批准读取类权限并将主仓与隔离工作区只读挂载）
+- `--reviewer <AGENT>`：启用独立只读审查员智能体（指定 ACP 预设）
+- `--reviewer-enabled <REVIEWER_ENABLED>`：启用或停用审查员（`true` 或 `false`；彻底移除请用 `--no-reviewer`）
+- `--no-reviewer`：停用并移除已绑定的审查员
+- `--reviewer-kind <REVIEWER_KIND>`：审查员执行平面：`acp`（默认）或 `cli`
+- `--reviewer-cli`：`--reviewer-kind cli` 的简写
+- `--reviewer-arg <ARG>`：审查员自定义 CLI 命令/参数（可重复传入）
+- `--clear-reviewer-args`：清除审查员的自定义 CLI 命令/参数
+- `--reviewer-model <REVIEWER_MODEL>`：审查员模型覆盖
+- `--reviewer-effort <REVIEWER_EFFORT>`：审查员思考强度（`low`、`medium`、`high`、`xhigh`、`max`）
+- `--reviewer-fast <REVIEWER_FAST>`：开启或关闭审查员快速模式（`true` 或 `false`）
+- `--review-rounds <N>`（别名 `--reviewer-max-rounds`）：单个子任务的最大审查轮数（`1..=5`，默认 `2`）
 - `--cwd <CWD>`：可选的工作目录覆盖
-- `--lazy`：推迟到首次 `dispatch` 时再派生 ACP 副手进程，而非绑定时立即分配 `a*` 会话
+- `--lazy`：推迟到首次 `dispatch` 时再派生副手进程，而非绑定时立即分配会话
+- `--spawn-reviewer`：绑定时立即预热启动已配置的审查员会话，无需等到首轮审查
 - `--on <MACHINE>`：指定目标远端机器（参见 `h2 machine ls`）
 - `-h, --help`：显示帮助信息
 
@@ -2603,11 +2846,24 @@ Usage: h2 pair config-set [OPTIONS]
 - `--fast <FAST>`：开启或关闭快速执行模式（`true` 或 `false`）
 - `--permissions <PERMISSIONS>`：默认 ACP 权限策略（`approve-all`、`approve-reads`、`ask`、`deny-all`）
 - `--sandbox <SANDBOX>`：开启或关闭配对副手的 OS 进程沙盒（`true` 或 `false`）
-- `--auto-checkpoint <AUTO_CHECKPOINT>`：开启或关闭派发前后的自动隐藏 Git Ref 快照（`true` 或 `false`）
+- `--auto-checkpoint <AUTO_CHECKPOINT>`：旧版快照兼容偏好项（Worktree 隔离现已始终启用）
 - `--auto-sync-context <AUTO_SYNC_CONTEXT>`：开启或关闭首轮主→从精炼上下文同步（`true` 或 `false`）
 - `--timeout <TIMEOUT>`：单次派发默认等待超时秒数
+- `--verify-timeout <VERIFY_TIMEOUT>`：独立 `--verify` 执行默认超时秒数（默认 `200`；`0` 禁用硬上限）
 - `--idle-ttl <IDLE_TTL>`：空闲自动休眠秒数（`0` 表示禁用休眠）
 - `--auto-bind <AUTO_BIND>`：是否在新建主会话时自动绑定默认副手（`true` 或 `false`）
+- `--reviewer-access <REVIEWER_ACCESS>`：默认审查员访问策略（`prompt` 或 `restricted`）
+- `--reviewer <AGENT>`：启用默认独立审查员智能体（ACP 预设）
+- `--reviewer-enabled <REVIEWER_ENABLED>`：启用或停用默认审查员（`true` 或 `false`）
+- `--no-reviewer`：停用并移除默认审查员配置
+- `--reviewer-kind <REVIEWER_KIND>`：审查员执行平面（`acp` 或 `cli`）
+- `--reviewer-cli`：`--reviewer-kind cli` 的简写
+- `--reviewer-arg <ARG>`：审查员自定义 CLI 命令/参数（可重复传入）
+- `--clear-reviewer-args`：清除审查员自定义 CLI 命令/参数
+- `--reviewer-model <REVIEWER_MODEL>`：审查员模型覆盖
+- `--reviewer-effort <REVIEWER_EFFORT>`：审查员思考强度（`low`、`medium`、`high`、`xhigh`、`max`）
+- `--reviewer-fast <REVIEWER_FAST>`：审查员快速执行模式（`true` 或 `false`）
+- `--review-rounds <N>`（别名 `--reviewer-max-rounds`）：单个子任务的最大审查轮数（`1..=5`，默认 `2`）
 - `--workspace <DIR>`：将该副手配置保存为指定工作区 `<DIR>` 的专属覆盖，而非修改全局默认
 - `--clear-workspace <DIR>`：清除指定工作区 `<DIR>` 的专属副手覆盖配置
 - `--clear-default`：清除已配置的全局默认副手
@@ -2616,23 +2872,26 @@ Usage: h2 pair config-set [OPTIONS]
 
 ## h2 pair diff
 
-读取最近一次（或指定 `dispatch-id`）配对派发在隐藏 Git Ref 快照间产生的纯净统一 Diff。
+审阅最近一次或指定派单的已固定候选 Diff，或通过 `--live` 读取活跃隔离工作区的当前修改。
 
 ```text
 Usage: h2 pair diff [OPTIONS]
 ```
 
 **选项**：
+- `--attempt`：仅展示本轮副手相对于本轮起始树的修改增量
 - `--json`：强制以 JSON 格式输出
 - `--main <MAIN>`：主智能体或终端（`t*`、`a*` 或名称；默认当前会话）
-- `--dispatch-id <DISPATCH_ID>`：指定派发记录 ID（`dp_...`；默认取最近一次含快照的派发）
+- `--dispatch-id <DISPATCH_ID>`：指定派发记录 ID（`dp_...`；默认取最近一次派发）
+- `--live`：读取活跃隔离 Worktree 中当前的已暂存、未暂存与未跟踪修改
+- `--external-repo <EXTERNAL_REPO>`：仅读取指定外部仓库名已保存的审查补丁
 - `--path <PATH>`：仅过滤查看指定相对文件路径的统一 Diff
 - `--on <MACHINE>`：指定目标远端机器（参见 `h2 machine ls`）
 - `-h, --help`：显示帮助信息
 
 ## h2 pair dispatch
 
-将具体编码、测试或排障子任务委派给配对副手执行，自动捕获前后快照、运行门禁并返回回复、Diff 统计与校验结果。
+将具体编码、测试或排障子任务委派给配对副手在独立 Worktree 中执行，固定候选后运行独立验证与可选审查。
 
 ```text
 Usage: h2 pair dispatch [OPTIONS] [TASK]
@@ -2642,6 +2901,7 @@ Usage: h2 pair dispatch [OPTIONS] [TASK]
 - `[TASK]`：交由副手执行的具体任务说明（省略或搭配 `--stdin` 传 `-` 可从标准输入读取）
 
 **选项**：
+- `--compact`：返回精简摘要，省去副手长回复、完整补丁与验证日志（后续按 ID 调用 `pair diff` 与 `pair result` 查看详情）
 - `--json`：强制以 JSON 格式输出
 - `--stdin`：从标准输入读取多行任务说明（非常适合配合 `<<'EOF'` heredoc 使用）
 - `--main <MAIN>`：主智能体或终端（`t*`、`a*` 或名称；默认当前会话）
@@ -2650,13 +2910,50 @@ Usage: h2 pair dispatch [OPTIONS] [TASK]
 - `--acceptance <ACCEPTANCE>`：本次委派任务的验收标准
 - `--constraints <CONSTRAINTS>`：护栏边界或禁止触碰的范围约束
 - `--check <CHECK>`：提交最终 `--verify` 前可供副手运行的轻量级语法/类型快速自检命令
-- `--verify <VERIFY>`：副手完成本轮后由守护进程独立运行的 Shell 验证命令（如 `cargo test --lib`）
+- `--verify <VERIFY>`：副手完成本轮后由守护进程在一次性临时检出中独立运行的验证命令（如 `cargo test --lib` 或 `harness:check`）
 - `--sync-context <SYNC_CONTEXT>`：强制开启或跳过首轮主→从上下文同步（`true` 或 `false`）
-- `--strict-files`：在执行验证前，将 `--files` 范围以外被误改的文件自动回退到派发前快照
+- `--strict-files`：要求传入相对 `--files` 路径，并在验证前仅回退本轮超出范围的修改（保留前序轮次成果）
 - `--auto-fix <AUTO_FIX>`：当 `--verify` 失败时开启或关闭 1 轮自动修复重试（默认开启：`true` 或 `false`）
 - `--no-wait`：投递后立即返回，不阻塞等待副手本轮结束
+- `--new-task`：保存未完成修改并为无关新任务原地刷新隔离工作区（需先处理完已有 `pending` 候选）
+- `--review <auto|force|skip>`：本次派发的独立审查策略：`auto`（默认，验证通过且有本地文件改动时执行）、`force`（即使无本地文件改动也强制审查，如外部仓补丁）或 `skip`（低风险机械切片跳过审查）
 - `--timeout <TIMEOUT>`：等待本次派发完成的超时秒数
+- `--verify-timeout <VERIFY_TIMEOUT>`：本次派发独立 `--verify` 执行超时秒数（默认 `200`；`0` 禁用硬上限）
 - `--on <MACHINE>`：指定目标远端机器（参见 `h2 machine ls`）
+- `-h, --help`：显示帮助信息
+
+## h2 pair explore
+
+派生全新的只读沙盒 ACP 进程对主工作区基线执行独立源码调查，返回摘要、调用链、文件行号引用与未决问题（要求目标主机支持 Linux `bwrap` 且开启沙盒）。
+
+```text
+Usage: h2 pair explore [OPTIONS] <TASK>
+```
+
+**参数**：
+- `<TASK>`：交给调查员的具体问题说明
+
+**选项**：
+- `--json`：强制以 JSON 格式输出
+- `--main <MAIN>`：主智能体或终端（默认当前会话）
+- `--on <MACHINE>`：指定目标远端机器
+- `-h, --help`：显示帮助信息
+
+## h2 pair inspect
+
+查看最新未合入候选自上次记录已读以来的增量变更，或记录候选阅读回执（仅缩小后续返工复核范围，不会自动批准或合入）。
+
+```text
+Usage: h2 pair inspect [OPTIONS] --id <DISPATCH_ID>
+```
+
+**选项**：
+- `--id <DISPATCH_ID>`：最新派发记录 ID（必填）
+- `--json`：强制以 JSON 格式输出
+- `--candidate <CANDIDATE>`：记录已审阅该精确候选提交 SHA
+- `--evidence-digest <EVIDENCE_DIGEST>`：存在外部仓库补丁时，配合 `--candidate` 必填的外部证据摘要
+- `--main <MAIN>`：主智能体或终端（默认当前会话）
+- `--on <MACHINE>`：指定目标远端机器
 - `-h, --help`：显示帮助信息
 
 ## h2 pair ls
@@ -2669,6 +2966,123 @@ Usage: h2 pair ls [OPTIONS]
 
 **选项**：
 - `--json`：强制以 JSON 格式输出
+- `--on <MACHINE>`：指定目标远端机器（参见 `h2 machine ls`）
+- `-h, --help`：显示帮助信息
+
+## h2 pair merge
+
+通过快进提交或将快照增量写回工作树，显式确认并合入待审候选（保留无关的本地改动）。
+
+```text
+Usage: h2 pair merge [OPTIONS]
+```
+
+**选项**：
+- `--json`：强制以 JSON 格式输出
+- `--main <MAIN>`：主智能体或终端（`t*`、`a*` 或名称；默认当前会话）
+- `--dispatch-id <DISPATCH_ID>`：指定派发 ID（`dp_...`；默认取最新 `pending` 候选）
+- `--candidate <CANDIDATE>`：显式指定的候选提交 SHA 或 AOSP Harness 清单摘要（必须与该派单已固定的候选一致）
+- `--on <MACHINE>`：指定目标远端机器（参见 `h2 machine ls`）
+- `-h, --help`：显示帮助信息
+
+## h2 pair merged
+
+仅限主会话调用：在手动解决冲突并完成验证后，登记目标分支上代表该已集成工作的真实提交 SHA。
+
+```text
+Usage: h2 pair merged [OPTIONS] --commit <COMMIT>
+```
+
+**选项**：
+- `--json`：强制以 JSON 格式输出
+- `--main <MAIN>`：主智能体或终端（`t*`、`a*` 或名称；默认当前会话）
+- `--dispatch-id <DISPATCH_ID>`：指定派发 ID（`dp_...`；默认取最新 `pending` 候选）
+- `--commit <COMMIT>`：目标分支上代表已集成成果的实际 Commit SHA（必填）
+- `--on <MACHINE>`：指定目标远端机器（参见 `h2 machine ls`）
+- `-h, --help`：显示帮助信息
+
+## h2 pair patch
+
+由副手调用的按派单 `.patch` 记录与范围导出工具（零 RPC 本地 Git 辅助命令，用于外部仓库补丁导入）。
+
+```text
+Usage: h2 pair patch [OPTIONS] <COMMAND>
+```
+
+**子命令**：
+- `record`：在不触碰 `HEAD` 与 `.git/index` 的前提下幂等记录编辑前 Git 工作树快照至 `<dispatch_id>.ledger.tsv`
+- `export`：将增量统一 Diff（支持 `--files` 过滤或 `--source` 外部导入）导出至 `<temp>/herdr2-pair-diffs/<id>.patch`
+
+**选项**：
+- `--json`：强制以 JSON 格式输出
+- `-h, --help`：显示帮助信息
+
+## h2 pair patch export
+
+将增量统一 Diff（或来自远端/外部仓库的 Diff 文本）导出至 `<temp>/herdr2-pair-diffs/<id>.patch`。
+
+```text
+Usage: h2 pair patch export [OPTIONS]
+```
+
+**选项**：
+- `--id <ID>`：派发 ID（`dp_...`；默认读取 `$H2_PAIR_DISPATCH_ID`）
+- `--json`：强制以 JSON 格式输出
+- `--repo <DIR>`：附加的 Git 仓库目录（可重复传入；默认使用账本记录的仓库）
+- `--files <FILES>`：仅包含本副手修改的文件列表（逗号分隔或重复传入，排除无关并发改动）
+- `--source <SOURCE>`：配合 `--stdin` 或 `--from-file` 使用的外部仓库标识（每个外部仓库使用唯一标识）
+- `--append`：追加写入现有 `<id>.patch`（用于合并多个外部仓库补丁批次）
+- `--stdin`：从标准输入读取原始统一 Diff 文本（例如通过 `buildlink exec` 或 `ssh` 管道传入）
+- `--from-file <PATH>`：从本地文件导入原始统一 Diff 文本
+- `--keep-ledger`：导出后在磁盘保留 `<id>.ledger.tsv`（现已为默认行为，保留选项兼容）
+- `-h, --help`：显示帮助信息
+
+## h2 pair patch record
+
+在不触碰 `HEAD` 或 `.git/index` 的前提下，幂等记录一个或多个 Git 工作树的编辑前基线至 `<dispatch_id>.ledger.tsv`。
+
+```text
+Usage: h2 pair patch record [OPTIONS] [REPOS]...
+```
+
+**参数**：
+- `[REPOS]...`：要记录的 Git 仓库目录列表（默认为 `.`）
+
+**选项**：
+- `--id <ID>`：派发 ID（`dp_...`；默认读取 `$H2_PAIR_DISPATCH_ID`）
+- `--json`：强制以 JSON 格式输出
+- `-h, --help`：显示帮助信息
+
+## h2 pair plan
+
+根据绑定状态、风险级别与验证条件建议直接处理、范围调查、委派实现、启用独立审查或主会话接管（只读评估，不会发起派单）。
+
+```text
+Usage: h2 pair plan [OPTIONS]
+```
+
+**选项**：
+- `--json`：强制以 JSON 格式输出
+- `--risk <RISK>`：评估风险级别：`low`（单文件局部微改）、`normal`、`high`（信任边界/并发/一致性变更）或 `unknown`（默认，建议先探索范围）
+- `--files <FILES>`：用于估计范围与风险的文件路径（逗号分隔）
+- `--verify <VERIFY>`：拟使用的验证命令（仅做评估，不会执行）
+- `--new-task`：按无关新任务评估，不继承当前返工上下文
+- `--main <MAIN>`：主智能体或终端（默认当前会话）
+- `--on <MACHINE>`：指定目标远端机器
+- `-h, --help`：显示帮助信息
+
+## h2 pair reject
+
+仅限主会话调用：将待审候选退回给副手在原隔离工作区继续返工修改（不丢弃已有改动）。
+
+```text
+Usage: h2 pair reject [OPTIONS]
+```
+
+**选项**：
+- `--json`：强制以 JSON 格式输出
+- `--main <MAIN>`：主智能体或终端（`t*`、`a*` 或名称；默认当前会话）
+- `--dispatch-id <DISPATCH_ID>`：指定派发 ID（`dp_...`；默认取最新 `pending` 候选）
 - `--on <MACHINE>`：指定目标远端机器（参见 `h2 machine ls`）
 - `-h, --help`：显示帮助信息
 
@@ -2686,31 +3100,65 @@ Usage: h2 pair reset [OPTIONS]
 - `--on <MACHINE>`：指定目标远端机器（参见 `h2 machine ls`）
 - `-h, --help`：显示帮助信息
 
+## h2 pair result
+
+按分区读取当前绑定保留的某次派单记录详情，无需重跑任务（非常适合配合 `--compact` 按需补读日志与审查意见）。
+
+```text
+Usage: h2 pair result [OPTIONS] --id <DISPATCH_ID>
+```
+
+**选项**：
+- `--id <DISPATCH_ID>`：当前绑定内的精确派发 ID（必填）
+- `--json`：强制以 JSON 格式输出
+- `--section <SECTION>`：选择读取的分区：`summary`（默认摘要）、`verify`（验证日志）、`review`（审查意见）、`files`（文件与越界统计）或 `evidence`（外部仓库补丁证据）
+- `--main <MAIN>`：主智能体或终端（默认当前会话）
+- `--on <MACHINE>`：指定目标远端机器
+- `-h, --help`：显示帮助信息
+
 ## h2 pair rollback
 
-将工作区文件回滚还原至某次配对派发前捕获的隐藏 Git Ref 检查点快照。
+丢弃尚未合入的候选修改、撤销已应用的快照增量或回退独立提交（旧版记录使用保存的补丁回退）。
 
 ```text
 Usage: h2 pair rollback [OPTIONS]
 ```
 
 **选项**：
+- `--expected-tree <EXPECTED_TREE>`：确认 `--dry-run` 预览返回的实时工作树指纹（放弃主会话接管修改时必填）
 - `--json`：强制以 JSON 格式输出
 - `--main <MAIN>`：主智能体或终端（`t*`、`a*` 或名称；默认当前会话）
 - `--dispatch-id <DISPATCH_ID>`：指定要回滚的派发记录 ID（`dp_...`；默认为最近一次派发）
-- `--force`：当精确反向补丁与派发后的额外手动改动冲突时，强制覆盖还原到派发前快照
+- `--force`：仅限旧版记录：以完整的派发前快照强制覆盖派发后的工作区改动
+- `--dry-run`：仅预览回滚模式、影响文件、冲突与清理警告，不修改任何工作区文件
 - `--on <MACHINE>`：指定目标远端机器（参见 `h2 machine ls`）
+- `-h, --help`：显示帮助信息
+
+## h2 pair stats
+
+按任务统计当前绑定保留的尝试记录、各角色 Token/上下文用量覆盖率与缺测率、已知费用小计及验证结果。
+
+```text
+Usage: h2 pair stats [OPTIONS]
+```
+
+**选项**：
+- `--json`：强制以 JSON 格式输出
+- `--task-id <TASK_ID>`：仅统计指定保留任务（含其全部返工与接管尝试）
+- `--main <MAIN>`：主智能体或终端（默认当前会话）
+- `--on <MACHINE>`：指定目标远端机器
 - `-h, --help`：显示帮助信息
 
 ## h2 pair status
 
-查看指定主会话的配对副手运行状态、生效配置以及近期派发记录（命令别名：`h2 pair get`）。
+查看指定主会话的配对副手运行状态、生效配置、活跃任务以及近期派发记录（命令别名：`h2 pair get`）。
 
 ```text
 Usage: h2 pair status [OPTIONS]
 ```
 
 **选项**：
+- `--compact`：仅返回当前活跃任务与最新派单精简摘要，省去历史列表与长日志
 - `--json`：强制以 JSON 格式输出
 - `--main <MAIN>`：主智能体或终端（`t*`、`a*` 或名称；默认当前会话）
 - `--on <MACHINE>`：指定目标远端机器（参见 `h2 machine ls`）
@@ -2728,15 +3176,31 @@ Usage: h2 pair steer [OPTIONS] <TEXT>
 - `<TEXT>`：纠偏指导内容文本
 
 **选项**：
+- `--dispatch-id <DISPATCH_ID>`：仅在当前活跃派发匹配该 ID 时才执行纠偏
 - `--json`：强制以 JSON 格式输出
 - `--main <MAIN>`：主智能体或终端（`t*`、`a*` 或名称；默认当前会话）
 - `--no-interrupt`：排在当前轮次之后顺序投递，而非立即中断当前轮次
 - `--on <MACHINE>`：指定目标远端机器（参见 `h2 machine ls`）
 - `-h, --help`：显示帮助信息
 
+## h2 pair takeover
+
+在原隔离工作区中由主会话接管最近一次失败或被拒绝的副手派发（同时保留空闲的副手与审查员会话供查看和后续复用）。
+
+```text
+Usage: h2 pair takeover [OPTIONS] --dispatch-id <DISPATCH_ID>
+```
+
+**选项**：
+- `--json`：强制以 JSON 格式输出
+- `--main <MAIN>`：绑定的主智能体或终端（默认当前调用会话）
+- `--dispatch-id <DISPATCH_ID>`：最近一次副手派发 ID（必填）
+- `--on <MACHINE>`：指定目标远端机器
+- `-h, --help`：显示帮助信息
+
 ## h2 pair unbind
 
-解除主会话与配对 ACP 副手的绑定关系（默认同时终止副手进程）。
+解除主会话与配对副手及审查员的绑定关系（默认同时终止子进程）。
 
 ```text
 Usage: h2 pair unbind [OPTIONS]
@@ -2745,8 +3209,27 @@ Usage: h2 pair unbind [OPTIONS]
 **选项**：
 - `--json`：强制以 JSON 格式输出
 - `--main <MAIN>`：主智能体或终端（`t*`、`a*` 或名称；默认当前会话）
-- `--keep-sub`：解绑后保持当前存活的副手进程继续独立运行，不将其终止
+- `--keep-sub`：将存活的空闲副手解绑独立并保留其隔离工作区直至退出（同时停止审查员）
+- `--force`：即使存在未处理的 `pending` 候选或未完结的主会话接管也强制破坏性解绑
 - `--on <MACHINE>`：指定目标远端机器（参见 `h2 machine ls`）
+- `-h, --help`：显示帮助信息
+
+## h2 pair verify
+
+在主会话接管修改完成后，在一次性临时检出中重新运行独立验收（验收通过产生新的 `pending` 候选后仍需显式执行 `merge`）。
+
+```text
+Usage: h2 pair verify [OPTIONS] --task-id <TASK_ID>
+```
+
+**选项**：
+- `--dispatch-id <DISPATCH_ID>`：仅针对指定派发 ID 执行验收
+- `--json`：强制以 JSON 格式输出
+- `--main <MAIN>`：绑定的主智能体或终端（默认当前调用会话）
+- `--task-id <TASK_ID>`：`takeover` 返回的任务 ID（必填）
+- `--verify <VERIFY>`：当原任务未配置验证命令时必填的验收命令
+- `--verify-timeout <VERIFY_TIMEOUT_SEC>`：验证超时秒数（`0` 表示禁用时间上限）
+- `--on <MACHINE>`：指定目标远端机器
 - `-h, --help`：显示帮助信息
 
 ## h2 put
@@ -3096,7 +3579,7 @@ Usage: h2 update [OPTIONS]
 **选项**：
 - `--from <FILE>`：指定用于替换的本地 `herdr2` 二进制文件（默认自动下载最新 Release）
 - `--json`：强制以 JSON 格式输出
-- `--version <X.Y.Z>`：要求至少升级到该版本（例如 `2.0.38`）；若当前版本已满足或更新则不执行变更
+- `--version <X.Y.Z>`：要求至少升级到该版本（例如 `2.0.44`）；若当前版本已满足或更新则不执行变更
 - `--force`：强制允许降级到旧版本（注意持久化状态仅向前兼容）或跨协议代际版本替换
 - `-h, --help`：显示帮助信息
 

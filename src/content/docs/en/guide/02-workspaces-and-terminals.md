@@ -1,6 +1,6 @@
 ---
 title: "02. Workspaces, Terminals & R&D Panels"
-description: "Master Space/Tab/Split layouts, persistent Ghostty real terminals hosted by h2, and the 5+1 right-hand R&D panels (Files with inline annotations & synced Markdown/Mermaid split view, Changes with live Diff & Git Log, Checkpoints, Sessions, and Tasks/Cron)."
+description: "Master Space/Tab/Split layouts, side-by-side live terminal & structured chat, persistent Ghostty real terminals, one-click VS Code jumps, and the 5+1 right-hand R&D panels (Files, Changes, Checkpoints, Sessions, and multi-machine Tasks/Cron)."
 ---
 > This chapter explains how to organize multi-project parallel development with the **Space → Tab → Split** hierarchy, master Ghostty real terminals and `h2` background hosting, and get the most out of the **5 right-hand R&D panels (`Files` · `Changes` · `Checkpoints` · `Sessions` · `Tasks`)** and bottom-left **Flash Notes**.
 
@@ -59,6 +59,12 @@ Every terminal pane in the desktop app is a real PTY session (`t1`, `t2`, ...) h
 - Full support for 24-bit TrueColor, modern shell prompts (Starship / Oh My Zsh), Vim / Neovim, tmux / htop, and clipboard image paste (`Ctrl+V` on a remote terminal automatically uploads the clipboard image as a temporary remote file).
 - Whenever an active terminal or agent address appears in terminal output (such as `a1`, `t2`, or `devbox/a3`), **`Ctrl+Click`** (`Cmd+Click` on macOS) to **Peek** at that session in-place.
 
+### Side-by-Side Live Terminal & Structured Chat
+
+Hover over a terminal pane's title bar and click **Side-by-Side**, or right-click the pane and choose **Terminal & Chat Side-by-Side**. The left side shows the live interactive PTY terminal, while the right side shows the structured conversation for that exact same session—letting you answer interactive CLI prompts on the left while reading formatted replies and drafting input on the right. When a plain shell has no structured transcript, the right half displays a terminal snapshot.
+
+Drag the center divider to resize widths, or double-click it to restore equal widths. Click **Terminal** or **Chat View** in the header to return to a single view, or trigger split mode programmatically via `herdr2 do terminal.view --view split`. Headless ACP sessions do not allocate a PTY, so they present the structured chat view only.
+
 ### Controlling Background Terminals & Running Commands with `h2` CLI
 
 In addition to typing directly in the desktop app, you or your AI agents can execute non-agent commands or control open PTY terminals via the `h2` CLI (note: `h2 run` is dedicated to launching headless ACP agents `a*`):
@@ -102,6 +108,7 @@ Click **Files** in the top-right corner to slide open the project file browser a
 Key capabilities:
 - **Native Channel-FS live directory tree + full file management**: Powered by native `fs.stat`, `fs.list`, `fs.read_bytes`, `fs.write_bytes`, and `fs.watch_next` RPCs on each core, **local, WSL2, and remote SSH Linux workspaces all get identical millisecond-level live file-tree/diff watching and streaming image/file previews with zero cross-OS path translation**. Modified and added files display `M` / `A` Git status badges directly in the tree. Right-click actions and commands let you **create files (`files.new_file`)**, **create folders (`files.new_folder`)**, **rename (`files.rename`)**, **delete (`files.delete`)**, **open in default external app (`files.open_external`)**, and **reveal in system file manager (`files.reveal`)** right inside the tree.
 - **`gpui-kit` syntax-highlighted editing & inline expandable review cards**: Clicking a file path link inside a terminal or chat (e.g., `src/pricing.py:22`), or running `herdr2 do files.open '{"path":"...","line":22}'`, jumps straight to and highlights the target line. While reviewing code, attach comments to any line—the editor renders **gutter markers and inline expandable review cards**, letting you batch multiple review comments and send them to the active agent in one click (`agent.send_review`) for targeted fixes.
+- **One-click jump to VS Code & external editors (`herdr2-vscode` companion extension)**: Click the topbar `</>` button or right-click any Space or file and select **Open in VS Code** (`space.open_vscode` / `files.open_vscode`) to jump directly into VS Code, Cursor, Windsurf, or Trae across Local, WSL (with dynamic WSL distro resolution and Windows editor fallbacks), and Remote-SSH workspaces. With the companion `herdr2-vscode` extension installed, you also get the live `refs/herdr2/...` checkpoint timeline, multi-file diffs, single-file restore, per-thread line-level review delivery straight to the active Herdr2 agent, and Core AI commit message generation inside your editor.
 - **Markdown left/right split view (bidirectional vertical scroll sync) & interactive Mermaid diagrams**: Opening `.md` documents supports **side-by-side source and rendered preview with bidirectional vertical scroll sync**, built-in math formula typesetting, and an **interactive Mermaid diagram renderer**—diagrams support zoom in/out, one-click preview/source toggle, a bottom horizontal scrollbar, and click-and-drag panning.
   > **Pro tip**: The exact same interactive Mermaid diagram viewer is built into **ACP chats and structured CLI `Peek` views**—press **`Ctrl+Shift+M`** on any reply containing flowcharts or sequence diagrams to toggle interactive diagram preview in-place!
 
@@ -149,7 +156,8 @@ Click **Tasks** in the top-right corner (backed by the built-in `cron` Mod and `
 - **Manual tasks + natural-language / Cron scheduled tasks**:
   - Create **manual tasks** you trigger on demand, or enter **English/Chinese natural-language schedules** (such as `'every monday 9am'`, `'weekdays 9:30'`, `'every 30m'`, `'in 10m'`, `'每天早上9点'`) or standard 5-field Cron expressions (`'0 9 * * *'`);
   - Click **AI Optimize** (or run `h2 cron optimize-schedule`) to have Core AI validate and normalize your natural-language schedule and timezone rules.
-- **`#1` unique short IDs & dual-plane ACP / CLI execution**:
+- **`#1` unique short IDs, multi-machine aggregation & workspace grouping**:
+  - The desktop Tasks panel **aggregates scheduled jobs and run history across all connected machines** by default (supporting `<machine>/#1` cross-device references, `--on` / `--device` execution targeting, or `--here` for local-only queries) and groups tasks by open Space, while Run History displays live **Run Target** status badges you can click to jump straight to the target session;
   - Every task gets a concise unique short ID (`#1`, `#2`, ...) and can target either a headless ACP agent (`--kind acp`, unattended auto-approval by default or policy-governed) or an interactive CLI (`--kind cli`), with options to reuse a warm session (`--reuse-session`), carry forward the previous run's output (`--continuity`), or chain upstream task outputs (`--context-from`);
   - Unless session retention is enabled, ephemeral idle target sessions spawned per run are **automatically closed and cleaned up** during archive pruning so zombie sessions never pile up in your sidebar.
 - **Full Markdown report archiving, automatic IM notifications & run-history Trash**: Configure `--notify-im <account>` (with `--notify-im-peer` and `--notify-im-on <always|failure|off>`) to push post-run results automatically via Feishu or other IM bots (Cron jobs on WSL2 and remote SSH servers route notifications directly up `CoreMux` `$/im_uplink` to your host IM daemon). Every execution record and full Markdown report is archived automatically, and historical runs can be moved to **Trash**, restored anytime, or permanently purged.
@@ -179,7 +187,7 @@ Thought of an edge case, a missing test, or a refactoring idea mid-debugging whi
 Check **Flash Notes** in the bottom-left corner:
 1. **Flash Note Groups & persistence**: Click `+` to jot down quick ideas, organize notes into multiple **Flash Note Groups** by module or sprint, and recover accidentally deleted notes anytime from the built-in **Trash**.
 2. **AI Polish & instant dispatch**: Whenever an agent frees up, click **AI Polish** to expand a one-line note into a clear engineering instruction, then dispatch it to any online agent in one click.
-3. **One-click "Convert to Task"**: If a Flash Note belongs on a schedule or will be run repeatedly, click **Convert to Task** right on the note to turn it into a manual task in the right-hand **Tasks** panel—ready to run anytime or attach a recurring schedule.
+3. **One-click "Convert to Task"**: If a Flash Note belongs on a schedule or will be run repeatedly, click **Convert to Task** right on the note (preserving target machine routing) to turn it into a manual task in the right-hand **Tasks** panel—ready to run anytime or attach a recurring schedule.
 
 ---
 

@@ -1,6 +1,6 @@
 ---
 title: "05. Drove Multi-Agent DAG Orchestration"
-description: "One-click desktop role configuration, Plan-first then /drove parallel orchestration, /drove-add hot-appending, static/breaker/hybrid heterogeneous review & circuit breakers, and the 7 Drove Web visual workbenches."
+description: "One-click desktop role configuration, plan --dry-run graph validation, isolated-worktree candidate approval & risk-graded batch approvals, autoComplete & Run recaps, /drove-add hot-appending, review circuit breakers, and 7 Drove Web workbenches."
 ---
 > When a requirement spans multiple modules and calls for coordinated coding, testing, documentation, and heterogeneous review, single-agent serial development quickly hits context limits and blind spots. **Drove** is the native multi-agent DAG orchestration engine built right into `h2`—you don't need to hand-write config files or memorize CLI flags. Just **align on a plan with your main agent as usual, then type `/drove`** to direct a specialized, permission-isolated, self-verifying AI engineering squad working in parallel.
 
@@ -10,7 +10,7 @@ description: "One-click desktop role configuration, Plan-first then /drove paral
 
 Before using `/drove` for the first time, complete two quick one-time setup steps (under 1 minute total):
 
-1. **Ensure companion Skills are installed**: Verify you have run `h2 skill install --all` (or one-click installed them in **Settings → Skills**) so your primary coding agent (Claude Code / Codex / Antigravity / Grok / OpenCode / TRAE CLI / ZCode, etc.) has the `/drove`, `/drove-add`, and `/drove-setup` skills.
+1. **Ensure companion Skills are installed**: Verify you have run `h2 skill install --all` (or one-click installed them in **Settings → Skills**) so your primary coding agent (Claude Code / Codex / Antigravity / Cursor / Grok / OpenCode / Qoder CN / TRAE CLI / ZCode, etc.) has the `/drove`, `/drove-add`, and `/drove-setup` skills.
 2. **Configure your role roster in Settings → Drove**: Press `Ctrl+,` to open Settings and open the **Drove** section on the left:
 
 ![Settings -> Drove roles and multi-candidate configuration page](/images/docs/12-settings-drove.png)
@@ -54,12 +54,113 @@ Once the plan is confirmed, send `/drove` with a brief directive right inside th
 After you send that message, **your main agent takes over the entire orchestration automatically—no manual `plan.yaml` editing or scheduling commands needed**:
 1. The main agent decomposes the plan into a task Directed Acyclic Graph (DAG) with dependencies, optionally using **`forkFrom`** to pass warm context already explored in your main session straight to downstream Workers so they don't re-read the repo cold;
 2. Drove automatically injects a minimal, schema-enforced **3-tool `drove-worker` MCP** (`drove_finish`, `drove_ask`, `drove_context`) into each Worker, eliminating shell-quoting bugs and forgotten task submissions;
-3. Concurrent code-editing tasks automatically receive isolated **Git Worktrees** by default (`conflictPolicy: "auto_worktree"`) to prevent file collisions, pass through Verify gates and heterogeneous model reviews (`static | breaker | hybrid`), and merge cleanly back into the main branch;
+3. Every `writable`, `scoped_write`, and `exec` task always runs inside an isolated **Git Worktree**. Standard Git tasks share [Pair Mode's workspace baseline rules](/en/guide/03-headless-acp-agents/#62-five-core-engineering-mechanisms-of-pair-mode). Parallel tasks ready in the same batch share one immutable baseline, while downstream tasks recapture accepted upstream changes when they start. Whenever a task produces changes, `h2 drove wait` returns `awaiting_approval` and holds dependent tasks until the Coordinator decides;
 4. When a sub-worker asks a blocking question, the control plane drafts a suggested reply by default (`questionMode: "draft"`) so your main agent can answer routine technical questions first; for genuine product or architectural trade-offs that require your call, your main agent summarizes the context and asks you directly in chat.
 
 :::note
 **Dead-Loop Protection (Three-Stage Review Circuit Breaker)**: If a task fails code review twice in a row, Drove automatically trips the circuit breaker and hands the fix directly to your **main agent**, allowing only 1 final re-review afterward. If disagreements remain after that final check, Drove hard-trips immediately and reports the full history of findings and recommended options for your decision (targeted fix or wrap up)—never burning quota in an endless background loop.
 :::
+
+#### Validating Plans Before Submission
+
+When submitting a plan file, update Core on the target machine first, then preview tasks and dependencies before launching (`--validate-only` is an alias for `--dry-run`):
+
+```bash
+h2 drove plan --file plan.yaml --dry-run
+h2 drove plan --file plan.yaml
+```
+
+Dry-run validates the workspace and dependency graph without creating a Run, changing the active Run, or starting tasks. Forward references within the same batch are supported; static `foreach` expands during preview (referencing a group name waits for every expanded task), while dynamic `foreachFrom` previews the template and expands once its source task succeeds.
+
+- `when: {task: check, path: ok, equals: true}` automatically waits for `check` without duplicating `deps`, marking the task `skipped` unless `check` succeeds with boolean `ok == true`.
+- Duplicate keys, unknown roles, missing references, or dependency cycles reject the entire submission (reporting the cycle path, e.g., `build -> test -> build`). Batch `h2 drove add` likewise validates the combined existing + new graph atomically.
+- Declaring `outputSchema` on `kind: exec` requires stdout to emit valid matching JSON before verification or candidate pinning proceeds. Exec tasks also support inline `review` (receiving the candidate patch plus up to 4096 chars of stdout—keep secrets out of stdout); omit `keepRegressionTests` on exec tasks.
+
+#### Automatic Run Verification on Completion
+
+By default, the Coordinator finishes a Run via `h2 drove complete RUN`. To have Core verify and finalize automatically once all tasks and approvals settle, set a Run-level `verify` command and opt into `goal.autoComplete`:
+
+```yaml
+verify: npm test
+goal:
+  autoComplete: true
+  autoRepair: true
+  maxRounds: 2
+```
+
+- Enabling `autoComplete: true` requires a non-empty top-level `verify` command and runs independently of any active `wait` client once at least one task succeeded, remaining tasks succeeded or conditionally skipped, and no messages, review disputes, or candidate approvals remain open.
+- With `autoRepair: true`, verification failures can spawn up to `maxRounds` (default 2) repair tasks whose candidates still require normal approval. If repair rounds exhaust, verification is interrupted, or the graph mutates mid-check, inspect `lastFailure` and run `h2 drove complete RUN` explicitly.
+- Use `h2 drove wait RUN` between decisions, or `h2 drove wait RUN --now --json` immediately after reconnecting, and always check `run.status`, `run.pauseReason`, and `run.verifiedAt`:
+
+| `nextActions[].kind` | Coordinator Action |
+| --- | --- |
+| `reply`, `inspect_message` | Inspect or reply to a question/notification by `messageId` |
+| `inspect_integration` | Interrupted merge—compare `HEAD`, working tree, and pinned candidate diff before acting |
+| `inspect_candidate` | Run `h2 drove diff TASK` and verify target branch state before merging or rejecting |
+| `takeover`, `resolve_review`, `user_decision` | Take over rework in the isolated checkout, resolve review, or escalate to the user |
+| `inspect_task`, `retry_reverted`, `inspect_run` | Diagnose failed tasks, reverted landings, or cancellation records |
+| `inspect_verification` | Inspect Run verification failure details, fix, and run `h2 drove complete RUN` |
+| `wait`, `verifying` | Continue waiting for tasks or Run verification to settle |
+| `complete` | Run manual finalization via `h2 drove complete RUN` |
+| `paused`, `inactive`, `done` | Check pause reason, cancellation/archive state, or final outcome |
+
+#### Recovering Long Runs & Handling Failures
+
+Use `h2 drove recap RUN --limit 12 --json` (`1..=50`, prioritizing user decisions and Coordinator takeovers) to recover the objective, task summaries, open questions, verification state, and `nextActions`. Check `omitted` counts and call `h2 drove wait RUN --now --json` whenever items were truncated. Failed attempts attach `attemptId`, `failureKind`, summary,verify log ID, and a `recommendation`:
+
+| Recommendation | Handling |
+| --- | --- |
+| `retry` | Verify side effects after timeouts/crashes, then run `h2 drove retry TASK --from-attempt ATTEMPT` (stale attempts are rejected) |
+| `repair` | Inspect verification or schema errors and pass `--hint` guidance for the next Worker |
+| `replan` | On recurring failures, quota exhaustion, or reported blockers, adjust dependencies/scope with `edit`, `add`, or model routing |
+| `inspect` | Inspect the retained checkout, conflicts, and side effects before acting |
+
+#### Continuous Scheduling & Opt-In Recovery
+
+Core schedules in the background even if `wait` exits. You can opt into durable decision reminders and bounded idempotent failure recovery in your plan:
+
+```yaml
+goal:
+  reminders: true
+  recovery:
+    build:
+      idempotent: true
+      retryOnce: true
+    fix:
+      idempotent: true
+      repairHint: "Check interface invariants first, then fix the failing validation fields."
+      after: [prepare]
+      split:
+        - "Reproduce the failure and add a regression test."
+        - "Fix the field mapping."
+```
+
+- With `reminders: true`, unacknowledged decisions trigger reminders starting after ~15s (backing off up to 5m, persisted across Core restarts). Acknowledge the current notice after reviewing `recap` via `h2 drove ack-notice RUN NOTICE` (acknowledging does not approve or answer anything).
+- If the original Coordinator closes and pauses the Run with `coordinator_closed`, a new live local session can take over via `h2 drove resume RUN --takeover`.
+- Only tasks explicitly marked `idempotent: true` may declare `goal.recovery.<task>`: after normal Worker retries exhaust, the scheduler can add at most one `retryOnce`, one `repairHint` (Agent tasks only), and one `after` / `split` decomposition (up to 4 serial subtasks inheriting scope, verify, and review gates).
+- Incremental polling via `h2 drove recap RUN --since-ms 0 --budget-bytes 32768 --json` (`4096..=131072`) returns `cursorMs` alongside `metrics` (duration, P95, retries, dependency wait, queue time, token usage, and `pricedAttempts` known cost).
+
+#### Risk-Graded Batch Review & Approval
+
+`h2 drove candidates RUN --json` displays up to 8 pinned candidates per page with diffs, risk reasons, and batch eligibility (`--offset` paginates via `nextOffset`). Batch approval is controlled by `goal.batchApproval`:
+
+| Policy | Eligible for Explicit Batch Approval |
+| --- | --- |
+| `off` (default) | Inspect pages together, but approve each candidate individually |
+| `low` | Task-verified plain Markdown or text edits whose paths were explicitly listed in `files` |
+| `medium` | Also allows common verified source files (e.g., Rust, TypeScript, Python) within declared scope |
+
+Use `goal.individualPaths: [finance, docs/release.md]` (repo-relative, no trailing slash or globs) to force individual review on sensitive paths. Deletions, suspected credentials/permissions/dynamic-exec changes, agent instruction files (`AGENTS.md`, `CLAUDE.md`), binaries, mode changes, unverified or out-of-scope edits, non-Git candidates, and patches exceeding 8 files or 64 KiB always require individual approval. After reading each eligible patch, write 1–8 selected `{taskId, candidate, reviewId}` entries to a Coordinator-owned file and run:
+
+```bash
+h2 drove approve RUN --file reviewed.json
+# If a batch stops mid-way on an error, refresh candidates and resume remaining items:
+h2 drove approve RUN --resume BATCH --file remaining.json
+```
+
+#### Disposable Verification Worktrees
+
+Task verification (against the pinned candidate), parallel replay verification (against the combined tree before merge), and Run verification all execute inside **fresh disposable Git worktrees** preserving project subdirectories, then discard temporary build outputs afterward. If a verification command mutates tracked inputs or `HEAD`—or if workspace sources change while `h2 drove complete` is running—Drove fails with `workspace_changed` rather than marking a drifted tree verified (`run.finalization.verifiedTreeSha` records the verified Git tree on success).
 
 ### Step 3: Add Work Mid-Flight with `/drove-add`
 
@@ -80,6 +181,10 @@ Throughout execution, you have two zero-friction live observation surfaces:
 - **Drove Web Visual Orchestration Canvas**: Click **Open Drove Web** at the top right of **Settings → Drove** (or open `http://127.0.0.1:7799` directly in your browser) for a bird's-eye view of the entire DAG.
 
 ---
+
+### Multi-Repository AOSP Harness Tasks
+
+When a task populates `delivery.harnessBase`, `delivery.harnessHash` is the pinned multi-repository manifest digest required for approval. Inspect the pinned diff via `h2 drove diff`, then approve with that digest—Harness verifies every repository before fast-forwarding each one to its reviewed commit, and records per-repository pre/post commits in `harnessReverts` on rollback.
 
 ## 3. Drove Web Visual Orchestration Workbench
 
@@ -215,7 +320,12 @@ Six core safeguards:
 2. **Dual-Layer Pre-Execution Permission Guards + OS Process Sandboxing**: `readonly` and `scoped_write` roles intercept out-of-bounds write paths in milliseconds at both the ACP permission layer and CLI `PreToolUse` hooks, reinforced by OS sandboxes (Linux `bwrap` / macOS `sandbox-exec` / Windows Restricted Token) and baseline tree diff validation upon submission.
 3. **`forkFrom` Warm Context Inheritance & In-Place Model Failover**: Clones session context from the Coordinator or an upstream task with automatic Worktree path rewriting; on 429 rate limits, supports same-adapter `h2 drove route --in-place` live model switching without losing progress, or cross-adapter trajectory handover.
 4. **`#ref` Pointer-First Context & `#contract` Shared Contract Slots**: Large upstream outputs fold automatically into `@task:<key>#data` pointers sliced on demand via `jsonPath`, while concurrent tasks align on shared interface definitions through ordered `#contract:<seq>` slots.
-5. **Git Worktree Concurrency Isolation & Merging**: Parallel write tasks automatically receive isolated Worktree branches by default (`conflictPolicy: "auto_worktree"`), run pre-flight repo health checks before launch, and merge back serially after passing verification and review.
+5. **Coordinator-Approved Candidate Integration**: On each turn, the Coordinator receives a concise summary of worktree paths, task states, changed files, and advisory overlap warnings.
+   - Use `h2 drove diff --all --run RUN` to summarize active, pending, and retained worktrees across the Run, and `h2 drove diff TASK --live` to inspect live edits (including untracked files) without mutating the pinned candidate.
+   - Always inspect `h2 drove diff TASK` before integrating. `merge`, `merged`, `reject`, and `rollback` all require `--candidate <SHA|DIGEST>` matching the inspected diff (`merged` also requires `--commit <LANDED_SHA>`).
+   - `h2 drove merge TASK --candidate SHA` integrates the candidate while preserving unrelated staged, unstaged, and untracked files (snapshot merges apply only the Worker delta without moving `HEAD` or touching the Git index; when parallel landings advance the baseline, Core replays the delta and reruns task verification in an isolated worktree first).
+   - `h2 drove reject TASK --candidate SHA --reason "..."` sends the retained checkout back for rework. `h2 drove rollback TASK --candidate SHA` discards pending candidates, reverses snapshot deltas, or reverts isolated Git commits—requiring active or landed downstream dependents to be resolved/reverted in reverse dependency order first (`downstream_busy`), clearing stale Run verification proofs, and returning the `invalidated` dependent list while preserving independent tasks.
+   - Post-verify/review drift blocks integration, and cancellation is refused (`merge_in_progress`) once integration begins. Reused Workers whose context reaches 65% are rotated to a fresh or healthier session; failed Git attempts save filtered snapshots under `refs/herdr2/recovery/<attempt_id>`; and `git config --local herdr2.workerCache true` persists per-worktree Cargo, Go, and npm caches.
 6. **`static | breaker | hybrid` Heterogeneous Review & Three-Stage Circuit Breaker**: Combines heterogeneous read-only code review with destructive falsification testing, backed by a hard three-stage circuit breaker to protect token budgets.
 
 ---
@@ -225,15 +335,25 @@ Six core safeguards:
 > In normal daily use, your main agent invokes these commands automatically behind `/drove` and `/drove-add`—**ordinary users never need to type them by hand**. Keep this reference handy for pure-SSH troubleshooting, editing unstarted tasks, or scripting automation.
 
 ```bash
+h2 drove plan --file plan.yaml --dry-run            # Validate full task graph, refs, and cycles without creating a Run
 h2 drove ls                                         # List all Runs
 h2 drove show                                       # Show task states, RunBriefing, circuit-breaker stage, and warm Workers
+h2 drove wait <run_id> --now --json                 # Immediately read outstanding nextActions and status after reconnect
+h2 drove recap <run_id> --limit 12                  # Bounded recovery snapshot of blockers, recommendations, and metrics
+h2 drove diff --all --run <run_id>                  # Summarize changed paths and overlaps across isolated worktrees
+h2 drove diff <task_key>                            # Inspect pinned candidate patch (add --live for current worktree)
+h2 drove merge <task_key> --candidate <sha>         # Explicitly integrate the reviewed candidate SHA or Harness digest
+h2 drove reject <task_key> --candidate <sha> --reason "..."  # Return retained checkout for rework
+h2 drove rollback <task_key> --candidate <sha>      # Discard pending work or revert landing and list invalidated dependents
+h2 drove candidates <run_id> --json                 # Paginate pinned patches, risk reasons, and batch eligibility
+h2 drove approve <run_id> --file reviewed.json      # Batch-merge 1–8 explicitly reviewed low/medium-risk candidates
 h2 drove web                                        # Open or print the Drove Web URL (http://127.0.0.1:7799)
 h2 drove inspect <task_key_or_id>                   # Inspect detailed execution and review history for a task
 h2 drove edit <task_key> --verify "cargo test"      # Edit spec, deps, Worktree policy, or timeout on an unstarted task in-place
 h2 drove route <task_key> --model <m> --in-place    # Hot-switch an active Worker to a fallback model in-place on rate limits
 h2 drove pause <run_id>                             # Pause scheduling of new tasks
-h2 drove resume <run_id>                            # Resume execution
-h2 drove retry <task_key_or_id>                     # Manually retry a failed task
+h2 drove resume <run_id> --takeover                 # Resume execution (or take over a coordinator_closed Run)
+h2 drove retry <task_key_or_id> --from-attempt <a>  # Safely retry a specific failed attempt identified by recap
 h2 drove cancel <task_key> --skip-ok                # Cancel a single task and unblock downstream dependents instead of cascading skip
 h2 drove cancel <run_id>                            # Cancel an entire Run
 ```

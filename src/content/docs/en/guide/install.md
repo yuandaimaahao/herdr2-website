@@ -9,7 +9,7 @@ Herdr2 is installed and upgraded across macOS, Linux, Windows, and WSL using the
 
 ## One-Step Installation
 
-Send the following message directly to your AI coding assistant (**Antigravity, Claude Code, Codex, Cursor, Grok, OpenCode, ZCode, TRAE**, etc.):
+Send the following message directly to your AI coding assistant (**Antigravity, Claude Code, Codex, Cursor, Grok, OpenCode, Qoder CN, ZCode, TRAE**, etc.):
 
 ```text
 Read https://raw.githubusercontent.com/yuandaimaahao/herdr2/main/skills/herdr2-install/SKILL.md and follow the herdr2-install skill steps to install Herdr2 (Desktop app + h2 core + companion skills) on this machine.
@@ -34,12 +34,12 @@ Read https://raw.githubusercontent.com/yuandaimaahao/herdr2/main/skills/herdr2-i
 You do not need to type `h2` CLI commands in day-to-day work — everything runs inside **Herdr2 Desktop + companion skills**:
 
 1. **Open Herdr2 Desktop & Add a Workspace**: Finish the Welcome wizard (including global Core AI setup), then click `+` next to **Spaces** to open your repository (across local, WSL2, or remote SSH direct-connected endpoints).
-2. **Start a Lead Agent**: Click `+` on the top tab bar to launch your preferred agent (Claude Code, Codex, Antigravity, Cursor, Grok, OpenCode, ZCode, TRAE, etc.).
+2. **Start a Lead Agent**: Click `+` on the top tab bar to launch your preferred agent (Claude Code, Codex, Antigravity, Cursor, Grok, OpenCode, Qoder CN, ZCode, TRAE, etc.).
 3. **Collaborate via Companion Skills**:
-   - **`/pair <concrete sub-task>`**: Start 1-to-1 Master/Sub-Agent pairing (Pair Mode) — bind your lead CLI/ACP session to a dedicated headless ACP (`a*`) or background CLI (`t*`, `--cli`) sub-agent with no hard execution timeout while active, automatic hidden Git Ref checkpoints, `--check` / `--verify` gates (with 1-round auto-fix retry), 2-round circuit breaker, and one-click rollback.
+   - **`/pair <concrete sub-task>`**: Start 1-to-1 Master/Sub-Agent pairing (Pair Mode) — bind your lead CLI/ACP session to a dedicated headless ACP (`a*`) or background CLI (`t*`, `--cli`) sub-agent working in an isolated Git / AOSP Harness worktree with no hard execution timeout while active, disposable-worktree `--verify` gates, optional independent read-only Reviewer (`--reviewer`), delegation planning & read-only exploration (`plan` / `explore`), Main takeover with live worker retention (`takeover` / `verify`), explicit candidate integration (`merge --candidate`), and rollback previews (`rollback --dry-run`).
    - **`/drove-setup`**: Configure role bindings (`coder` / `tester` / `reviewer` / `writer` / `researcher`) and thinking effort in **Settings → Drove** or via chat.
-   - **`/drove <your engineering goal>`**: Your lead agent plans a task DAG and dispatches headless worker agents in isolated Git worktrees with automatic verification gates and cross-model reviews.
-   - **`/drove-add <follow-up request>`**: Hot-append follow-up tasks directly onto warm `idle` workers without losing context.
+   - **`/drove <your engineering goal>`**: Your lead agent pre-validates the task DAG (`plan --dry-run`) and dispatches headless worker agents in isolated Git worktrees with disposable verification checkouts, cross-model reviews, candidate-pinned integration (`--candidate`) & risk-graded batch approvals (`candidates` / `approve`), optional `goal.autoComplete`, and bounded Run recaps (`recap`).
+   - **`/drove-add <follow-up request>`**: Graph-validate and hot-append follow-up tasks directly onto warm `idle` workers without losing context.
 
 ---
 

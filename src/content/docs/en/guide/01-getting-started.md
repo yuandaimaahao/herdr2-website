@@ -12,7 +12,7 @@ Herdr2 consists of two components: the **background daemon & CLI (`h2`)** and th
 
 ### 1.1 Recommended: Let Your AI Assistant Install It
 
-If you already use an AI coding assistant locally (Antigravity, Claude Code, Codex, Grok, OpenCode, TRAE CLI, ZCode, etc.), the fastest approach is to hand it the built-in [`herdr2-install` Skill](/en/guide/install/)—just send your AI agent this prompt:
+If you already use an AI coding assistant locally (Antigravity, Claude Code, Codex, Cursor, Grok, OpenCode, Qoder CN, TRAE CLI, ZCode, etc.), the fastest approach is to hand it the built-in [`herdr2-install` Skill](/en/guide/install/)—just send your AI agent this prompt:
 
 ```text
 Please read https://raw.githubusercontent.com/yuandaimaahao/herdr2/main/skills/herdr2-install/SKILL.md and follow the steps to install and configure Herdr2 on this machine.
@@ -72,7 +72,7 @@ h2 server start
 h2 server status
 ```
 
-**Recommended: inject companion Skills**: Run the commands below to automatically install all **5 built-in companion Skills** (`herdr2`, `drove`, `drove-add`, `drove-setup`, and **`pair`**) into locally detected coding assistants (Antigravity, Claude Code, Codex, Grok, OpenCode, TRAE CLI, ZCode, Windsurf, etc.), giving them native mastery of `h2`, `/pair`, and `/drove` orchestration:
+**Recommended: inject companion Skills**: Run the commands below to automatically install all **5 built-in companion Skills** (`herdr2`, `drove`, `drove-add`, `drove-setup`, and **`pair`**) into locally detected coding assistants (Antigravity, Claude Code, Codex, Cursor, Grok, OpenCode, Qoder CN, TRAE CLI, ZCode, Windsurf, etc., automatically skipping uninstalled agents), giving them native mastery of `h2`, `/pair`, and `/drove` orchestration:
 
 ```bash
 h2 skill install --all
@@ -96,7 +96,7 @@ Herdr2 splits the system into two decoupled planes:
 Immediate benefits:
 1. **Never drop a session**: Accidentally closing the window, upgrading Herdr2 Desktop, or closing your laptop and dropping SSH won't stop local or remote terminals and agents running inside `h2`.
 2. **One screen, peer-to-peer multi-endpoint direct connect**: Via shared `CoreMux`, your local machine, WSL2, Linux build servers, and macOS hosts connect as first-class peer execution cores—delivering live file watching, diffs, and session switching with zero cross-OS path translation.
-3. **CLI and GUI from one source of truth**: Every click in the desktop UI maps to a standard command (`herdr2 do <command>`, 108 commands total) or an underlying `h2` RPC (136 methods total)—equally friendly to mouse users and automation scripts.
+3. **CLI and GUI from one source of truth**: Every click in the desktop UI maps to a standard command (`herdr2 do <command>`, 111 commands total) or an underlying `h2` RPC (150 methods total)—equally friendly to mouse users and automation scripts.
 
 ---
 
@@ -139,8 +139,8 @@ After finishing the wizard and opening your first project folder, you will see H
 Following the numbered callouts above, the window is organized into **5 clear functional regions**:
 
 1. **Top-left "Spaces" list**:
-   - Each Space represents a project directory (such as `order-service` and `docs-lab` above); Spaces on remote SSH hosts are automatically grouped by host.
-   - Click `+` on the right to create a Space, drag items to reorder them, or click the search icon at the top to jump quickly.
+   - Each Space represents a project directory (such as `order-service` and `docs-lab` above); Spaces on remote SSH hosts are automatically grouped by host (while dedicated Pair worker/reviewer checkouts are automatically hidden to keep your project list clean).
+   - Click `+` on the right to create a Space, drag items to reorder them, click the search icon to jump quickly, or click `</>` / right-click to open directly in VS Code / Cursor / Windsurf / Trae via the `herdr2-vscode` companion extension.
 2. **Middle-left "Agents" live status rail**:
    - Aggregates all active **headless ACP agents (`a*`)** and **coding CLIs running inside interactive terminals**.
    - Automatically sorts and pins by urgency: **Blocked (red `!` badge) > Done > Working > Idle**.
@@ -164,7 +164,7 @@ You don't need to memorize every keybinding when starting out. Press **`Ctrl+Shi
 
 ![Herdr2 Command Palette](/images/docs/03-command-palette.png)
 
-The Command Palette supports **fuzzy search in both English and Chinese**, listing all **108 application commands** alongside their shortcut badges:
+The Command Palette supports **fuzzy search in both English and Chinese**, listing all **111 application commands** alongside their shortcut badges:
 - Type `split` → find **Split Right (`Ctrl+Shift+O`)** and **Split Down (`Ctrl+Shift+E`)**.
 - Type `predict` → trigger Contextual Prompt Prediction (`Ctrl+Alt+G`).
 - Type `pair` → bind a 1-to-1 headless ACP sub-agent to the active primary session.

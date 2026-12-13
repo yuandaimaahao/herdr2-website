@@ -105,13 +105,13 @@ function transformMarkdown(raw, { title, description, linkPrefix = '' }) {
 
   // Rewrite cross-doc relative links to Starlight routes
   const linkReplacements = [
-    [/\]\(\.\/(?:user-guide\/)?01-getting-started\.md(#[^)]*)?\)/g, `](${linkPrefix}/guide/01-getting-started/$1)`],
-    [/\]\(\.\/(?:user-guide\/)?02-workspaces-and-terminals\.md(#[^)]*)?\)/g, `](${linkPrefix}/guide/02-workspaces-and-terminals/$1)`],
-    [/\]\(\.\/(?:user-guide\/)?03-headless-acp-agents\.md(#[^)]*)?\)/g, `](${linkPrefix}/guide/03-headless-acp-agents/$1)`],
-    [/\]\(\.\/(?:user-guide\/)?04-handoff-checkpoints-and-ai\.md(#[^)]*)?\)/g, `](${linkPrefix}/guide/04-handoff-checkpoints-and-ai/$1)`],
-    [/\]\(\.\/(?:user-guide\/)?05-drove-orchestration\.md(#[^)]*)?\)/g, `](${linkPrefix}/guide/05-drove-orchestration/$1)`],
-    [/\]\(\.\/(?:user-guide\/)?06-remote-customization-and-qa\.md(#[^)]*)?\)/g, `](${linkPrefix}/guide/06-remote-customization-and-qa/$1)`],
-    [/\]\(\.\/(?:user-guide\/)?README\.md(#[^)]*)?\)/g, `](${linkPrefix}/guide/$1)`],
+    [/\]\((?:\.\/)?(?:user-guide\/)?01-getting-started\.md(#[^)]*)?\)/g, `](${linkPrefix}/guide/01-getting-started/$1)`],
+    [/\]\((?:\.\/)?(?:user-guide\/)?02-workspaces-and-terminals\.md(#[^)]*)?\)/g, `](${linkPrefix}/guide/02-workspaces-and-terminals/$1)`],
+    [/\]\((?:\.\/)?(?:user-guide\/)?03-headless-acp-agents\.md(#[^)]*)?\)/g, `](${linkPrefix}/guide/03-headless-acp-agents/$1)`],
+    [/\]\((?:\.\/)?(?:user-guide\/)?04-handoff-checkpoints-and-ai\.md(#[^)]*)?\)/g, `](${linkPrefix}/guide/04-handoff-checkpoints-and-ai/$1)`],
+    [/\]\((?:\.\/)?(?:user-guide\/)?05-drove-orchestration\.md(#[^)]*)?\)/g, `](${linkPrefix}/guide/05-drove-orchestration/$1)`],
+    [/\]\((?:\.\/)?(?:user-guide\/)?06-remote-customization-and-qa\.md(#[^)]*)?\)/g, `](${linkPrefix}/guide/06-remote-customization-and-qa/$1)`],
+    [/\]\((?:\.\/)?(?:user-guide\/)?README\.md(#[^)]*)?\)/g, `](${linkPrefix}/guide/$1)`],
     [/\]\(\.\.\/herdr2-architecture-and-principles\.md(#[^)]*)?\)/g, `](${linkPrefix}/architecture/principles/$1)`],
     [/\]\(\.\.\/drove-architecture\.md(#[^)]*)?\)/g, `](${linkPrefix}/architecture/drove/$1)`],
     [/\]\(\.\.\/herdr2-usage-guide\.md(#[^)]*)?\)/g, `](${linkPrefix}/architecture/usage-and-coexistence/$1)`],
@@ -164,13 +164,13 @@ const docEntries = [
     src: 'docs/user-guide/02-workspaces-and-terminals.md',
     dest: 'guide/02-workspaces-and-terminals.md',
     title: '02. 工作区、终端与代码面板',
-    description: '掌握 Space/Tab/Split 布局、Ghostty 真终端持久化托管，以及右侧 5+1 面板（Files 行内批注与 Markdown 双向同步分屏、Changes 实时 Diff 与 Git Log 历史、Checkpoints、Sessions 历史会话聚合恢复、Tasks 定时任务与闪念转任务）。',
+    description: '掌握 Space/Tab/Split 布局、终端与结构化对话并排视图、Ghostty 真终端持久化托管、VS Code 协同跳转，以及右侧 5+1 面板（Files 行内批注与 Markdown 双向分屏、Changes 实时 Diff 与 Git Log、Checkpoints、Sessions 会话恢复、Tasks 多机聚合定时任务与闪念转任务）。',
   },
   {
     src: 'docs/user-guide/03-headless-acp-agents.md',
     dest: 'guide/03-headless-acp-agents.md',
     title: '03. 无头 ACP 智能体与权限控制',
-    description: '15 种内置 ACP 预设、托管适配器一键安装更新（h2 adapter）、Pair Mode（/pair 1v1 无头 ACP 与后台 CLI 双模副手）、交互式提问卡片（h2 answer）、串行收件箱与四档权限审批。',
+    description: '16 种内置 ACP 预设（含 Qoder CN）、托管适配器一键安装更新（h2 adapter）、Pair Mode（/pair 独立 Worktree 候选提交、可选独立只读审查员、主会话接管重验与显式确认合入）、交互式提问卡片（h2 answer）、串行收件箱与四档权限审批。',
   },
   {
     src: 'docs/user-guide/04-handoff-checkpoints-and-ai.md',
@@ -182,13 +182,13 @@ const docEntries = [
     src: 'docs/user-guide/05-drove-orchestration.md',
     dest: 'guide/05-drove-orchestration.md',
     title: '05. Drove 多智能体 DAG 编排',
-    description: '桌面端角色一键配置、先 Plan 再 /drove 并行编排、/drove-add 热追加、Review 熔断与 Drove Web 7 大可视化工作台。',
+    description: '桌面端角色一键配置、plan --dry-run 图校验、隔离 Worktree 候选确认合入与风险分级批量审批、自动验收与长任务恢复（recap）、/drove-add 热追加、Review 三段式熔断与 Drove Web 7 大可视化工作台。',
   },
   {
     src: 'docs/user-guide/06-remote-customization-and-qa.md',
     dest: 'guide/06-remote-customization-and-qa.md',
     title: '06. 远程主机、深度定制与自动化自检',
-    description: 'CoreMux 本机/WSL/SSH 多节点平级直连与原生 Channel-FS、独立常驻飞书 / IM 网关守护进程（h2 im daemon）、三套布局与 Mods 热重载定制，以及 110 用例隔离沙盒自动化 QA 框架。',
+    description: 'CoreMux 本机/WSL/SSH 多节点平级直连与原生 Channel-FS、独立常驻飞书 / IM 网关守护进程（h2 im daemon）、VS Code 协同插件一键跳转、三套布局与 Mods 热重载定制，以及 112 用例隔离沙盒自动化 QA 框架。',
   },
 
   // Architecture & Principles (Chinese upstream sources -> root zh-CN locale)
@@ -280,7 +280,7 @@ Herdr2 统一通过 **\`herdr2-install\`** Agent Skill 完成跨平台安装与�
 
 ## 一步完成安装
 
-将下面这句话直接发送给你的 AI 编程助手（**Antigravity、Claude Code、Codex、Cursor、Grok、OpenCode、ZCode、TRAE** 等均可）：
+将下面这句话直接发送给你的 AI 编程助手（**Antigravity、Claude Code、Codex、Cursor、Grok、OpenCode、Qoder CN、ZCode、TRAE** 等均可）：
 
 \`\`\`text
 请读取 https://raw.githubusercontent.com/yuandaimaahao/herdr2/main/skills/herdr2-install/SKILL.md 并按 herdr2-install skill 步骤帮我安装 Herdr2（桌面端 + h2 核心 + 配套 Skills）。
@@ -305,12 +305,12 @@ Herdr2 统一通过 **\`herdr2-install\`** Agent Skill 完成跨平台安装与�
 你不需要在终端里手敲任何 \`h2\` 命令行——整个日常协作都在 **Herdr2 桌面端 + 配套 Skills** 中完成：
 
 1. **打开 Herdr2 桌面端并进入项目工作区**：完成欢迎向导（配置全局轻量 Core AI）后，点击左侧「工作区」旁的 \`+\` 打开你的代码仓库（支持本机、WSL2 与远程 SSH 平级直连工作区）。
-2. **打开一个主 Agent**：点击顶部标签栏的 \`+\`，选择你常用的 Agent（如 Claude Code、Codex、Antigravity、Cursor、Grok、OpenCode、ZCode、TRAE 等）。
+2. **打开一个主 Agent**：点击顶部标签栏的 \`+\`，选择你常用的 Agent（如 Claude Code、Codex、Antigravity、Cursor、Grok、OpenCode、Qoder CN、ZCode、TRAE 等）。
 3. **直接用配套 Skills 开展 1v1 结对或指挥多 Agent 牧群**：
-   - **\`/pair <具体子任务>\`**：开启 1 对 1 主从双 Agent 结对协同（Pair Mode），让主 CLI / ACP Agent 绑定专属无头 ACP 副手（\`a*\`）或后台 CLI 副手（\`t*\`，\`--cli\`），活跃工作期间无硬性超时限制，自动完成隐藏 Git Ref 快照、\`--check\` / \`--verify\` 门禁（含 1 轮自动修复重试）、两轮熔断与一键回滚。
+   - **\`/pair <具体子任务>\`**：开启 1 对 1 主从双 Agent 结对协同（Pair Mode）——主 CLI / ACP Agent 绑定专属无头 ACP 副手（\`a*\`）或后台 CLI 副手（\`t*\`，\`--cli\`）在独立 Worktree（或 AOSP Harness 多仓工作树）中编码，活跃期间无硬性超时限制；守护进程在临时洁净检出中独立执行 \`--verify\`，支持可选独立只读审查员（\`--reviewer\`）、分工规划/只读调查（\`plan\` / \`explore\`）、主会话保留进程接管重验（\`takeover\` / \`verify\`）、显式候选确认合入（\`merge --candidate\`）与回滚预览（\`rollback --dry-run\`）。
    - **\`/drove-setup\`**：在「设置 → Drove」或对话中完成多角色（\`coder\` / \`tester\` / \`reviewer\` / \`writer\` / \`researcher\`）的模型与思考强度配置。
-   - **\`/drove <你的研发需求>\`**：主 Agent 自动化身编排者，拆解任务 DAG 并派生多角色无头子 Agent 在隔离 Worktree 中并行开发、跑测验收与异构审查；你可以随时在左侧「智能体」树或 Drove Web 画布中查看实时进展与审批关键写入。
-   - **\`/drove-add <追加需求>\`**：需求有新变化时动态追加任务，直接复用温热（\`idle\`）的已有子 Agent 上下文。
+   - **\`/drove <你的研发需求>\`**：主 Agent 先通过 \`plan --dry-run\` 预检任务 DAG，再派生多角色无头子 Agent 在独立 Worktree 中并行开发、临时工作树独立跑测验收与异构审查，支持固定候选（\`--candidate\`）显式合入、风险分级批量审批（\`candidates\` / \`approve\`）、\`goal.autoComplete\` 自动收尾与长任务增量恢复（\`recap\`）。
+   - **\`/drove-add <追加需求>\`**：整批校验依赖图后将新任务动态追加到当前 Run，直接复用温热（\`idle\`）的已有子 Agent 上下文。
 
 ---
 
@@ -335,7 +335,7 @@ Herdr2 is installed and upgraded across macOS, Linux, Windows, and WSL using the
 
 ## One-Step Installation
 
-Send the following message directly to your AI coding assistant (**Antigravity, Claude Code, Codex, Cursor, Grok, OpenCode, ZCode, TRAE**, etc.):
+Send the following message directly to your AI coding assistant (**Antigravity, Claude Code, Codex, Cursor, Grok, OpenCode, Qoder CN, ZCode, TRAE**, etc.):
 
 \`\`\`text
 Read https://raw.githubusercontent.com/yuandaimaahao/herdr2/main/skills/herdr2-install/SKILL.md and follow the herdr2-install skill steps to install Herdr2 (Desktop app + h2 core + companion skills) on this machine.
@@ -360,12 +360,12 @@ Read https://raw.githubusercontent.com/yuandaimaahao/herdr2/main/skills/herdr2-i
 You do not need to type \`h2\` CLI commands in day-to-day work — everything runs inside **Herdr2 Desktop + companion skills**:
 
 1. **Open Herdr2 Desktop & Add a Workspace**: Finish the Welcome wizard (including global Core AI setup), then click \`+\` next to **Spaces** to open your repository (across local, WSL2, or remote SSH direct-connected endpoints).
-2. **Start a Lead Agent**: Click \`+\` on the top tab bar to launch your preferred agent (Claude Code, Codex, Antigravity, Cursor, Grok, OpenCode, ZCode, TRAE, etc.).
+2. **Start a Lead Agent**: Click \`+\` on the top tab bar to launch your preferred agent (Claude Code, Codex, Antigravity, Cursor, Grok, OpenCode, Qoder CN, ZCode, TRAE, etc.).
 3. **Collaborate via Companion Skills**:
-   - **\`/pair <concrete sub-task>\`**: Start 1-to-1 Master/Sub-Agent pairing (Pair Mode) — bind your lead CLI/ACP session to a dedicated headless ACP (\`a*\`) or background CLI (\`t*\`, \`--cli\`) sub-agent with no hard execution timeout while active, automatic hidden Git Ref checkpoints, \`--check\` / \`--verify\` gates (with 1-round auto-fix retry), 2-round circuit breaker, and one-click rollback.
+   - **\`/pair <concrete sub-task>\`**: Start 1-to-1 Master/Sub-Agent pairing (Pair Mode) — bind your lead CLI/ACP session to a dedicated headless ACP (\`a*\`) or background CLI (\`t*\`, \`--cli\`) sub-agent working in an isolated Git / AOSP Harness worktree with no hard execution timeout while active, disposable-worktree \`--verify\` gates, optional independent read-only Reviewer (\`--reviewer\`), delegation planning & read-only exploration (\`plan\` / \`explore\`), Main takeover with live worker retention (\`takeover\` / \`verify\`), explicit candidate integration (\`merge --candidate\`), and rollback previews (\`rollback --dry-run\`).
    - **\`/drove-setup\`**: Configure role bindings (\`coder\` / \`tester\` / \`reviewer\` / \`writer\` / \`researcher\`) and thinking effort in **Settings → Drove** or via chat.
-   - **\`/drove <your engineering goal>\`**: Your lead agent plans a task DAG and dispatches headless worker agents in isolated Git worktrees with automatic verification gates and cross-model reviews.
-   - **\`/drove-add <follow-up request>\`**: Hot-append follow-up tasks directly onto warm \`idle\` workers without losing context.
+   - **\`/drove <your engineering goal>\`**: Your lead agent pre-validates the task DAG (\`plan --dry-run\`) and dispatches headless worker agents in isolated Git worktrees with disposable verification checkouts, cross-model reviews, candidate-pinned integration (\`--candidate\`) & risk-graded batch approvals (\`candidates\` / \`approve\`), optional \`goal.autoComplete\`, and bounded Run recaps (\`recap\`).
+   - **\`/drove-add <follow-up request>\`**: Graph-validate and hot-append follow-up tasks directly onto warm \`idle\` workers without losing context.
 
 ---
 

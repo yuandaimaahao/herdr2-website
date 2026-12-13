@@ -3,8 +3,8 @@ title: "Herdr2 使用指南与原版共存说明"
 description: "Herdr2 与原版 Herdr 零冲突共存策略、环境变量隔离、日常开发与故障排查手册。"
 ---
 **Herdr2** 是一套采用**“工作区真终端 + 后台无头 ACP 智能体”混合双平面架构**的 AI 编程工作台与多智能体编排底座，包含：
-- **`h2` / `herdr2`（Core 守护进程与 CLI，136 个 OpenRPC 方法）**：同时管理交互式人类工作区终端（`t1`, `t2`, ...）、后台无头 ACP 智能体（`a1`, `a2`, ...）、`/pair` 主从 1v1 双模副手、定时任务（`cron`）、独立常驻飞书等原生 IM 网关（`h2 im daemon`）、原生 Channel-FS（`fs.*`）、隐藏 Git Ref 快照、全局 Core AI 与 Drove DAG 编排引擎；
-- **`Herdr2`（`herdr2` / `herdr2-app` 桌面端，108 条窗口命令）**：基于 GPUI、`libghostty-vt` 与 `CoreMux` 平级直连的原生多 Space/Tab/分屏桌面客户端，内置 29 个可热重载 JS Mods、3 个 Frame 屏幕与右侧 5+1 研发面板。
+- **`h2` / `herdr2`（Core 守护进程与 CLI，150 个 OpenRPC 方法）**：同时管理交互式人类工作区终端（`t1`, `t2`, ...）、后台无头 ACP 智能体（`a1`, `a2`, ...）、`/pair` 主从 1v1 隔离 Worktree 副手与独立审查员、跨机定时任务（`cron`）、独立常驻飞书等原生 IM 网关（`h2 im daemon`）、原生 Channel-FS（`fs.*`）、隐藏 Git Ref 快照、全局 Core AI 与 Drove DAG 编排引擎；
+- **`Herdr2`（`herdr2` / `herdr2-app` 桌面端，111 条窗口命令）**：基于 GPUI、`libghostty-vt` 与 `CoreMux` 平级直连的原生多 Space/Tab/分屏桌面客户端，支持同一窗格终端与结构化对话并排、一键跳转 `herdr2-vscode` 协同插件，内置 29 个可热重载 JS Mods、3 个 Frame 屏幕与右侧 5+1 研发面板。
 
 ---
 
@@ -63,14 +63,14 @@ Herdr2 与原版 Herdr（`herdr-app` + `hc`）使用完全隔离的可执行文�
   - **无头 ACP Agent（`a*` / `wsl/a*`）与 Pair 副手**：点击无头 ACP 行打开结构化对话浮层（ACP Peek），展示消息气泡、带一键复制按钮的全层级嵌套代码块、可折叠推理与工具卡片、交互式 Mermaid 图表（`Ctrl+Shift+M`）、红框权限审批卡、蓝框提问回答卡（`Asking "..."`），以及支持三候选同屏预测卡片、多行折行幽灵补全（`Ctrl+Alt+G` / `Tab`）与模型热切换的底部输入栏。
   - **手动校准状态**：点击任意 Agent 左侧状态圆点或右键菜单可手动锁定状态（`Idle` / `Working` / `Needs you` / `Done` / `Auto detect`）；当用户在该会话发起下一次实质操作时，会自动解锁恢复 `Auto detect`。
 
-### 3.2 `herdr2` 窗口控制命令（共 108 条）
+### 3.2 `herdr2` 窗口控制命令（共 111 条）
 
 可通过 `herdr2` CLI 或脚本远程编排已打开的 `Herdr2` 桌面窗口：
 
 ```sh
 herdr2 ls                     # 列出当前窗口的 spaces、tabs、panes (t*) 与无头 headless_agents (a*)
 herdr2 status                 # 查看当前焦点、布局、缩放与 mod 加载错误
-herdr2 commands               # 列出全部 108 条窗口命令（无需窗口已启动）
+herdr2 commands               # 列出全部 111 条窗口命令（无需窗口已启动）
 herdr2 --skill                # 打印面向 AI Agent 的桌面控制手册
 
 # 远程驱动窗口动作
@@ -78,6 +78,7 @@ herdr2 do space.new --name api --folder ~/repo/api
 herdr2 do tab.new --name "shell"
 herdr2 do tab.new --name "Claude Code" --argv '["claude", "--dangerously-skip-permissions"]'
 herdr2 do pane.split --direction right
+herdr2 do terminal.view --view split        # 在同一窗格并排展示实时终端与结构化对话
 herdr2 do terminal.peek --terminal wsl/a6   # 弹出交互式 ACP 对话与审批面板
 herdr2 do agent.status --terminal wsl/t13 --status idle   # 手动覆盖 Agent 状态（--status auto 恢复自动识别）
 herdr2 do app.language --language zh-CN                 # 实时切换桌面界面语言（"en" 英文 / "zh-CN" 简体中文）
@@ -118,7 +119,7 @@ h2 events                # 实时订阅生命周期与结构化 transcript / sta
 
 ### 4.2 派生无头 ACP 智能体（`h2 run`）与托管适配器（`h2 adapter`）
 
-内置 **15 种 `--agent` 预设**（`BUILTIN_PRESETS`）：
+内置 **16 种 `--agent` 预设**（`BUILTIN_PRESETS`）：
 
 - `claude`（Claude Code）
 - `codex`（OpenAI Codex）
@@ -135,6 +136,7 @@ h2 events                # 实时订阅生命周期与结构化 transcript / sta
 - `glm`（GLM Agent）
 - `zcode`（ZCode）
 - `trae`（TRAE CLI）
+- `qodercn` / `qoder-cn`（Qoder CN，`qoderclicn`）
 
 ```sh
 # 检查并自动安装/更新托管 ACP 适配器（存放于 ~/.local/share/herdr2/adapters/）
@@ -186,22 +188,24 @@ h2 config reviewer --id mode --value dangerously-skip-permissions
 在主 CLI（`claude`、`codex`、`antigravity`、`zcode`、`dsh-tui`）或无头 ACP 会话中绑定专属无头 ACP 副手（`a*`）或后台 CLI 副手（`t*`，`--cli`），活跃工作期间无硬性执行超时：
 
 ```sh
-# 绑定无头 ACP 副手（默认）或后台 CLI 副手（--cli）
-h2 pair bind --agent codex --fast true
+# 绑定无头 ACP 副手（默认，可附带独立只读审查员）或后台 CLI 副手（--cli）
+h2 pair bind --agent codex --fast true --reviewer claude
 h2 pair bind --agent claude --cli
-h2 pair status
+h2 pair status --compact
 
-# 委派编码任务（自动捕获前后隐藏 Git Ref 快照，支持 --check 自检、--strict-files 范围守护与独立 --verify）
-h2 pair dispatch "补齐限流器并发单测并修复边界溢出" \
+# 委派编码任务（独立 Worktree 编码、固定候选提交、临时检出独立实跑 --verify 与可选审查）
+h2 pair dispatch --compact "补齐限流器并发单测并修复边界溢出" \
   --files src/rate_limit.rs,tests/rate_limit_test.rs \
   --check "cargo check --tests" \
   --verify "cargo test rate_limit" \
   --strict-files
 
-# 审阅完整补丁、中途纠偏、外科手术式回滚或解除绑定（空闲 1800s 自动休眠）
+# 查看副手工作区当前实时改动，或审阅已固定候选补丁并显式合入 / 预览回滚 / 解除绑定
+h2 pair diff --live
 h2 pair diff
+h2 pair merge --candidate <候选提交SHA>
 h2 pair steer "请使用原子计数替代互斥锁"
-h2 pair rollback
+h2 pair rollback --dry-run
 h2 pair unbind
 ```
 

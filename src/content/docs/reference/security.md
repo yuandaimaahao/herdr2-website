@@ -14,7 +14,7 @@ Core 通过纯标准输入/输出管道（stdio pipes）直接派生无头 ACP �
 除非你明确希望所有客户端拥有同等高权限，否则**请勿以 `root` 或管理员身份运行 Core**：
 
 - **ACP 权限与提问门禁**：默认策略 `approve-reads` 会自动放行只读工具，并将适配器发起的写入/执行权限请求或交互式提问挂起至 `blocked` 状态等待确认（通过 `h2 approve` / `h2 deny` / `h2 answer` 或桌面端/飞书卡片处理）。
-- **Drove Worker 与 Pair 副手的操作系统级进程沙盒**：Drove 多智能体 Worker 与 Pair Mode（`h2 pair`，默认 `sandbox: true`）派生的无头 ACP 副手共用跨平台 OS 级沙盒（Linux `bwrap` 用户命名空间、macOS `sandbox-exec` Seatbelt 策略、Windows `CreateRestrictedToken` `S-1-5-12` + NTFS Deny ACE + `KILL_ON_JOB_CLOSE` Job Object），强制遮蔽 `<state>/secrets` 与 `<state>/drove/secrets` 密钥目录，禁止篡改 `drove.json` / `ai.json` / `<state>/drove` 控制面状态，并在 Drove 中配合工具调用前 `<0.1ms` 路径拦截与基线 Diff 校验实施双层角色写范围护栏。
+- **Drove Worker、Pair 副手与受限只读审查/调查沙盒**：Drove 多智能体 Worker 与 Pair Mode（`h2 pair`，默认 `sandbox: true`）派生的无头 ACP 副手共用跨平台 OS 级沙盒（Linux `bwrap` 用户命名空间、macOS `sandbox-exec` Seatbelt 策略、Windows `CreateRestrictedToken` `S-1-5-12` + NTFS Deny ACE + `KILL_ON_JOB_CLOSE` Job Object），强制遮蔽 `<state>/secrets` 与 `<state>/drove/secrets` 密钥目录，禁止篡改 `drove.json` / `ai.json` / `<state>/drove` 控制面状态，并在一次性临时 Git 工作树中独立执行 Verify 验收命令；Linux `bwrap` 下还支持 Pair 受限 ACP 审查模式（`--reviewer-access restricted`）与只读调查（`h2 pair explore`），在将主仓与隔离工作树强制只读挂载的同时于 Core 侧拒绝所有非读取类 ACP 权限请求。
 
 ## 谁可以连接到守护进程与原生 IM 桥接安全
 
@@ -72,7 +72,7 @@ SSH 负责远程登录认证、主机指纹校验与链路加密，Core 直接�
 
 ```sh
 h2 update
-h2 update --version 2.0.38
+h2 update --version 2.0.44
 ```
 
 官方安装脚本与在线更新流程均会依据发布清单校验压缩包的 SHA-256 摘要（可通过 `HERDR2_RELEASES_URL` 覆盖默认发布地址），并在升级完成后自动并行同步已连接的非临时远程 SSH 主机及本机已安装的配套 Skills（`h2 skill sync`）。

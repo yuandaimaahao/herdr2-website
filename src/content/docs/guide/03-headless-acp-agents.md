@@ -1,8 +1,8 @@
 ---
 title: "03. 无头 ACP 智能体与权限控制"
-description: "15 种内置 ACP 预设、托管适配器一键安装更新（h2 adapter）、Pair Mode（/pair 1v1 无头 ACP 与后台 CLI 双模副手）、交互式提问卡片（h2 answer）、串行收件箱与四档权限审批。"
+description: "16 种内置 ACP 预设（含 Qoder CN）、托管适配器一键安装更新（h2 adapter）、Pair Mode（/pair 独立 Worktree 候选提交、可选独立只读审查员、主会话接管重验与显式确认合入）、交互式提问卡片（h2 answer）、串行收件箱与四档权限审批。"
 ---
-> 本篇是 Herdr2 的核心亮点：带你掌握 15 种无头 ACP 智能体预设与托管适配器管理、结构化对话视图、串行收件箱（Inbox）与实时插话（`--steer`）、权限与交互提问卡片审批、**`/pair` 主从 1v1 双模副手协同模式**，以及内置 11 工具 MCP 父子智能体树。
+> 本篇是 Herdr2 的核心亮点：带你掌握 16 种无头 ACP 智能体预设与托管适配器管理、结构化对话视图、串行收件箱（Inbox）与实时插话（`--steer`）、权限与交互提问卡片审批、**`/pair` 主从 1v1 双模副手与独立审查协同模式**，以及内置 11 工具 MCP 父子智能体树。
 
 ---
 
@@ -11,7 +11,7 @@ description: "15 种内置 ACP 预设、托管适配器一键安装更新（h2 a
 Herdr2 引入了 **ACP（Agent Client Protocol v1）无头运行时**：
 - **纯结构化 NDJSON 通信**：`h2` 通过标准输入/输出直接与 Agent 交换结构化 JSON-RPC 消息（文本块、工具调用卡片、图片/文件附件、配置选项、权限请求与交互提问表单），**不分配 PTY，不注入任何 `TERM*` 环境变量**，彻底杜绝终端控制符污染。
 - **独立编号与精准状态机**：每个无头智能体获得独立地址 `a1`, `a2`, ...，拥有精准状态机（`starting` → `working` / `blocked` / `idle` / `done` / `exited`），后台还内置了**热备池（Warm Standby Pool，`warm_pool.rs`）**为冷启动较慢的适配器（如 `agy`）提前预热进程，实现秒级开聊。
-- **15 种内置 Agent 预设开箱即用**：
+- **16 种内置 Agent 预设开箱即用**：
 
 | 预设名 | 对应工具 / 生态 | 预设名 | 对应工具 / 生态 |
 | --- | --- | --- | --- |
@@ -22,7 +22,7 @@ Herdr2 引入了 **ACP（Agent Client Protocol v1）无头运行时**：
 | `qwen` | Qwen Code | `pi` | Pi Agent |
 | `hermes` | Hermes | `dsh` | DeepSeek Harness |
 | `glm` | GLM Agent | `zcode` | ZCode |
-| `trae` | TRAE CLI | | |
+| `trae` | TRAE CLI | `qodercn` | Qoder CN（`qoderclicn`，别名 `qoder-cn`） |
 
 ### 在「设置 → 智能体与 ACP」一站式管理 CLI 与托管适配器
 
@@ -81,12 +81,12 @@ h2 wait a1
 1. **顶部会话工具条**：
    - 左侧显示 `ACP` 徽标、智能体地址（如 `a1`）与工作目录，下方一行实时显示当前摘要与 Git 分支变更数。
    - 右侧提供 **`+ 副手`（Pair）** 以及四大上下文协作动作：**旁路**（侧边追问不污染主对话）、**分叉**（从当前进度克隆独立会话）、**接力**（跨 Agent/跨模型交棒）、**发送上下文**，外加计时器、回收站和关闭按钮。
-2. **结构化消息、全层级代码块一键复制、工具卡片与交互式 Mermaid**：
-   - 用户提示词与 Agent 回复以气泡清晰区分，无论是顶层还是嵌套在列表、引用块、告警横幅内的 Markdown 代码块均自带右上角 **「复制（Copy）」** 按钮；工具执行（如上图的 `>_ git status -s`）自动渲染为可折叠卡片，文件路径（如 `src/pricing.py`）可直接点击在右侧「文件」面板中打开；若回复包含 Mermaid 图表，按 **`Ctrl+Shift+M`** 即可切换缩放/拖拽预览。
-   - 每轮对话下方自带整轮复制与 **「从此轮分叉」** 快捷按钮，随时回到任意一轮开启新分支探索！
-3. **底部富输入区、三候选同屏预测与热切换参数栏**：
+2. **结构化消息、嵌套代码块一键复制、工具卡片与交互式 Mermaid**：
+   - 用户提示词与 Agent 回复以气泡清晰区分，所有层级（含列表、引用、告警块内部）的 Markdown 代码块均自带一键复制按钮；工具执行（如上图的 `>_ git status -s`）自动渲染为可折叠卡片，文件路径（如 `src/pricing.py`）可直接点击在右侧「文件」面板中打开；若回复包含 Mermaid 图表，按 **`Ctrl+Shift+M`** 即可切换缩放/拖拽预览。
+   - 每轮对话下方自带复制与 **「从此轮分叉」** 快捷按钮，随时回到任意一轮开启新分支探索！
+3. **底部富输入区、三候选预测卡片与热切换参数栏**：
    - 无需重启会话，直接在输入框左下角实时切换：**模型**、**思考强度（低 / 中 / 高 / 极高）**、**Fast 极速模式** 与 **权限策略**。
-   - 输入框内按 **`Ctrl+Alt+G`** 可在上方同时展示**最多 3 张预测提示词卡片（`acp-predict-banner`）**直接点选，并在光标后渲染**支持跨行自动折行的幽灵文本补全**（`Tab` 采纳），右下角支持**粘贴/添加图片与文件附件**以及点击 **「润色」**（`Ctrl+Alt+P`）。
+   - 输入框内支持按 **`Ctrl+Alt+G`** 在输入框上方**同时展开最多 3 张预测卡片**并提供**多行自动折行幽灵文本补全**（`Tab` 采纳），右下角支持**粘贴/添加图片与文件附件**以及点击 **「润色」**（`Ctrl+Alt+P`）。
 4. **左下角「智能体」监控面板**：
    - 实时同步所有会话的状态、耗时和阻塞告警；支持点击状态圆点手动锁定状态（当你在会话中发出下一条实质操作时会自动解锁恢复智能检测）。
 
@@ -170,51 +170,166 @@ h2 answer a2 --cancel
 
 在日常单兵开发中，很多人喜欢用一个推理能力极强的主模型（如 Claude Opus / Antigravity / Codex 高思考档）聊架构和把关代码，但如果让同一个主会话把所有样板代码、多文件机械重构、补单测和编译修错循环全干完，既容易撑爆主会话上下文窗口，又白白消耗昂贵额度。
 
-**Pair Mode（主从 1v1 副手模式）** 专为此而生：让你保持**唯一的人机对话窗口不变**，为主会话绑定一个专属的**无头 ACP 副手（`a*`，默认）**或**后台 PTY CLI 副手（`t*`，通过 `--cli` / `--kind cli`）**，形成 **「主 Agent 架构把关 + 副手编码实干」** 的黄金双人组。
+**Pair Mode（主从 1v1 副手模式）** 专为此而生：让你保持**唯一的人机对话窗口不变**，为主会话绑定一个专属的**无头 ACP 副手（`a*`，默认）**或**后台 PTY CLI 副手（`t*`，通过 `--cli` / `--kind cli`）**（还可按需启用独立的只读审查员 Reviewer），活跃工作期间无硬性执行超时，形成 **「主 Agent 架构把关 + 副手隔离编码 + 独立验收/审查 + 主会话显式确认合入」** 的黄金协作组。
 
 ### 6.1 如何开启与使用 Pair 副手？
 
-1. **桌面端一键绑定**：在任意受支持的原生 CLI 主会话（`claude`、`codex`、`antigravity`、`zcode`、`dsh-tui`）或无头 ACP 主会话窗格顶栏，点击 **`+ 副手`** 按钮弹出 `PairDialog`——选择副手执行平面（无头 ACP 或后台 CLI）、Agent 预设、具体模型、思考强度与 **Fast 极速模式开关**；绑定后顶栏会实时统计副手耗时及累计消耗的 **Token 与估算 USD 费用**，副手节点自动折叠挂在左侧 `Agents` 列表主会话下方。
-2. **对话内 `/pair` 驱动**：确认已执行 `h2 skill install --all` 注入 `pair` 技能后，直接在主会话里输入 `/pair`（或在需求中让主 Agent 委派副手执行），主 Agent 就会自动承担「架构师 + Reviewer」，按可独立验证的功能闭环把实现与补测试任务通过 `h2 pair dispatch` / `h2_pair` 派给副手。
+1. **桌面端一键绑定**：在任意受支持的原生 CLI 主会话（`claude`、`codex`、`antigravity`、`cursor`、`qodercn`、`zcode`、`dsh-tui`）或无头 ACP 主会话窗格顶栏，点击 **`+ 副手`** 按钮弹出自适应滚动的 `PairDialog`——选择副手执行平面（无头 ACP 或后台 CLI）、Agent 预设、模型、思考强度、Fast 极速模式以及可选的**独立审查员（Reviewer）配置卡片**；弹窗顶部将**副手进程状态**与**当前任务进度**分开展示，顶栏胶囊实时统计副手与审查员的耗时、Token 与估算 USD 费用，副手与审查员节点自动折叠挂在左侧 `Agents` 列表主会话下方。
+2. **对话内 `/pair` 驱动**：确认已执行 `h2 skill install --all` 注入 `pair` 技能后，直接在主会话里输入 `/pair`（或在需求中让主 Agent 委派副手执行），主 Agent 就会自动承担「架构师 + 最终合入负责人」，把明确、可独立验证的实现与补测试任务通过 `h2 pair dispatch` / `h2_pair` 派给副手。
 
-### 6.2 Pair 模式的六大工程机制
+### 6.2 Pair 模式的五大工程机制
 
-- **无头 ACP + 后台 CLI 双模副手，热备秒开与空闲自动休眠**：既支持零终端污染的无头 ACP 副手（`a*`，优先复用 `WarmPool` 热备池），也支持通过 `--cli`（及 `--arg` 自定义参数）绑定后台 PTY CLI 副手（`t*`）；每轮自动向主会话注入隐式 `<h2-pair>` 状态与调用协议提示。副手空闲满 **`1800s`（30 分钟）** 自动休眠释放内存，下次 `dispatch` 无感唤醒；关闭主会话时副手自动联动回收。
-- **活跃工作无硬性执行超时**：副手在执行期间只要仍在持续输出 Token/思考、调用工具、打印构建日志或运行测试子进程，守护进程就会持续等待直至任务完成，绝不会因机械墙钟超时半途掐断大型编译或长测试。
-- **派单前后自动隐藏 Git Ref 快照与 `--strict-files` 范围守护**：每次 `dispatch` 执行前后自动捕获无污染隐藏快照；开启 `--strict-files` 时会在验收前自动把超出 `--files` 清单的意外改动回退到派单前状态。
-- **前置 `--check` 自检 + 独立 `--verify` 门禁与 1 轮自动修复重试（`--auto-fix`）**：支持为副手提供轻量语法/类型快速检查命令（`--check "cargo check --tests"`），并在副手交单后由守护进程独立实跑 `--verify` 验收命令；若首次 `--verify` 未通过，默认自动将报错喂回副手执行 **1 轮自动修复重试（`--auto-fix true`）**，仍未过时明确标记 `verify_failed` 返回主 Agent。
-- **2 轮返工自动熔断（Circuit Breaker）**：同一子任务若连续委派 **2 轮** 仍未通过验收，自动触发熔断并升级回主 Agent 亲自接管修复（或回滚重拆方案），杜绝主从之间无效拉锯死循环。
-- **外科手术式 `rollback`**：不满意副手本轮修改时，一条 `h2 pair rollback` 即可精确恢复到本次 `dispatch` 前的工作区快照。
+- **热备秒开与空闲自动休眠**：默认绑定时立即拉起副手进程并分配 `a*` 地址（优先复用 `WarmPool` 热备池；传 `--lazy` 可延迟到首次派单再启动）；每轮自动向主会话注入隐式 `<h2-pair>` 状态与调用协议提示。副手和审查员默认空闲满 **30 分钟** 后可自动休眠，内存充足时会继续运行。绑定时传 `--idle-ttl 0` 可关闭 Pair 的空闲休眠。下次派发会按需重新启动已休眠的 Agent。关闭主会话会一并回收两者。
+- **副手在独立 worktree 中工作**。新任务默认继承主工作区当前文件，包括已暂存、未暂存及普通未跟踪文件。返工沿用原基线。合入、回滚或取消后，只要进程健康且目录有效，下一次派单就复用原副手和审查员，原地刷新隔离目录。返工保留已有修改，待合入的候选会阻止新任务覆盖。用 `h2 pair status` 查看 `subAddr` 和 `reviewerAddr`。Core 在 Verify 前固定候选提交，执行独立验证和可选审查。收到 `pending` 后，主 Agent 检查差异并决定是否合入。
+- **独立 `--verify` 验收门禁**：支持在 `dispatch` 时指定独立验收命令（如 `--verify "cargo test rate_limit"`），守护进程在副手交单后自动实跑校验，未通过时明确标记 `verify_failed` 连同报错输出一并返回给主 Agent。
+- **返工与审查上限**。连续两次验证失败、超时或执行出错会提示主 Agent 接管。独立审查达到上限后，Core 会阻止继续派发这项任务。换一条用户消息、修改文件列表或重置副手都不会解除限制。切换到无关任务时用 `--new-task`，已有 `pending` 需要先处理。
+- **回滚副手改动**。合入前丢弃候选改动。快照合入只写回副手增量，保留 HEAD 和暂存区。回滚时如果涉及的文件已被再次修改，Core 会拒绝整次操作。独立提交仍通过 `git revert` 撤销。手动混合提交需要主 Agent 自行撤销。仅旧派单支持 `--force` 恢复完整快照。
+
+Pair 和 Drove 共用仓库的 Git 配置。默认的 `auto` 在有本地改动时使用快照，工作区干净时使用 HEAD。`git config herdr2.workspaceBase head` 只使用提交版本，`git config herdr2.workspaceBase snapshot` 始终使用快照，`git config --unset herdr2.workspaceBase` 取消仓库覆盖。快照取文件在磁盘上的内容，工作区版本会覆盖同一文件的暂存版本。Git 忽略的未跟踪文件、本地新增或改动的符号链接、常见密钥文件名、部分缓存和超过 16 MiB 的本地文件改动不会带入。文件名过滤无法识别源码里的秘密，敏感仓库可选 `head`。
+
+#### Pair 在本机和远端 AOSP 上如何交付代码
+
+普通 Git 任务从固定的候选提交生成差异，无需传递本地补丁。在可信的主 Harness 目录运行 `./bin/harness candidate --help` 确认支持新版协议。完成本机 AOSP 或 Buildlink 绑定后，在这个目录启动主会话。Pair 自动为 feature 的各个子仓准备隔离目录。副手只编辑分配到的工作区，返工沿用这个目录。远端 Git 对象保存在源码机。
+
+```bash
+h2 pair dispatch --verify harness:check "修复侧栏状态恢复，并补充测试"
+h2 pair diff --id "$ID" --path frameworks/base
+h2 pair diff --id "$ID"
+h2 pair merge --id "$ID" --candidate "$DIGEST"
+```
+
+`ID` 取派单返回的 `dispatchId`，`DIGEST` 取同轮 `candidate.commit` 的完整清单摘要。各仓实际提交在 `candidate.harnessRepos`。返工时可先用 `diff --attempt` 检查本轮，再检查累计差异。使用 `--strict-files` 时，路径从仓名开始，累计越界会保留现场并阻止交付。合入前保持正式仓干净，分支和基线不变。多仓操作中断后先核对各仓 HEAD，回滚前用 `h2 pair rollback --dry-run` 预览。
+
+此模式的 `harness:check` 只核验候选和隔离树。完整合入后，在主 Harness 目录用已确认的编译命令执行 `./bin/harness candidate build --id "$DIGEST" --run debug --command "$BUILD_CMD"`。重连后用相同摘要和批次执行 `candidate job` 查询状态，执行 `candidate logs` 续读日志。设备部署需要单独授权。
+
+#### 审查权限和外部补丁
+
+桌面 Pair 设置里可以为审查员选择权限。默认的「按提示只读」允许工具调用，Core 在审查后检查本地改动。该检查无法阻止远端写入。选择「受限 ACP」或在绑定时传入 `--reviewer-access restricted`，需要 ACP 审查员、`--sandbox true` 和目标 Linux 主机上可用的 bwrap。Core 只批准读取、检索和思考类 ACP 权限请求，拒绝编辑、执行命令和未知请求，并将主仓库与隔离工作区以只读方式挂载。条件不满足时绑定失败。
+
+也可以在对话框输入 `/pair bind codex --reviewer claude --reviewer-access restricted`。用 `/pair diff --external-repo NAME` 查看指定仓库的文件统计，完整补丁可通过下方 CLI 命令读取。
+
+受限模式只控制发给 Core 的权限请求和上述本地挂载。适配器自行发起的网络访问、远端账号权限和工作区外的文件仍需单独管理。构建和测试请配置到 `--verify`。
+
+本地修改由 Core 自动固定。涉及外部仓库时，副手在每个仓库生成本轮差异，使用与回执 `repos` 一致的标识导入。后续批次加 `--append`。
+
+```bash
+h2 pair patch export --id "$ID" --source remote/api --from-file api.patch
+h2 pair patch export --id "$ID" --source remote/ui --from-file ui.patch --append
+h2 pair diff --id "$ID" --external-repo remote/api
+```
+
+主会话用 `externalPatches` 核对各批次的来源、基线（如有）、文件、SHA-256 和截断状态。缺失、截断或内容变化时检查 `evidenceIssues`，重新派发并补齐材料。混合任务的普通 `pair diff` 展示本地候选。合入和回滚只作用于受管的本地仓库。各远端仓库的验证、合入和撤销须分别确认。
+
+#### 返工时如何保留已有修改
+
+Pair 对话框顶部将副手进程和任务分开展示。副手空闲时，任务仍可能待合入。查看 `h2 --json pair status` 的 `binding.activeTask`，按 `phase`、`round` 和 `nextActions` 选择操作。执行中可用 `h2 pair steer --id "$ID" "补充指令"`，等待回复时先核对机器和目标 Agent。返工时，若有“本轮差异”，可用 `h2 pair diff --id "$ID" --attempt` 查看本轮开始至固定候选的变化。合入前还应核对累计差异和外部材料。
+
+接管后，在「智能体」中展开主会话，仍可查看副手和审查员的对话。请在卡片所示机器的隔离目录中修改，再重新验证。界面显示“已应用到工作区，尚未提交”时仍需自行提交。对话框里的 `/pair rollback` 会先预览，确认前请核对目标和影响文件。若操作过期，先刷新并重新核对。旧版 Core 缺少任务信息时仅提供兼容入口。
+
+首次派发的 `dispatchId` 也是这项任务的 `taskId`。返工会产生新的 `dispatchId`，沿用同一 `taskId`。例如首轮修改 A 和 B，执行 `reject` 后只需修改 B，下一轮可传 `--strict-files --files B`。即使副手又改了 A，Core 也会把 A 恢复到本轮开始时的内容。`pair diff` 仍显示 A 和 B 的累计变化。严格模式必须列出相对路径或通配符。若绑定在 `pkg/`，可写 `src/foo.txt` 或 `pkg/src/foo.txt`。若本轮改动全部越界并被撤回，且没有其他执行或验证错误，结果为 `workspace_changed`。检查 `revertedUnhintedFiles` 并修正范围后再派发。
+
+后台执行失败时，用 `h2 --json pair status` 查看 `binding.lastError` 和最新派发记录。排除故障后在原工作区重试。每次验证都从候选提交创建临时 Git 工作区。没有本地修改时使用任务基线。验证结束后 Core 清理临时目录，修复后重新验证也会使用新目录。用 `verify.verifiedCommit` 查看验证对象，`verify.reason` 查看结果原因。若验证写入了非缓存源码文件，即使退出码为 0，结果也是 `workspace_changed`。检查 `verify.changedFiles`，将生成物改写到临时目录或缓存。工作区隔离无法阻止命令访问外部绝对路径或远程服务。
+
+#### 主会话接管与重新验收
+
+审查达到上限、验证失败或已经拒绝候选时，主会话可以接管最近一次派发。若仍有权限请求或进程在写入，先处理阻塞。接管会保留隔离工作区，让副手和审查员保持空闲。接管结束后，在同一绑定上派发新任务会复用仍可用的进程。原有的空闲休眠和手动重置规则仍然生效。使用 `--on <机器名>` 时，下面的每条命令都应指定同一台机器，返回的路径也属于该机器。
+
+```bash
+h2 --json pair takeover --id "$LAST_DISPATCH_ID"
+# 在返回的 execCwd 中修改，用 taskId 指定当前任务
+h2 --json pair verify --id "$LAST_DISPATCH_ID" --task-id "$TASK_ID" --verify 'cargo test rate_limit'
+h2 pair diff --id "$NEW_DISPATCH_ID"
+h2 pair merge --id "$NEW_DISPATCH_ID" --candidate "$CANDIDATE_SHA"
+```
+
+已有验证命令时可省略 `--verify`。重验失败可以继续编辑，重验成功且有改动时会产生新的 `pending` 候选。主会话重验不会伪造审查批准。若还需要修改，先 `reject` 再编辑和重验。接管期间无法派发新任务，重置副手也会保留接管状态。可通过 `h2 --json pair status` 查看 `binding.takeover` 及恢复引用。
+
+放弃接管前，先运行 `h2 pair rollback --dry-run`，核对尚未固定的改动，再用 `h2 pair rollback --id "$DISPATCH_ID" --expected-tree "$TREE"` 确认。预览后若文件发生变化，需要重新预览。
+
+#### 减少主会话读取的内容
+
+给副手派发编码任务时，加上 `--compact` 可以省去副手长回复、补丁和验证日志。轮询时用 `h2 pair status --compact` 查看 `binding.activeTask` 和 `binding.latest`，避免重复读取历史。原命令不加参数时输出保持不变。需要副手的原始回复时，派发时就要使用完整输出，历史记录不保存该回复。
+
+```bash
+h2 pair dispatch --compact --verify 'cargo test rate_limit' '补充 rate_limit 的边界测试'
+h2 pair status --compact
+# ID 取自本次返回的 dispatchId，返工后要使用新 ID
+h2 pair result --id "$ID" --section verify
+h2 pair result --id "$ID" --section review
+h2 pair result --id "$ID" --section files
+h2 pair result --id "$ID" --section evidence
+h2 pair diff --id "$ID"
+```
+
+`result` 只读取当前绑定保留的指定派单，默认返回摘要。记录已淘汰、解绑或 ID 错误时会报错。ACP 主会话在 `h2_pair` 的 `dispatch` 或 `status` 中传 `compact: true`，读取详情时传 `action: "result"`、`dispatch_id` 和 `section`。
+
+`verify` 或 `review` 为 `null` 表示没有相应结果。出现越界计数时查 `files`，涉及外部仓库时查 `evidence` 并逐仓库核对补丁。返工可先看 `diff --attempt`，合入前仍须审阅累计差异。大改动可先查文件列表，再用 `diff --id "$ID" --path 路径` 逐个检查。
+
+#### 选择分工和只读调查
+
+```bash
+h2 pair plan --risk normal --files src/lib.rs,tests/check.rs --verify 'cargo test check'
+h2 pair explore '请求经过哪些函数到达限流判断？请列出入口和关键分支。'
+```
+
+`plan` 仅读取状态并建议下一步。单文件小改动可标为 `low`。风险未知或没有检查办法时，先定位接口和验证条件。权限、迁移、并发等高风险变更显式标为 `high`，文件名提示可能漏判。高风险任务和返工建议独立审查，`needsReviewer` 表示还需配置审查员。优先处理权限请求、待验收成果和接管。只有无关任务才传 `--new-task`。
+
+`explore` 要求目标机为 Linux、可用 bwrap、绑定 ACP 副手且开启 `--sandbox true`。Core 临时创建独立进程和只读工作树，按仓库基线策略读取主工作区，禁止申请写入或执行命令。调查不会读入副手历史或替换候选。报告含 `baseCommit`、摘要、调用链、相对当前目录的文件与行号、依据和未决问题。Core 校验引用位置，不判断结论是否正确。只读挂载不能限制外部服务，远端凭据仍须只读。需要写本地缓存的适配器可能无法启动。不可用时主会话自行只读查询。
+
+#### 记住已读范围和查看消耗
+
+```bash
+h2 pair inspect --id "$ID"
+# 核对后使用 identity.commit，存在外部补丁时再加 --evidence-digest "$DIGEST"
+h2 pair inspect --id "$ID" --candidate "$SHA"
+h2 pair stats --task-id "$TASK_ID"
+```
+
+`inspect` 面向最新未合入的本地候选。首次返回 `full`。已读标记只绑定该任务、派单、基线、候选提交、树和外部证据摘要。返工后用新 ID 查询，`incremental` 对比上次读过的树，包含撤销的改动。同一候选再查为 `unchanged`。跨任务、基线或外部证据变化、旧树不可用时回到全量。发现工作树漂移或证据不完整时停止确认。若 `truncated` 为真，按路径查 `pair diff`，外部仓库用 `--external-repo` 单独检查。合入前仍核对累计差异、验证 SHA 和审查结论，按最新 ID 和 SHA 显式合入。
+
+`stats` 省略任务 ID 时显示当前绑定保留的全部任务。按派单 ID 去重，自动修复归入原派单，主会话多次重验只算一次接管。角色分别统计输入、输出、缓存读取、观测上下文最大值、正向增量与已上报美元费用。每项的 `missing` 和 `missingRate` 给出缺测数和比例，无法区分缺测的旧版零值按缺测处理。费用是已知小计。主 ACP 在发起派单的整轮结束后入账，同一轮跨任务用量列入 `sharedMainAcrossBinding`。终端仅统计派单期间已定位日志的新增用量和可读上下文。Core AI 只计当前派单内有响应的网络请求。独立调查用量随调查返回。完整用户耗时、工具补读、压缩次数和模型账单须额外记录。
+
+MCP 的四个 action 同名。`plan` 用 `risk`、`files_hint`、`verify_cmd`，`explore` 用 `task`，`inspect` 用 `dispatch_id`、`candidate`、`evidence_digest`，`stats` 可传 `task_id`。
 
 ### 6.3 常用 `h2 pair` CLI 命令参考
 
 ```bash
-# 为当前主会话绑定一个 Codex 无头 ACP 副手（开启 Fast 模式）
-h2 pair bind --agent codex --fast true
+# 为当前主会话绑定一个 Codex 无头 ACP 副手（开启 Fast 模式，并可选启用 Claude 独立只读审查员）
+h2 pair bind --agent codex --fast true --reviewer claude --spawn-reviewer
 
 # 或绑定一个后台 PTY CLI 副手（t*）
 h2 pair bind --agent claude --cli
 
-# 查看当前配对状态、累计用量与最近派单记录
-h2 pair status
+# 查看当前配对状态与精简任务摘要
+h2 pair status --compact
 
-# 委派具体编码与单测任务（附带前置自检、严格文件边界与独立验收门禁）
+# 委派具体编码与单测任务，并附带独立验收命令
 h2 pair dispatch "实现令牌桶限流中间件并补齐边界单测" \
   --files src/rate_limit.rs,tests/rate_limit_test.rs \
   --acceptance "全部限流单测通过，不破坏现有中间件签名" \
-  --check "cargo check --tests" \
-  --verify "cargo test rate_limit" \
-  --strict-files
+  --verify "cargo test rate_limit"
 
-# 查看副手最近一次派单的完整 Diff、中途纠偏或一键回滚到派单前快照
+# 主 Agent 每轮会看到简短的改动摘要。按需检查副手当前工作区，可加 --path 过滤
+h2 pair diff --live
+
+# 查看固定的候选差异，再根据实际情况选一条操作
 h2 pair diff
-h2 pair steer "改用单调时钟 Instant 计算令牌补充间隔"
-h2 pair rollback
+h2 pair merge --candidate <候选提交SHA>  # 确认合入，保留无关的本地改动
+h2 pair reject                           # 保留工作区，下轮继续修改
+h2 pair merged --commit <实际提交SHA>    # 主 Agent 手动解决冲突并验证后登记
+h2 pair rollback --dry-run               # 先预览丢弃或撤销范围
+h2 pair rollback --id "$ID" --expected-tree "$DIGEST"  # 丢弃时使用本次预览的 expectedTree
+h2 pair rollback --id "$ID"              # 已合入时按预览撤销
 
 # 清空副手上下文（保留绑定关系，下次派单全新拉起）或解除绑定
 h2 pair reset
 h2 pair unbind
+h2 pair unbind --keep-sub                # 保留运行中的副手，停止审查员
 ```
+
+丢弃预览包含候选固定后新增的改动、暂存文件和清理时会删除的忽略文件。确认时带上派发 ID 和预览返回的校验值。内容变化后需重新预览。撤销已合入的改动前先处理 `conflicts`，执行时 Git 会再次检查。混合手工提交需要手动撤销。
+
+只有副手还在运行且没有活动派发时才能用 `--keep-sub`。解绑后，关闭主会话不会终止这个副手。副手退出后，Core 确认没有其他会话使用该目录，再按快照规则保存可恢复的改动并清理。忽略文件、敏感文件和大文件等可能被排除，退出前请另行保存。用 `git for-each-ref 'refs/herdr2/recovery/kept_*'` 查看保留的引用，核对并恢复所需内容后用 `git update-ref -d <完整引用名>` 清理。
 
 ---
 
@@ -237,6 +352,8 @@ Herdr2 内置了标准 MCP 服务器 **`h2 mcp`**。当 `inject_mcp = true`（�
 
 :::tip
 **为什么在左侧边栏暂时没看到新派生的子智能体或 Pair 副手？**
+左侧「工作区」会隐藏副手单独使用或与审查员共用的工作区。只要其中还有普通终端或其他窗格，该工作区就会显示。
+
 Herdr2 会自动识别 `parent` 血缘关系，把子智能体折叠归类在父节点下方（显示子代计数），**点击父节点左侧的展开箭头**即可展开完整的父子智能体树；点击任意子智能体即可速览其结构化对话。
 :::
 

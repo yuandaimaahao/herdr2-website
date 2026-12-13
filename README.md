@@ -5,7 +5,7 @@
 ## 特性概览
 
 - **完整中英双语架构（`/` + `/en/`）**：
-  - 默认简体中文根路径（`/`）：包含定制展示首页（`v2.0.38`，15 种内置 Agent Harness、CoreMux 平级多线直连、独立 `h2 im daemon` 飞书网关、Pair 双模主从结对与 Core AI 三候选同屏预测）、安装指南、6 章图文用户手册、双平面与 Drove 编排架构文档，以及中文 CLI 命令与运维参考（`src/content/docs/architecture/drove.md`、`src/content/docs/reference/{commands,machines,templates,security}.md`）。
+  - 默认简体中文根路径（`/`）：包含定制展示首页（`v2.0.44`，16 种内置 Agent Harness、CoreMux 平级多线直连、终端与对话并排双视图、VS Code 协同插件 `herdr2-vscode`、独立 `h2 im daemon` 飞书网关、Pair 隔离 Worktree 候选审查合入与独立审查员、Drove 图预检与批量审批、多机 Cron 聚合及 Core AI 三候选同屏预测）、安装指南、6 章图文用户手册、双平面与 Drove 编排架构文档，以及中文 CLI 命令与运维参考（`src/content/docs/architecture/drove.md`、`src/content/docs/reference/{commands,machines,templates,security}.md`）。
   - 完整英文路径（`/en/`）：包含英文首页、安装指南、6 章英文用户手册、英文架构解析与 `herdr-core` 原生 CLI / 运维参考（`src/content/docs/en/`）。
 - **纯静态输出（`dist/`）**：零服务端运行时依赖，自带 **Pagefind 离线中英文全文搜索**，支持直接部署至 GitHub Pages、阿里云 OSS + CDN / ESA Pages 或 ECS Nginx。
 - **国内访问零阻塞**：字体通过 `@fontsource/geist-sans` / `@fontsource/geist-mono` 打包至静态产物，结合系统中文无衬线字体，不依赖 Google Fonts 等境外外链。

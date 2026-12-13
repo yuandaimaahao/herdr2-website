@@ -145,7 +145,7 @@ Click **Side-chat / Fork / Handoff / Send Context** at the top of any ACP conver
 ### 4.2 Fine-Grained Controls & "Merge Back to Parent"
 
 - **Handoff / Fork / Side-chat (new target)**:
-  - **Target Agent & Model**: Freely switch across all 15 built-in presets; click **AI Recommend** at the top right to let Core AI suggest the best-fit agent and transfer mode for the current task.
+  - **Target Agent & Model**: Freely switch across all 16 built-in presets; click **AI Recommend** at the top right to let Core AI suggest the best-fit agent and transfer mode for the current task.
   - **Runtime Mode & Placement**: Choose to launch as an `ACP Chat` or `CLI Terminal`, and open in a `New Tab` or `Right Split`.
   - **Collapse Original Split After Handoff**: When checked, the original session tucks away into the bottom-left agent list as an archive, and your workspace focuses immediately on the newly handed-off session.
 - **Send Context (deliver to an existing session)**:
